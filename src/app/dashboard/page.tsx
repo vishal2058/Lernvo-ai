@@ -66,7 +66,26 @@ export default function DashboardPage() {
         <h1 className="text-3xl font-bold sm:text-4xl">Hi {firstName} 👋</h1>
         <p className="mt-2 text-muted">You&apos;re signed in as {user.email}.</p>
 
-        <div className="mt-10 rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-xl">
+        <Link
+          href="/play"
+          className="group mt-10 flex items-center justify-between gap-5 overflow-hidden rounded-3xl border border-violet-400/30 bg-gradient-to-br from-violet-600/25 via-indigo-600/10 to-cyan-500/20 p-7 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-cyan-300/50"
+        >
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Lernvo Arcade</span>
+            <h2 className="mt-2 text-2xl font-bold">🏎️ Lernvo Racer</h2>
+            <p className="mt-1.5 text-sm text-muted">
+              Dodge traffic, collect XP orbs and level up while we build your learning space.
+            </p>
+            <span className="mt-5 inline-flex rounded-full bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/40 transition group-hover:brightness-110">
+              Play now →
+            </span>
+          </div>
+          <span aria-hidden="true" className="hidden text-7xl transition group-hover:-rotate-6 group-hover:scale-110 sm:block">
+            🏁
+          </span>
+        </Link>
+
+        <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-300">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
             Coming soon
