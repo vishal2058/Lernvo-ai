@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/AuthProvider";
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const { user, loading, logout } = useAuth();
+
+  // Not signed in → send to the login page.
+  useEffect(() => {
+    if (!loading && !user) router.replace("/login");
+  }, [loading, user, router]);
+
+  if (loading || !user) {
+    return (
+      <main className="flex min-h-dvh flex-1 items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-violet-400" />
+      </main>
+    );
+  }
+
+  const firstName = (user.displayName || user.email || "there").split(/[\s@]/)[0];
+  const initial = firstName.charAt(0).toUpperCase();
+
+  async function handleLogout() {
+    await logout();
+    router.replace("/");
+  }
+
+  return (
+    <main className="relative flex min-h-dvh flex-1 flex-col overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="blob blob-1" />
+        <div className="blob blob-2" />
+      </div>
+
+      <header className="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 font-bold text-white">
+            L
+          </span>
+          <span className="text-lg font-semibold">Lernvo AI</span>
+        </Link>
+        <div className="flex items-center gap-3">
+          {user.photoURL ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full" referrerPolicy="no-referrer" />
+          ) : (
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm font-semibold">
+              {initial}
+            </span>
+          )}
+          <button
+            onClick={handleLogout}
+            className="rounded-full border border-white/15 px-4 py-2 text-sm transition hover:bg-white/10"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+
+      <section className="fade-up relative z-10 mx-auto w-full max-w-3xl flex-1 px-5 py-12 sm:px-8">
+        <h1 className="text-3xl font-bold sm:text-4xl">Hi {firstName} 👋</h1>
+        <p className="mt-2 text-muted">You&apos;re signed in as {user.email}.</p>
+
+        <div className="mt-10 rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-xl">
+          <span className="inline-flex items-center gap-2 rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+            Coming soon
+          </span>
+          <h2 className="mt-4 text-xl font-semibold">Your learning space is being built</h2>
+          <p className="mt-2 text-muted">
+            Thanks for joining early! The AI tutor, smart quizzes and progress tracking will appear here as
+            soon as they&apos;re ready.
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}

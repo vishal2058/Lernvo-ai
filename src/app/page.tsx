@@ -1,4 +1,5 @@
 import RotatingWord from "@/components/RotatingWord";
+import HeaderAuthButton from "@/components/HeaderAuthButton";
 
 const TITLE = "Lernvo AI";
 
@@ -59,6 +60,10 @@ export default function Home() {
           />
         ))}
       </div>
+
+      <header className="absolute inset-x-0 top-0 z-20 flex justify-end px-5 py-4 sm:px-8">
+        <HeaderAuthButton />
+      </header>
 
       {/* Content */}
       <section className="relative z-10 flex max-w-3xl flex-col items-center text-center">
