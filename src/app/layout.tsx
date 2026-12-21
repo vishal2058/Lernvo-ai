@@ -6,8 +6,10 @@ import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lernvo AI — Coming Soon",
-  description: "Lernvo AI — learn smarter with an AI that adapts to you. Coming soon.",
+  title: "Lernvo AI — Learn All Development with AI",
+  description:
+    "Learn programming, full-stack development, cloud and AI by building real projects, with a personal AI tutor. For students, professionals and beginners.",
+  metadataBase: new URL("https://lernvoai.com"),
   applicationName: "Lernvo AI",
   appleWebApp: {
     capable: true,
@@ -18,8 +20,9 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Lernvo AI — Coming Soon",
-    description: "Learn smarter with an AI that adapts to you.",
+    title: "Lernvo AI — Learn. Build. Launch. With AI.",
+    description: "Project-based learning for programming, development, cloud and AI.",
+    images: ["/logo.png"],
     siteName: "Lernvo AI",
     type: "website",
   },

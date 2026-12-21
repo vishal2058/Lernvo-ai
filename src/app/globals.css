@@ -230,3 +230,26 @@ body {
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
 }
+
+/* ---------- Home page ---------- */
+@keyframes hp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.hp-float { animation: hp-float 6s ease-in-out infinite; }
+@keyframes hp-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.hp-in { animation: hp-in 0.7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hp-caret { 50% { opacity: 0; } }
+.hp-caret { animation: hp-caret 1s steps(1) infinite; vertical-align: middle; }
+.hp-dots {
+  background-image: radial-gradient(rgba(22, 115, 255, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+.hp-dots-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.hp { color-scheme: light; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hp-float, .hp-in, .hp-caret { animation: none; }
+}
