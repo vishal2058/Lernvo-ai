@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
@@ -8,11 +8,11 @@ import { Icon } from "./Icons";
 
 const NAV = [
   { href: "/", label: "Home" },
-  { href: "/login", label: "Courses" },
-  { href: "/login", label: "Projects" },
-  { href: "/login", label: "AI Tutor" },
-  { href: "/login", label: "Community" },
-  { href: "/login", label: "For Business" },
+  { href: "#courses", label: "Courses" },
+  { href: "#projects", label: "Projects" },
+  { href: "#ai-tutor", label: "AI Tutor" },
+  { href: "#community", label: "Community" },
+  { href: "#business", label: "For Business" },
 ];
 
 export function Logo({ size = "lg" }: { size?: "lg" | "sm" }) {
@@ -36,9 +36,21 @@ export function Logo({ size = "lg" }: { size?: "lg" | "sm" }) {
 export default function SiteHeader() {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="relative z-40">
+    <header
+      className={`sticky top-0 z-40 transition-[background,box-shadow] duration-300 ${
+        scrolled ? "bg-white/85 shadow-[0_8px_30px_-18px_rgba(11,20,55,0.35)] backdrop-blur-xl" : "bg-transparent"
+      }`}
+    >
       {/* Desktop */}
       <div className="mx-auto hidden h-[76px] max-w-[1280px] items-center justify-between px-10 lg:flex">
         <Logo />

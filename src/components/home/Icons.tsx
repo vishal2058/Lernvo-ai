@@ -141,4 +141,80 @@ export const Icon = {
       <rect x="17" y="3" width="4" height="18" rx="1" />
     </svg>
   ),
+  video: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <rect x="2.5" y="5" width="14" height="14" rx="3" />
+      <path d="m16.5 10 5-3v10l-5-3" />
+    </svg>
+  ),
+  terminal: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <rect x="2.5" y="4" width="19" height="16" rx="3" />
+      <path d="m7 9 3 3-3 3M12.5 15H17" />
+    </svg>
+  ),
+  award: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <circle cx="12" cy="9" r="6" />
+      <path d="m8.5 14-1.5 7 5-3 5 3-1.5-7" />
+    </svg>
+  ),
+  users: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.7-3.5 3.3-5.5 6.5-5.5s5.8 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.2 2.5 3.5 5.5" />
+    </svg>
+  ),
+  target: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" />
+    </svg>
+  ),
+  chat: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M4 5h16v11H9l-5 4V5z" />
+      <path d="M8 10h8M8 13h5" />
+    </svg>
+  ),
+  building: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M4 21V5l8-2v18M12 8h8v13M2 21h20M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2" />
+    </svg>
+  ),
+  clipboard: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3" />
+    </svg>
+  ),
+  database: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <ellipse cx="12" cy="5.5" rx="8" ry="3" />
+      <path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+    </svg>
+  ),
+  wifiOff: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0" />
+      <circle cx="12" cy="19" r="1" fill="currentColor" />
+    </svg>
+  ),
+  gamepad: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 15h-4l-1 .6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4z" />
+      <path d="M7 11v3M5.5 12.5h3M16 12h.01M18 13.5h.01" />
+    </svg>
+  ),
+  x: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2.4}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  ),
+  plus: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2.2}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  ),
 };

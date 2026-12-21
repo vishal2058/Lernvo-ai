@@ -6,6 +6,18 @@ import CategoryRail from "@/components/home/CategoryRail";
 import { CATS } from "@/components/home/categories";
 import { Ring } from "@/components/home/Art";
 import { Icon } from "@/components/home/Icons";
+import { FeaturesSection, GapSection, JourneySection, SkillsSection, TechMarquee } from "@/components/home/Sections";
+import {
+  BusinessSection,
+  CareersSection,
+  CommunitySection,
+  CtaSection,
+  FaqSection,
+  Footer,
+  ProjectsSection,
+  RoadmapSection,
+  TutorSection,
+} from "@/components/home/Sections2";
 
 export const viewport: Viewport = { themeColor: "#f7faff" };
 
@@ -40,11 +52,15 @@ export default function Home() {
       </div>
 
       <SiteHeader />
+      <svg aria-hidden="true" viewBox="0 0 1440 320" preserveAspectRatio="none" className="hp-wave-fade pointer-events-none absolute inset-x-0 top-[470px] hidden h-[320px] w-full lg:block">
+        <path d="M0 210C240 120 420 260 720 200s520-170 720-90v210H0z" fill="#e3effd" opacity="0.55" />
+        <path d="M0 250c260-70 470 60 760 10s480-120 680-60v120H0z" fill="#d6e8fc" opacity="0.45" />
+      </svg>
 
       {/* ======================= DESKTOP ======================= */}
       <main className="relative z-10 mx-auto hidden w-full max-w-[1280px] px-10 pb-10 lg:block">
         {/* Hero */}
-        <section className="relative h-[548px]">
+        <section className="relative h-[610px]">
           <div className="absolute right-[-40px] top-[78px] w-[63%]">
             <div className="absolute -inset-x-10 -top-6 bottom-0 rounded-[50%] bg-[#d6e8fb] opacity-50 blur-2xl" />
             <Image
@@ -55,6 +71,15 @@ export default function Home() {
               priority
               className="hp-fade-edges relative w-full"
             />
+          </div>
+          <div className="hp-float absolute bottom-[90px] left-[41%] z-10 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-[0_16px_34px_-14px_rgba(22,90,200,0.45)] ring-1 ring-slate-100 [animation-delay:-3s]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#1a7cf5] to-[#0b4fc4] text-white">
+              <Icon.briefcase className="h-5 w-5" />
+            </span>
+            <span className="leading-tight">
+              <span className="block text-[13px] font-medium text-[#4a5578]">From campus</span>
+              <span className="block text-[15px] font-bold text-[#0b1437]">to corporate →</span>
+            </span>
           </div>
           <Chip icon={<Icon.cap className="h-9 w-9 text-[#1a7cf5]" />} title="Student" sub="Build Skills" className="left-[46%] top-[12px]" />
           <Chip
@@ -82,8 +107,8 @@ export default function Home() {
               <span className="text-[#1a7cf5]">With AI.</span>
             </h1>
             <p className="mt-6 max-w-[470px] text-[19px] leading-[1.5] text-[#1c2445]">
-              A practical, project-based platform to learn programming, development, cloud and AI — for everyone, from
-              beginners to professionals.
+              The bridge from college to corporate. Learn programming, AI, machine learning and data science by building
+              real projects — with a personal AI tutor by your side.
             </p>
             <div className="mt-7 flex gap-5">
               <Link
@@ -163,7 +188,7 @@ export default function Home() {
       </main>
 
       {/* ======================= MOBILE ======================= */}
-      <main className="relative z-10 mx-auto w-full max-w-md flex-1 px-5 pb-28 lg:hidden">
+      <main className="relative z-10 mx-auto w-full max-w-md px-5 pb-4 lg:hidden">
         <section className="relative">
           <Image
             src="/home/mobile-hero.webp"
@@ -183,7 +208,7 @@ export default function Home() {
               <br />
               <span className="text-[#1a7cf5]">With AI.</span>
             </h1>
-            <p className="mt-3 text-[15px] leading-snug text-[#1c2445]">Project-based learning for everyone, at your pace.</p>
+            <p className="mt-3 text-[15px] leading-snug text-[#1c2445]">Trending skills that take you from college to corporate.</p>
           </div>
           <Link
             href="/login"
@@ -225,6 +250,23 @@ export default function Home() {
           </span>
         </Link>
       </main>
+
+      <div className="relative z-10">
+        <TechMarquee />
+        <GapSection />
+        <SkillsSection />
+        <JourneySection />
+        <FeaturesSection />
+        <TutorSection />
+        <ProjectsSection />
+        <CareersSection />
+        <CommunitySection />
+        <BusinessSection />
+        <RoadmapSection />
+        <FaqSection />
+        <CtaSection />
+        <Footer />
+      </div>
 
       <nav
         aria-label="App"

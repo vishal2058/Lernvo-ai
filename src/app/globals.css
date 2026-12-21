@@ -266,3 +266,9 @@ body {
 .hp-fade-soft {
   mask-image: radial-gradient(ellipse 72% 72% at 50% 52%, black 62%, transparent 100%);
 }
+@keyframes hp-marquee { to { transform: translateX(-50%); } }
+.hp-marquee { animation: hp-marquee 40s linear infinite; }
+.hp-marquee:hover { animation-play-state: paused; }
+.hp-marquee-mask { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+html { scroll-behavior: smooth; }
+.hp-wave-fade { mask-image: linear-gradient(to bottom, black 55%, transparent 100%); }
