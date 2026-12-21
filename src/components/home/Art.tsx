@@ -21,6 +21,8 @@ export function Ring({ value, size = 96, stroke = 9, id = "ring-grad" }: { value
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - value / 100)}
+          className="hp-ring"
+          style={{ "--c": c } as React.CSSProperties}
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-bold text-[#0b1437]" style={{ fontSize: size * 0.25 }}>

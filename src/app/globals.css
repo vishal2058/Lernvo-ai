@@ -272,3 +272,83 @@ body {
 .hp-marquee-mask { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
 html { scroll-behavior: smooth; }
 .hp-wave-fade { mask-image: linear-gradient(to bottom, black 55%, transparent 100%); }
+
+/* ---------- Home: motion ---------- */
+@keyframes hp-rise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.hp-rise { animation: hp-rise 0.85s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hp-slide-in { from { opacity: 0; transform: translateX(60px) scale(0.96); } to { opacity: 1; transform: none; } }
+.hp-slide-in { animation: hp-slide-in 1.1s cubic-bezier(.2,.8,.2,1) 0.25s both; }
+@keyframes hp-pop { 0% { opacity: 0; transform: scale(0.6) translateY(16px); } 70% { transform: scale(1.05); } 100% { opacity: 1; transform: none; } }
+.hp-pop { animation: hp-pop 0.7s cubic-bezier(.2,.9,.3,1.3) both; }
+/* pop in, then keep floating */
+.hp-pop-float { animation: hp-pop 0.7s cubic-bezier(.2,.9,.3,1.3) both, hp-float 6s ease-in-out 0.8s infinite; }
+
+/* shimmering gradient text */
+.hp-shimmer {
+  background: linear-gradient(90deg, #1a7cf5 0%, #22c3ff 25%, #1a7cf5 50%, #5b8cff 75%, #1a7cf5 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hp-shimmer 5s linear infinite;
+}
+@keyframes hp-shimmer { to { background-position: 200% center; } }
+
+/* underline draw */
+.hp-draw path { stroke-dasharray: 130; stroke-dashoffset: 130; animation: hp-draw 1s ease-out 0.9s forwards; }
+@keyframes hp-draw { to { stroke-dashoffset: 0; } }
+
+/* button shine sweep */
+.hp-shine { position: relative; overflow: hidden; isolation: isolate; }
+.hp-shine::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: hp-sweep 3.2s ease-in-out 1.5s infinite;
+}
+@keyframes hp-sweep { 0% { transform: translateX(-120%); } 40%, 100% { transform: translateX(120%); } }
+.hp-glow { animation: hp-glow 2.6s ease-in-out infinite; }
+@keyframes hp-glow { 0%, 100% { box-shadow: 0 10px 24px -10px rgba(22,115,255,0.9); } 50% { box-shadow: 0 14px 34px -8px rgba(22,115,255,1), 0 0 0 6px rgba(26,124,245,0.12); } }
+
+/* drifting background blobs */
+.hp-blob-a { animation: hp-drift-a 16s ease-in-out infinite alternate; }
+.hp-blob-b { animation: hp-drift-b 20s ease-in-out infinite alternate; }
+@keyframes hp-drift-a { to { transform: translate(-80px, 60px) scale(1.12); } }
+@keyframes hp-drift-b { to { transform: translate(90px, -40px) scale(0.92); } }
+
+/* progress ring + bars fill on load */
+.hp-ring { animation: hp-ring 1.6s cubic-bezier(.2,.8,.2,1) 0.6s both; }
+@keyframes hp-ring { from { stroke-dashoffset: var(--c); } }
+.hp-bar { animation: hp-bar 1.6s cubic-bezier(.2,.8,.2,1) 0.6s both; transform-origin: left; }
+@keyframes hp-bar { from { transform: scaleX(0); } }
+
+/* tiles + cards */
+.hp-tile { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.hp-tile:hover { transform: translateY(-6px); box-shadow: 0 22px 36px -22px rgba(22,90,200,0.6); }
+.hp-tile:hover svg { animation: hp-wiggle .6s ease-in-out; }
+@keyframes hp-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg) scale(1.1); } 75% { transform: rotate(8deg) scale(1.1); } }
+
+/* chat bubbles appear one by one (inside a revealed parent) */
+.hp-chat > * { opacity: 0; transform: translateY(12px); transition: all .5s cubic-bezier(.2,.8,.2,1); }
+.on .hp-chat > * { opacity: 1; transform: none; }
+.on .hp-chat > *:nth-child(2) { transition-delay: .7s; }
+.on .hp-chat > *:nth-child(3) { transition-delay: 1.3s; }
+.hp-typing span { animation: hp-typing 1.2s infinite; }
+.hp-typing span:nth-child(2) { animation-delay: .15s; }
+.hp-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes hp-typing { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+
+/* journey line grows when revealed */
+.hp-line { transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(.2,.8,.2,1) .2s; }
+.on .hp-line, .hp-line.on { transform: scaleX(1); }
+
+/* highlight a track card when a category links to it */
+.hp-target:target { animation: hp-target 1.8s ease-out; }
+@keyframes hp-target { 0%, 40% { box-shadow: 0 0 0 4px rgba(26,124,245,0.55), 0 24px 44px -24px rgba(22,90,200,0.7); } 100% { box-shadow: none; } }
+[id] { scroll-margin-top: 90px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-rise, .hp-slide-in, .hp-pop, .hp-pop-float, .hp-shimmer, .hp-shine::after, .hp-glow, .hp-blob-a, .hp-blob-b, .hp-ring, .hp-bar, .hp-marquee { animation: none !important; }
+  .hp-draw path { stroke-dashoffset: 0; animation: none; }
+  .hp-chat > * { opacity: 1; transform: none; }
+}

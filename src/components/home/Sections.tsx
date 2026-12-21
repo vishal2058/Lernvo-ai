@@ -131,6 +131,8 @@ export function GapSection() {
 
 // ---------------------------------------------------------------- Trending skills
 
+const TRACK_IDS = ["programming", "ai", "ml", "data", "genai", "dl", "fullstack", "cloud", "cyber"];
+
 const TRACKS = [
   { t: "Programming", d: "Python, Java, C++ and JavaScript from zero to confident problem solver.", tags: ["Python", "Java", "DSA"], icon: Icon.code, c: "#3d5cf0", bg: "#eef2ff" },
   { t: "Artificial Intelligence", d: "How AI works, prompt engineering and building AI-powered apps.", tags: ["AI Basics", "Prompting", "AI Apps"], icon: Icon.sparkle, c: "#7c3aed", bg: "#f3edff", hot: true },
@@ -155,7 +157,7 @@ export function SkillsSection() {
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {TRACKS.map((k, i) => (
             <Reveal key={k.t} delay={(i % 3) * 90}>
-              <Link href="/login" className={`group flex h-full flex-col ${card} p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-28px_rgba(22,90,200,0.6)]`}>
+              <Link id={`track-${TRACK_IDS[i]}`} href="/login" className={`hp-target group flex h-full flex-col ${card} p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-28px_rgba(22,90,200,0.6)]`}>
                 <div className="flex items-start justify-between">
                   <span className="flex h-14 w-14 items-center justify-center rounded-2xl transition group-hover:scale-110" style={{ background: k.bg, color: k.c }}>
                     <k.icon className="h-7 w-7" />
@@ -201,8 +203,8 @@ export function JourneySection() {
   return (
     <section id="how" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-20 sm:px-10">
       <Heading eyebrow="Your journey" title="From campus to career in 5 steps" sub="A clear path that takes you from your first line of code to your first job offer." />
-      <div className="relative mt-14">
-        <div className="absolute left-[10%] right-[10%] top-9 hidden h-[3px] rounded-full bg-gradient-to-r from-[#bfd9ff] via-[#1a7cf5] to-[#bfd9ff] lg:block" />
+      <Reveal className="relative mt-14">
+        <div className="hp-line absolute left-[10%] right-[10%] top-9 hidden h-[3px] rounded-full bg-gradient-to-r from-[#bfd9ff] via-[#1a7cf5] to-[#bfd9ff] lg:block" />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
           {JOURNEY.map((s, i) => (
             <Reveal key={s.t} delay={i * 110} className="relative text-center">
@@ -215,7 +217,7 @@ export function JourneySection() {
             </Reveal>
           ))}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

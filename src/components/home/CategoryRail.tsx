@@ -16,11 +16,12 @@ export default function CategoryRail() {
         <Icon.chevron className="h-7 w-7 rotate-180" />
       </button>
       <div ref={ref} className="no-scrollbar flex flex-1 gap-4 overflow-x-auto scroll-smooth">
-        {CATS.map((c) => (
+        {CATS.map((c, i) => (
           <Link
             key={c.title}
-            href="/login"
-            className={`flex h-[92px] min-w-[150px] flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl ${c.bg} px-3 text-center transition hover:-translate-y-0.5 hover:shadow-md`}
+            href={c.href}
+            style={{ animationDelay: `${0.5 + i * 0.08}s` }}
+            className={`hp-tile hp-rise flex h-[92px] min-w-[150px] flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl ${c.bg} px-3 text-center`}
           >
             <c.icon className={`h-8 w-8 ${c.color}`} />
             <span className="text-[15px] font-semibold leading-tight text-[#0b1437]">

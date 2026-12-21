@@ -24,7 +24,7 @@ export default function Reveal({ children, delay = 0, className = "" }: { childr
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ease-out motion-reduce:transition-none ${shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"} ${className}`}
+      className={`transition-all duration-700 ease-out motion-reduce:transition-none ${shown ? "on translate-y-0 opacity-100" : "translate-y-8 opacity-0"} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}

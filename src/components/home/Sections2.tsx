@@ -38,7 +38,7 @@ export function TutorSection() {
               );
             })}
           </div>
-          <Link href="/login" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)] transition hover:bg-[#0b66e0]">
+          <Link href="/login" className="hp-shine mt-8 inline-flex items-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)] transition hover:bg-[#0b66e0]">
             Chat with AI Tutor <Icon.arrow className="h-5 w-5" />
           </Link>
         </Reveal>
@@ -56,7 +56,7 @@ export function TutorSection() {
                   </div>
                 </div>
               </div>
-              <div className="space-y-4 bg-[#fafcff] p-5">
+              <div className="hp-chat space-y-4 bg-[#fafcff] p-5">
                 <div className="ml-auto max-w-[80%] rounded-2xl rounded-tr-md bg-[#1a7cf5] px-4 py-3 text-[15px] text-white shadow-md">
                   I can&apos;t understand the difference between parameters and return value 😕
                 </div>
@@ -123,7 +123,7 @@ export function ProjectsSection() {
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {PROJECTS.map((p, i) => (
             <Reveal key={p.t} delay={(i % 3) * 90}>
-              <div className={`group h-full overflow-hidden ${card} transition duration-300 hover:-translate-y-1.5`}>
+              <Link href="/login" className={`group block h-full overflow-hidden ${card} transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-28px_rgba(22,90,200,0.6)]`}>
                 <div className={`relative h-36 overflow-hidden bg-gradient-to-br ${p.g}`}>
                   <div className="hp-dots-light absolute inset-0 opacity-40" />
                   <div className="absolute bottom-[-18px] left-6 right-10 rounded-t-xl bg-[#0b1437]/90 p-3 shadow-2xl transition duration-500 group-hover:-translate-y-2">
@@ -149,7 +149,7 @@ export function ProjectsSection() {
                     ))}
                   </div>
                 </div>
-              </div>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -185,7 +185,7 @@ export function CareersSection() {
         <div className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ROLES.map((r, i) => (
             <Reveal key={r.t} delay={(i % 3) * 90}>
-              <div className="group flex h-full items-start gap-4 rounded-[22px] bg-white/[0.06] p-5 ring-1 ring-white/10 transition hover:bg-white/[0.1]">
+              <Link href="#courses" className="group flex h-full items-start gap-4 rounded-[22px] bg-white/[0.06] p-5 ring-1 ring-white/10 transition hover:-translate-y-1 hover:bg-white/[0.1]">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1a7cf5] to-[#22c3ff] text-white shadow-lg">
                   <r.icon className="h-6 w-6" />
                 </span>
@@ -199,7 +199,7 @@ export function CareersSection() {
                     ))}
                   </div>
                 </div>
-              </div>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -294,7 +294,7 @@ export function BusinessSection() {
                   </li>
                 ))}
               </ul>
-              <Link href="#contact" className="mt-7 inline-flex items-center gap-2 rounded-xl border-2 border-[#1a7cf5] px-5 py-2.5 font-semibold text-[#1a7cf5] transition hover:bg-[#e8f1ff]">
+              <Link href={`mailto:hello@lernvoai.com?subject=${encodeURIComponent(b.eb + " partnership with Lernvo AI")}`} className="mt-7 inline-flex items-center gap-2 rounded-xl border-2 border-[#1a7cf5] px-5 py-2.5 font-semibold text-[#1a7cf5] transition hover:bg-[#e8f1ff]">
                 Partner with us <Icon.arrow className="h-4 w-4" />
               </Link>
             </div>
@@ -382,13 +382,13 @@ export function CtaSection() {
           <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
           <div className="absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-[#22c3ff]/30 blur-3xl" />
           <div className="relative">
-            <Image src="/logo.png" alt="Lernvo AI" width={512} height={512} className="mx-auto h-24 w-24 rounded-full shadow-2xl ring-4 ring-white/30" />
+            <Image src="/logo.png" alt="Lernvo AI" width={512} height={512} className="hp-float mx-auto h-24 w-24 rounded-full shadow-2xl ring-4 ring-white/30" />
             <h2 className="mx-auto mt-6 max-w-3xl text-[32px] font-extrabold leading-[1.12] tracking-[-0.02em] sm:text-[46px]">
               Your career starts with one skill. Start today.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-blue-100">Join Lernvo AI and learn the technologies that get you hired.</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-[17px] font-bold text-[#0b4fc4] shadow-xl transition hover:bg-blue-50">
+              <Link href="/login" className="hp-shine inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-[17px] font-bold text-[#0b4fc4] shadow-xl transition hover:bg-blue-50">
                 Start Learning Free <Icon.arrow className="h-5 w-5" />
               </Link>
               <Link href="#courses" className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/50 px-8 py-4 text-[17px] font-bold transition hover:bg-white/10">
