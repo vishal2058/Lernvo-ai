@@ -71,8 +71,8 @@ export default function SniperGame() {
       : { drones: readBest("drones"), friends: readBest("friends"), mayhem: readBest("mayhem") }
   );
   const [newBest, setNewBest] = useState(false);
-  const [noCamera, setNoCamera] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [view, setView] = useState<"camera" | "world">("camera");
 
   const sfx = () => (sfxRef.current ??= new Sfx());
 
@@ -99,7 +99,7 @@ export default function SniperGame() {
   );
 
   const start = useCallback(
-    async (m: Mode) => {
+    async (m: Mode, v: "camera" | "world") => {
       teardown();
       setError(null);
       setStats(null);
@@ -117,10 +117,11 @@ export default function SniperGame() {
         document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
       }
       setScreen("loading");
-      setLoadingText("Starting camera…");
+      const wantCamera = v === "camera" || MODES[m].faces;
+      setLoadingText(wantCamera ? "Opening camera…" : "Loading the arena…");
 
       let stream: MediaStream | null = null;
-      try {
+      if (wantCamera) try {
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false,
@@ -143,7 +144,6 @@ export default function SniperGame() {
           /* autoplay is allowed for muted inline video */
         }
       }
-      setNoCamera(!stream);
       await motion;
 
       let tracker: FaceTracker | null = null;
@@ -417,11 +417,6 @@ export default function SniperGame() {
             </div>
           )}
 
-          {noCamera && !hud.scoped && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-28 text-center text-[11px] text-white/50">
-              No camera · playing in the Lernvo night city
-            </div>
-          )}
 
           {/* Bottom-left: health + ammo */}
           <div className="pointer-events-none absolute bottom-0 left-0 p-4" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))", paddingLeft: "max(1rem, env(safe-area-inset-left))" }}>
@@ -484,7 +479,7 @@ export default function SniperGame() {
         </>
       )}
 
-      {screen === "menu" && <Menu mode={mode} setMode={setMode} best={best} error={error} onStart={() => start(mode)} />}
+      {screen === "menu" && <Menu mode={mode} setMode={setMode} view={view} setView={setView} best={best} error={error} onStart={() => start(mode, view)} />}
 
       {screen === "loading" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#07060f]/90 backdrop-blur">
@@ -515,7 +510,7 @@ export default function SniperGame() {
       )}
 
       {screen === "over" && stats && (
-        <GameOver stats={stats} best={best[stats.mode]} newBest={newBest} onAgain={() => start(stats.mode)} onMenu={toMenu} />
+        <GameOver stats={stats} best={best[stats.mode]} newBest={newBest} onAgain={() => start(stats.mode, view)} onMenu={toMenu} />
       )}
     </div>
   );
@@ -699,8 +694,18 @@ function GhostBtn({ children, onClick }: { children: React.ReactNode; onClick: (
 const MODE_ICON: Record<Mode, string> = { drones: "🛸", friends: "🎯", mayhem: "💥" };
 
 function Menu({
-  mode, setMode, best, error, onStart,
-}: { mode: Mode; setMode: (m: Mode) => void; best: Record<Mode, number>; error: string | null; onStart: () => void }) {
+  mode, setMode, view, setView, best, error, onStart,
+}: {
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  view: "camera" | "world";
+  setView: (v: "camera" | "world") => void;
+  best: Record<Mode, number>;
+  error: string | null;
+  onStart: () => void;
+}) {
+  const faceMode = MODES[mode].faces;
+  const effView = faceMode ? "camera" : view;
   return (
     <div className="absolute inset-0 overflow-y-auto bg-[#07060f]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0">
@@ -762,6 +767,34 @@ function Menu({
           })}
         </div>
 
+        <div className="mt-5">
+          <div className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">Battlefield</div>
+          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5">
+            {([
+              ["camera", "📷", "Camera AR", "Drones in your room"],
+              ["world", "🌆", "Free World", "Virtual night city"],
+            ] as const).map(([v, icon, label, sub]) => {
+              const sel = effView === v;
+              const disabled = v === "world" && faceMode;
+              return (
+                <button
+                  key={v}
+                  disabled={disabled}
+                  onClick={() => setView(v)}
+                  className={`rounded-xl px-3 py-2.5 text-left transition ${
+                    sel ? "bg-gradient-to-br from-violet-600 to-fuchsia-600 shadow-lg shadow-violet-950/50" : "hover:bg-white/5"
+                  } ${disabled ? "cursor-not-allowed opacity-35" : ""}`}
+                >
+                  <div className="text-sm font-bold">
+                    {icon} {label}
+                  </div>
+                  <div className="text-[11px] text-white/65">{disabled ? "Needs camera for faces" : sub}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {error && <div className="mt-4 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</div>}
 
         <button
@@ -770,7 +803,9 @@ function Menu({
         >
           START MISSION →
         </button>
-        <p className="mt-2 text-center text-[11px] text-white/45">Uses your camera and motion sensors. Nothing is recorded or uploaded.</p>
+        <p className="mt-2 text-center text-[11px] text-white/45">
+          {effView === "camera" ? "Uses your camera and motion sensors. Nothing is recorded or uploaded." : "Uses motion sensors to aim. No camera needed."}
+        </p>
 
         <div className="mt-7 grid grid-cols-2 gap-2.5 text-xs">
           {[

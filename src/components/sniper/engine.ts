@@ -1176,7 +1176,7 @@ function makeBackdrop() {
   gm.opacity = 0.45;
   group.add(grid);
 
-  const towerMat = new THREE.MeshStandardMaterial({ color: 0x0e0b1d, metalness: 0.4, roughness: 0.6 });
+  const towerMat = new THREE.MeshStandardMaterial({ color: 0x0a0816, metalness: 0.2, roughness: 0.85, envMapIntensity: 0.15 });
   const winMat = new THREE.MeshBasicMaterial({ color: 0x8b5cf6 });
   const winMat2 = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
   for (let i = 0; i < 70; i++) {
