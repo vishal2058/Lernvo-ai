@@ -1,399 +1,255 @@
 import type { Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import SiteHeader, { Logo } from "@/components/home/SiteHeader";
+import SiteHeader from "@/components/home/SiteHeader";
 import CategoryRail from "@/components/home/CategoryRail";
-import { HeroVisual, Ring, Robot } from "@/components/home/Art";
+import { CATS } from "@/components/home/categories";
+import { Ring } from "@/components/home/Art";
 import { Icon } from "@/components/home/Icons";
 
-export const viewport: Viewport = { themeColor: "#f5f9ff" };
+export const viewport: Viewport = { themeColor: "#f7faff" };
 
 const PILLARS = [
-  { label: "Learn", icon: <Icon.bolt className="h-5 w-5 text-amber-400" /> },
-  { label: "Build", icon: <Icon.code className="h-5 w-5 text-violet-500" /> },
-  { label: "Launch", icon: <Icon.rocket className="h-5 w-5 text-[#1673ff]" /> },
-  { label: "Grow", icon: <Icon.chart className="h-5 w-5 text-indigo-500" /> },
+  { label: "Learn", icon: <Icon.bolt className="h-6 w-6 text-[#f7b500]" /> },
+  { label: "Build", icon: <Icon.code className="h-6 w-6 text-[#8b5cf6]" /> },
+  { label: "Launch", icon: <Icon.rocket className="h-6 w-6 text-[#1a7cf5]" /> },
+  { label: "Grow", icon: <Icon.bars className="h-6 w-6 text-[#7c4dff]" /> },
 ];
 
-const TRACKS = [
-  {
-    title: "Python Zero to Hero",
-    level: "Beginner",
-    tag: "Programming",
-    desc: "Variables to OOP, files, APIs and automation. The best first language for AI.",
-    build: "Build: CLI tools, web scraper, automation bots",
-    grad: "from-[#1673ff] to-[#22b8ff]",
-    icon: Icon.code,
-  },
-  {
-    title: "AI/ML Engineer Program",
-    level: "Intermediate",
-    tag: "AI & ML",
-    desc: "NumPy, pandas, scikit-learn, deep learning with PyTorch and model deployment.",
-    build: "Build: price predictor, image classifier, recommender",
-    grad: "from-[#4f46e5] to-[#1673ff]",
-    icon: Icon.brain,
-  },
-  {
-    title: "Generative AI & LLMs",
-    level: "Intermediate",
-    tag: "Generative AI",
-    desc: "Prompting, embeddings, RAG with LangChain and vector databases, AI agents.",
-    build: "Build: chat-with-PDF app, AI agent, custom chatbot",
-    grad: "from-[#7c3aed] to-[#c026d3]",
-    icon: Icon.bolt,
-  },
-  {
-    title: "Full-Stack Web with AI",
-    level: "Beginner → Pro",
-    tag: "Development",
-    desc: "HTML, CSS, JavaScript, React, Next.js, Node and databases, all with an AI pair programmer.",
-    build: "Build: portfolio, SaaS dashboard, e-commerce store",
-    grad: "from-[#059669] to-[#10b981]",
-    icon: Icon.layers,
-  },
-  {
-    title: "Cloud & DevOps",
-    level: "Intermediate",
-    tag: "Cloud",
-    desc: "Linux, Git, Docker, CI/CD, AWS and Vercel. Ship and scale what you build.",
-    build: "Build: dockerised API, automated deploy pipeline",
-    grad: "from-[#0284c7] to-[#38bdf8]",
-    icon: Icon.cloud,
-  },
-  {
-    title: "Cybersecurity Essentials",
-    level: "Beginner",
-    tag: "Security",
-    desc: "Networks, web security, OWASP top 10 and safe coding habits for every developer.",
-    build: "Build: secure login system, security audit report",
-    grad: "from-[#e11d48] to-[#fb7185]",
-    icon: Icon.shield,
-  },
-];
-
-const STEPS = [
-  { n: "01", title: "Learn", desc: "Short video lessons, notes and quizzes. Your AI tutor explains anything in simple words.", icon: Icon.book },
-  { n: "02", title: "Build", desc: "Practise in the browser code editor with instant feedback, hints and test cases.", icon: Icon.code },
-  { n: "03", title: "Launch", desc: "Turn every module into a live project you can deploy and share with a link.", icon: Icon.rocket },
-  { n: "04", title: "Grow", desc: "Earn certificates, build a portfolio and get career-ready for real jobs.", icon: Icon.chart },
-];
-
-const AUDIENCE = [
-  { icon: "🎓", title: "Students", desc: "Go beyond the syllabus. Build real projects and a portfolio before you graduate.", points: ["Project-based learning", "Exam-friendly notes", "Coding practice daily"] },
-  { icon: "💼", title: "Professionals", desc: "Upskill into AI, cloud and full-stack roles at your own pace, around your job.", points: ["Career tracks", "Real-world case studies", "Certificates"] },
-  { icon: "🌱", title: "Beginners", desc: "Never coded before? Start from zero with friendly lessons and an AI tutor that never judges.", points: ["Zero-to-hero paths", "Simple explanations", "Step-by-step practice"] },
-];
+function Chip({ icon, title, sub, className = "" }: { icon: React.ReactNode; title: string; sub: string; className?: string }) {
+  return (
+    <div
+      className={`hp-float absolute flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-[0_12px_30px_-12px_rgba(22,90,200,0.35)] ring-1 ring-slate-100 ${className}`}
+    >
+      {icon}
+      <span className="leading-tight">
+        <span className="block text-[17px] font-bold text-[#0b1437]">{title}</span>
+        <span className="block text-[14px] text-[#0b1437]/80">{sub}</span>
+      </span>
+      <span className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white" />
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="hp relative flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[#f5f9ff] text-[#0b1b3f]">
-      {/* background washes */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[900px]">
-        <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#cfe3ff] opacity-70 blur-3xl" />
-        <div className="absolute -right-32 top-20 h-[480px] w-[480px] rounded-full bg-[#dceaff] opacity-80 blur-3xl" />
-        <div className="hp-dots absolute inset-0" />
+    <div className="hp relative flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[#f7faff] text-[#0b1437]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-x-0 top-0 h-[760px] bg-gradient-to-b from-white to-[#f7faff]" />
+        <div className="absolute right-[-10%] top-[40px] h-[620px] w-[70%] rounded-full bg-[#dbeafd] opacity-60 blur-3xl" />
       </div>
 
       <SiteHeader />
 
-      <main className="relative z-10 flex-1 pb-24 lg:pb-0">
-        {/* ---------- Hero ---------- */}
-        <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-10 pt-6 sm:px-6 sm:pt-10 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:pt-14">
-          <div className="hp-in">
-            <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-3.5 py-1.5 text-sm font-semibold text-[#0b1b3f] shadow-sm">
-              <Icon.globe className="h-4 w-4 text-[#1673ff]" /> Global Tech Learning Platform
+      {/* ======================= DESKTOP ======================= */}
+      <main className="relative z-10 mx-auto hidden w-full max-w-[1280px] px-10 pb-10 lg:block">
+        {/* Hero */}
+        <section className="relative h-[548px]">
+          <div className="absolute right-[-40px] top-[78px] w-[63%]">
+            <div className="absolute -inset-x-10 -top-6 bottom-0 rounded-[50%] bg-[#d6e8fb] opacity-50 blur-2xl" />
+            <Image
+              src="/home/hero-people.webp"
+              alt="Students and professionals learning together on Lernvo AI"
+              width={1380}
+              height={672}
+              priority
+              className="hp-fade-edges relative w-full"
+            />
+          </div>
+          <Chip icon={<Icon.cap className="h-9 w-9 text-[#1a7cf5]" />} title="Student" sub="Build Skills" className="left-[46%] top-[12px]" />
+          <Chip
+            icon={<Icon.briefcase className="h-9 w-9 text-[#1a7cf5]" />}
+            title="Professional"
+            sub="Upskill & Grow"
+            className="left-[64%] top-0 [animation-delay:-2s]"
+          />
+          <Chip
+            icon={<Icon.sprout className="h-9 w-9 text-[#22a447]" />}
+            title="Beginner"
+            sub="Learn with Ease"
+            className="right-[2%] top-[22px] [animation-delay:-4s]"
+          />
+
+          <div className="hp-in relative z-10 w-[46%] pt-6">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[16px] font-medium shadow-[0_6px_18px_-8px_rgba(22,90,200,0.35)] ring-1 ring-slate-100">
+              <Icon.globe className="h-5 w-5 text-[#1a7cf5]" /> Global Tech Learning Platform
             </span>
-            <h1 className="mt-5 text-[38px] font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-[50px] xl:text-[58px]">
+            <h1 className="mt-6 text-[52px] font-extrabold leading-[1.08] tracking-[-0.02em] xl:text-[56px]">
               Learn. Build. Launch
               <br />
               Real Products.
               <br />
-              <span className="bg-gradient-to-r from-[#1673ff] to-[#22b8ff] bg-clip-text text-transparent">With AI.</span>
+              <span className="text-[#1a7cf5]">With AI.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              A practical, project-based platform to learn programming, development, cloud and AI, for everyone from
+            <p className="mt-6 max-w-[470px] text-[19px] leading-[1.5] text-[#1c2445]">
+              A practical, project-based platform to learn programming, development, cloud and AI — for everyone, from
               beginners to professionals.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-7 flex gap-5">
               <Link
                 href="/login"
-                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#1673ff] px-7 py-3.5 text-base font-semibold text-white shadow-xl shadow-blue-500/30 transition hover:bg-[#0b5bd3]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[18px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)] transition hover:bg-[#0b66e0]"
               >
-                Start Learning <Icon.arrow className="h-5 w-5 transition group-hover:translate-x-1" />
+                Start Learning <Icon.arrow className="h-5 w-5" />
               </Link>
               <Link
-                href="#courses"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#1673ff]/40 bg-white px-7 py-3.5 text-base font-semibold text-[#0b1b3f] transition hover:border-[#1673ff] hover:text-[#1673ff]"
+                href="/login"
+                className="inline-flex items-center gap-2.5 rounded-xl border-2 border-[#1a7cf5]/70 bg-white px-7 py-3 text-[18px] font-semibold text-[#0b1437] transition hover:border-[#1a7cf5]"
               >
-                <Icon.play className="h-4 w-4" /> Explore Courses
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                  <path d="M7 4.5v15l12-7.5z" />
+                </svg>
+                Explore Courses
               </Link>
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <div className="mt-8 flex items-center gap-8">
               {PILLARS.map((p) => (
-                <span key={p.label} className="flex items-center gap-2 text-base font-semibold">
+                <span key={p.label} className="flex items-center gap-2 text-[19px] font-medium">
                   {p.icon}
                   {p.label}
                 </span>
               ))}
             </div>
           </div>
-          <div className="hp-in [animation-delay:0.15s]">
-            <HeroVisual />
-          </div>
         </section>
 
-        {/* ---------- Categories ---------- */}
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="relative z-10 -mt-2">
           <CategoryRail />
         </section>
 
-        {/* ---------- Feature trio ---------- */}
-        <section className="mx-auto grid max-w-7xl gap-5 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8" id="ai-tutor">
-          <div className="relative overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-[#e8f2ff] to-white p-6 shadow-sm">
-            <div className="flex items-start gap-4">
-              <Robot className="h-24 w-24 shrink-0" />
-              <div>
-                <h3 className="flex items-center gap-1.5 text-xl font-bold">
-                  <span className="text-[#1673ff]">✦</span> AI Tutor
-                </h3>
-                <p className="mt-1 text-sm text-slate-600">Your personal learning buddy. Ask, learn, practise and build with AI, 24×7.</p>
-                <Link href="/login" className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#1673ff] px-4 py-2 text-sm font-semibold text-white shadow-md shadow-blue-500/30 transition hover:bg-[#0b5bd3]">
-                  Ask AI Tutor <Icon.arrow className="h-4 w-4" />
-                </Link>
-              </div>
+        <section className="relative z-10 mt-6 grid grid-cols-3 gap-5">
+          <div className="relative flex h-[178px] overflow-hidden rounded-[24px] bg-gradient-to-br from-[#dfe8fd] to-[#eef3ff] shadow-[0_14px_34px_-22px_rgba(22,90,200,0.5)]">
+            <Image src="/home/robot.webp" alt="Lernvo AI Tutor robot" width={360} height={444} className="hp-fade-soft h-[178px] w-auto self-end" />
+            <div className="flex-1 py-5 pl-2 pr-5">
+              <h3 className="flex items-center gap-2 text-[22px] font-bold">
+                <Icon.sparkle className="h-5 w-5 text-[#0b1437]" /> AI Tutor
+              </h3>
+              <p className="mt-1 text-[15px] leading-snug text-[#1c2445]">Your personal learning buddy. Ask, learn, practise and build with AI.</p>
+              <Link
+                href="/login"
+                className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#1a7cf5] px-5 py-2 text-[16px] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(22,115,255,0.9)] transition hover:bg-[#0b66e0]"
+              >
+                Ask AI Tutor <Icon.arrow className="h-4 w-4" />
+              </Link>
             </div>
           </div>
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
-            <h3 className="text-xl font-bold">My Learning Progress</h3>
-            <div className="mt-4 flex items-center gap-5">
+
+          <div className="h-[178px] rounded-[24px] bg-white p-5 shadow-[0_14px_34px_-22px_rgba(22,90,200,0.5)] ring-1 ring-slate-100">
+            <h3 className="text-[22px] font-bold">My Learning Progress</h3>
+            <div className="mt-2 flex items-center gap-6">
               <Ring value={72} size={92} />
-              <div className="min-w-0 flex-1">
-                <div className="font-bold">AI Product Builder</div>
-                <div className="text-sm text-slate-500">Module 8 of 11</div>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-blue-100">
-                  <div className="h-full w-[72%] rounded-full bg-gradient-to-r from-[#22b8ff] to-[#1673ff]" />
+              <div className="flex-1">
+                <div className="text-[18px] font-bold">AI Product Builder</div>
+                <div className="text-[15px] text-[#1c2445]">Module 8 of 11</div>
+                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e6eefc]">
+                  <div className="h-full w-[72%] rounded-full bg-[#1a7cf5]" />
                 </div>
               </div>
             </div>
-            <p className="mt-4 text-xs text-slate-500">Streaks, XP and progress tracking keep you moving every day.</p>
           </div>
-          <div id="projects" className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
-            <h3 className="text-xl font-bold">Build Real Projects</h3>
-            <p className="mt-1 max-w-[60%] text-sm text-slate-600">Turn your learning into live, real-world products.</p>
-            <Link href="/login" className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[#1673ff] px-4 py-2 text-sm font-semibold text-[#1673ff] transition hover:bg-blue-50">
+
+          <div className="relative h-[178px] overflow-hidden rounded-[24px] bg-white p-5 shadow-[0_14px_34px_-22px_rgba(22,90,200,0.5)] ring-1 ring-slate-100">
+            <h3 className="text-[22px] font-bold">Build Real Projects</h3>
+            <p className="mt-1 max-w-[58%] text-[15px] leading-snug text-[#1c2445]">Turn your learning into live, real-world products.</p>
+            <Link
+              href="/login"
+              className="mt-3 inline-flex items-center gap-2 rounded-xl border-2 border-[#1a7cf5] px-4 py-1.5 text-[16px] font-semibold text-[#1a7cf5] transition hover:bg-blue-50"
+            >
               Explore Projects <Icon.arrow className="h-4 w-4" />
             </Link>
-            <div className="absolute -bottom-3 -right-3 w-40 rotate-[-8deg] rounded-xl border-4 border-[#1d2433] bg-[#0b1324] p-2.5 shadow-xl">
-              {["w-3/4 bg-[#c792ea]", "w-1/2 bg-[#82aaff]", "w-5/6 bg-slate-500", "w-2/3 bg-[#82aaff]", "w-1/3 bg-emerald-400"].map((c, i) => (
-                <div key={i} className={`mb-1.5 h-1.5 rounded-full ${c}`} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- Tracks ---------- */}
-        <section id="courses" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <span className="text-sm font-bold uppercase tracking-[0.18em] text-[#1673ff]">Learning paths</span>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Pick a path. Build as you learn.</h2>
-            </div>
-            <p className="max-w-md text-slate-600">Every path ends with projects you can deploy, so you finish with a portfolio, not just notes.</p>
-          </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {TRACKS.map((t) => (
-              <Link
-                key={t.title}
-                href="/login"
-                className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10"
-              >
-                <div className={`relative h-32 bg-gradient-to-br ${t.grad} p-5`}>
-                  <div className="hp-dots-light absolute inset-0 opacity-40" />
-                  <span className="relative rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">{t.tag}</span>
-                  <t.icon className="absolute bottom-4 right-5 h-14 w-14 text-white/90 transition group-hover:scale-110" />
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-lg font-bold">{t.title}</h3>
-                    <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#1673ff]">{t.level}</span>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{t.desc}</p>
-                  <p className="mt-3 text-xs font-medium text-slate-500">{t.build}</p>
-                  <span className="mt-auto flex items-center gap-1.5 pt-4 text-sm font-semibold text-[#1673ff]">
-                    Start this path <Icon.arrow className="h-4 w-4 transition group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* ---------- How it works ---------- */}
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-[2rem] bg-[#0b1b3f] p-7 text-white sm:p-10">
-            <div className="text-center">
-              <span className="text-sm font-bold uppercase tracking-[0.18em] text-[#7cc4ff]">How Lernvo works</span>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">From first line of code to launched product</h2>
-            </div>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map((s) => (
-                <div key={s.n} className="relative rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                  <span className="absolute right-5 top-4 font-mono text-3xl font-bold text-white/10">{s.n}</span>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1673ff]">
-                    <s.icon className="h-6 w-6 text-white" />
-                  </span>
-                  <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{s.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- Audience ---------- */}
-        <section id="community" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <span className="text-sm font-bold uppercase tracking-[0.18em] text-[#1673ff]">Made for everyone</span>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Wherever you start, Lernvo meets you there</h2>
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {AUDIENCE.map((a) => (
-              <div key={a.title} className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-2xl">{a.icon}</span>
-                <h3 className="mt-4 text-xl font-bold">{a.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{a.desc}</p>
-                <ul className="mt-4 space-y-2">
-                  {a.points.map((p) => (
-                    <li key={p} className="flex items-center gap-2 text-sm font-medium">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100">
-                        <Icon.check className="h-3 w-3 text-emerald-600" />
-                      </span>
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ---------- Arcade ---------- */}
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-6 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1673ff] to-[#0b3fa8] p-7 text-white sm:p-10 md:grid-cols-[1.2fr_1fr]">
-            <div>
-              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em]">Lernvo Arcade</span>
-              <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Take a break. Play. Come back sharper.</h2>
-              <p className="mt-3 max-w-lg text-blue-100">
-                Free mini-games for learners: shoot drones in your own room with AR Drone Sniper, or race through neon
-                traffic in Lernvo Racer.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/play/sniper" className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#0b3fa8] shadow-lg transition hover:bg-blue-50">
-                  🎯 Play Drone Sniper
-                </Link>
-                <Link href="/play" className="rounded-xl border border-white/40 px-5 py-3 text-sm font-bold transition hover:bg-white/10">
-                  🏎️ Play Racer
-                </Link>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                ["🛸", "Drone Sniper AR", "Camera + gyro aiming"],
-                ["🎯", "Friend Tag", "Eye · nose · headshot"],
-                ["🌆", "Free World", "Neon night city"],
-                ["🏁", "Lernvo Racer", "Dodge & level up"],
-              ].map(([i, t, d]) => (
-                <div key={t} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
-                  <div className="text-2xl">{i}</div>
-                  <div className="mt-2 text-sm font-bold">{t}</div>
-                  <div className="text-xs text-blue-100">{d}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- Business + CTA ---------- */}
-        <section id="business" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10 sm:px-6 lg:px-8">
-          <div className="grid gap-5 md:grid-cols-2">
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm">
-              <span className="text-sm font-bold uppercase tracking-[0.18em] text-[#1673ff]">For Business & Colleges</span>
-              <h3 className="mt-2 text-2xl font-extrabold">Train your team or classroom</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Custom learning paths, progress reports and AI-assisted assessments for companies, colleges and coaching
-                institutes.
-              </p>
-              <a href="mailto:hello@lernvoai.com" className="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-[#1673ff] px-5 py-2.5 text-sm font-semibold text-[#1673ff] transition hover:bg-blue-50">
-                Talk to us <Icon.arrow className="h-4 w-4" />
-              </a>
-            </div>
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#e8f2ff] to-[#d4e6ff] p-7">
-              <h3 className="text-2xl font-extrabold">Get the Lernvo app</h3>
-              <p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-600">
-                Install Lernvo AI on your phone from the browser menu (&quot;Add to Home screen&quot;). It works offline too.
-              </p>
-              <Link href="/login" className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#1673ff] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/30 transition hover:bg-[#0b5bd3]">
-                Start Learning free <Icon.arrow className="h-4 w-4" />
-              </Link>
-              <Image src="/logo.png" alt="Lernvo AI logo" width={160} height={160} className="absolute -bottom-6 -right-6 h-36 w-36 rotate-[-10deg] opacity-90 sm:h-40 sm:w-40" />
-            </div>
+            <Image src="/home/laptop.webp" alt="" width={504} height={354} className="hp-fade-soft absolute bottom-2 right-1 w-[42%]" />
           </div>
         </section>
       </main>
 
-      {/* ---------- Footer ---------- */}
-      <footer className="relative z-10 border-t border-slate-200 bg-white pb-24 lg:pb-0">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr] lg:px-8">
-          <div>
-            <Logo compact />
-            <p className="mt-3 max-w-xs text-sm text-slate-500">Learn All Development with AI. Learn · Build · Launch.</p>
-            <p className="mt-3 text-sm font-semibold text-[#1673ff]">lernvoai.com</p>
+      {/* ======================= MOBILE ======================= */}
+      <main className="relative z-10 mx-auto w-full max-w-md flex-1 px-5 pb-28 lg:hidden">
+        <section className="relative">
+          <Image
+            src="/home/mobile-hero.webp"
+            alt="Student learning with Lernvo AI"
+            width={408}
+            height={552}
+            priority
+            className="hp-fade-left absolute -right-5 top-0 w-[46%]"
+          />
+          <div className="relative w-[64%] pt-3">
+            <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em]">
+              Learn. Build.
+              <br />
+              Launch Real
+              <br />
+              Products.
+              <br />
+              <span className="text-[#1a7cf5]">With AI.</span>
+            </h1>
+            <p className="mt-3 text-[15px] leading-snug text-[#1c2445]">Project-based learning for everyone, at your pace.</p>
           </div>
-          {[
-            ["Learn", [["Courses", "#courses"], ["AI Tutor", "#ai-tutor"], ["Projects", "#projects"]]],
-            ["Platform", [["Dashboard", "/dashboard"], ["Arcade", "/play"], ["Log in", "/login"]]],
-            ["Company", [["For Business", "#business"], ["Community", "#community"], ["Contact", "mailto:hello@lernvoai.com"]]],
-          ].map(([h, links]) => (
-            <div key={h as string}>
-              <h4 className="text-sm font-bold">{h as string}</h4>
-              <ul className="mt-3 space-y-2 text-sm text-slate-500">
-                {(links as string[][]).map(([l, href]) => (
-                  <li key={l}>
-                    <Link href={href} className="transition hover:text-[#1673ff]">
-                      {l}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div className="border-t border-slate-100 py-5 text-center text-xs text-slate-400">© 2026 Lernvo AI. All rights reserved.</div>
-      </footer>
+          <Link
+            href="/login"
+            className="relative mt-5 flex items-center justify-center gap-2 rounded-2xl bg-[#1a7cf5] py-3.5 text-[18px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)]"
+          >
+            Start Learning <Icon.arrow className="h-5 w-5" />
+          </Link>
+          <div className="mt-4 flex justify-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#1a7cf5]" />
+            <span className="h-2 w-2 rounded-full bg-slate-300" />
+            <span className="h-2 w-2 rounded-full bg-slate-300" />
+          </div>
+        </section>
 
-      {/* ---------- Mobile tab bar ---------- */}
+        <section className="mt-4 grid grid-cols-3 gap-3">
+          {CATS.map((c) => (
+            <Link
+              key={c.short}
+              href="/login"
+              className="flex aspect-[1.08] flex-col items-center justify-center gap-2 rounded-2xl bg-[#eef1fc] shadow-[0_6px_16px_-10px_rgba(22,90,200,0.4)]"
+            >
+              <c.icon className={`h-8 w-8 ${c.color}`} />
+              <span className="text-[13px] font-semibold">{c.short}</span>
+            </Link>
+          ))}
+        </section>
+
+        <Link
+          href="/login"
+          className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-[0_12px_30px_-18px_rgba(22,90,200,0.5)] ring-1 ring-slate-100"
+        >
+          <Image src="/home/robot.webp" alt="" width={360} height={444} className="hp-fade-soft h-16 w-auto" />
+          <span className="flex-1">
+            <span className="block text-[18px] font-bold">AI Tutor</span>
+            <span className="block text-[13px] leading-snug text-[#1c2445]">Ask anything, learn faster and build real projects.</span>
+          </span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1a7cf5] shadow-md ring-1 ring-slate-100">
+            <Icon.chevron className="h-5 w-5" />
+          </span>
+        </Link>
+      </main>
+
       <nav
         aria-label="App"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xl lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="mx-auto grid max-w-md grid-cols-5">
-          {[
-            ["Home", "/", Icon.home],
-            ["Courses", "#courses", Icon.book],
-            ["Progress", "/dashboard", Icon.chart],
-            ["Projects", "#projects", Icon.layers],
-            ["Profile", "/dashboard", Icon.user],
-          ].map(([label, href, I], i) => {
-            const Ico = I as (p: { className?: string }) => React.ReactNode;
-            return (
-              <Link key={label as string} href={href as string} className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${i === 0 ? "text-[#1673ff]" : "text-slate-500"}`}>
-                <Ico className="h-6 w-6" />
-                {label as string}
-              </Link>
-            );
-          })}
+          {(
+            [
+              ["Home", "/", Icon.home],
+              ["Courses", "/login", Icon.book],
+              ["Progress", "/dashboard", Icon.bars],
+              ["Projects", "/login", Icon.layers],
+              ["Profile", "/dashboard", Icon.user],
+            ] as const
+          ).map(([label, href, Ico], i) => (
+            <Link
+              key={label}
+              href={href}
+              className={`flex flex-col items-center gap-1 py-2.5 text-[12px] font-medium ${i === 0 ? "text-[#1a7cf5]" : "text-[#0b1437]"}`}
+            >
+              <Ico className="h-6 w-6" />
+              {label}
+            </Link>
+          ))}
         </div>
       </nav>
     </div>

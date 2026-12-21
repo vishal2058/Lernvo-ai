@@ -91,4 +91,54 @@ export const Icon = {
       <path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" />
     </svg>
   ),
+  cap: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="m2 9 10-5 10 5-10 5L2 9z" />
+      <path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6" />
+    </svg>
+  ),
+  briefcase: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18M10 12v2h4v-2" />
+    </svg>
+  ),
+  sprout: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+      <path d="M11 21v-7C11 9 7 6 2.5 6.5 2 11 5 14 11 14zM13 21v-9c0-4 3.5-7.5 8.5-7-.3 5-3.5 8-8.5 8z" />
+    </svg>
+  ),
+  bell: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16zM10 21h4" />
+    </svg>
+  ),
+  menu: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2}>
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  ),
+  chevron: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2.2}>
+      <path d="m9 5 7 7-7 7" />
+    </svg>
+  ),
+  search: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  ),
+  sparkle: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+      <path d="M9 2c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7zM18 13c.4 2.4 1.6 3.6 4 4-2.4.4-3.6 1.6-4 4-.4-2.4-1.6-3.6-4-4 2.4-.4 3.6-1.6 4-4z" />
+    </svg>
+  ),
+  bars: ({ className }: P) => (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+      <rect x="3" y="12" width="4" height="9" rx="1" />
+      <rect x="10" y="7" width="4" height="14" rx="1" />
+      <rect x="17" y="3" width="4" height="18" rx="1" />
+    </svg>
+  ),
 };

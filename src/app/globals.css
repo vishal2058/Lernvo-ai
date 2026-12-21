@@ -253,3 +253,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hp-float, .hp-in, .hp-caret { animation: none; }
 }
+.hp-fade-left {
+  mask-image: linear-gradient(to right, transparent 0, black 14%, black 100%), linear-gradient(to bottom, black 85%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+.hp-fade-edges {
+  mask-image: linear-gradient(to right, transparent 0, black 14%, black 93%, transparent 100%), linear-gradient(to bottom, transparent 0, black 8%, black 86%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+.hp-fade-soft {
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 52%, black 62%, transparent 100%);
+}
