@@ -1,11 +1,11 @@
-export function Ring({ value, size = 96, stroke = 9 }: { value: number; size?: number; stroke?: number }) {
+export function Ring({ value, size = 96, stroke = 9, id = "ring-grad" }: { value: number; size?: number; stroke?: number; id?: string }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
         <defs>
-          <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#22c3ff" />
             <stop offset="1" stopColor="#1673ff" />
           </linearGradient>
@@ -15,7 +15,7 @@ export function Ring({ value, size = 96, stroke = 9 }: { value: number; size?: n
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke="url(#ring-grad)"
+          stroke={`url(#${id})`}
           strokeWidth={stroke}
           fill="none"
           strokeLinecap="round"

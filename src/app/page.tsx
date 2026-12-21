@@ -188,67 +188,111 @@ export default function Home() {
       </main>
 
       {/* ======================= MOBILE ======================= */}
-      <main className="relative z-10 mx-auto w-full max-w-md px-5 pb-4 lg:hidden">
-        <section className="relative">
-          <Image
-            src="/home/mobile-hero.webp"
-            alt="Student learning with Lernvo AI"
-            width={408}
-            height={552}
-            priority
-            className="hp-fade-left absolute -right-5 top-0 w-[46%]"
-          />
-          <div className="relative w-[64%] pt-3">
-            <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em]">
-              Learn. Build.
-              <br />
-              Launch Real
-              <br />
-              Products.
-              <br />
-              <span className="text-[#1a7cf5]">With AI.</span>
-            </h1>
-            <p className="mt-3 text-[15px] leading-snug text-[#1c2445]">Trending skills that take you from college to corporate.</p>
+      <main className="relative z-10 mx-auto w-full max-w-md pb-4 lg:hidden">
+        <section className="px-5 pt-2">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-medium shadow-[0_6px_18px_-8px_rgba(22,90,200,0.35)] ring-1 ring-slate-100">
+            <Icon.globe className="h-[18px] w-[18px] text-[#1a7cf5]" /> Global Tech Learning Platform
+          </span>
+          <h1 className="mt-4 text-[34px] font-extrabold leading-[1.06] tracking-[-0.025em] min-[400px]:text-[36px]">
+            Learn. Build. Launch
+            <br />
+            Real Products.
+            <br />
+            <span className="relative inline-block text-[#1a7cf5]">
+              With AI.
+              <svg viewBox="0 0 120 12" className="absolute -bottom-2 right-1 w-[62%]" fill="none" aria-hidden="true">
+                <path d="M3 9C35 2 80 1 117 6" stroke="#1a7cf5" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+            </span>
+          </h1>
+          <p className="mt-4 text-[16px] leading-[1.45] text-[#1c2445]">
+            A practical, project-based platform to learn programming, development, cloud and AI — for everyone, from
+            beginners to professionals.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Link
+              href="/login"
+              className="flex items-center justify-center gap-2 rounded-2xl bg-[#1a7cf5] py-3.5 text-[16px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(22,115,255,0.9)]"
+            >
+              Start Learning <Icon.arrow className="h-5 w-5" />
+            </Link>
+            <Link
+              href="#courses"
+              className="flex items-center justify-center gap-2 rounded-2xl border-2 border-[#1a7cf5]/70 bg-white py-3 text-[16px] font-semibold text-[#0b1437]"
+            >
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                <path d="M7 4.5v15l12-7.5z" />
+              </svg>
+              Explore Courses
+            </Link>
           </div>
-          <Link
-            href="/login"
-            className="relative mt-5 flex items-center justify-center gap-2 rounded-2xl bg-[#1a7cf5] py-3.5 text-[18px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)]"
-          >
-            Start Learning <Icon.arrow className="h-5 w-5" />
-          </Link>
-          <div className="mt-4 flex justify-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#1a7cf5]" />
-            <span className="h-2 w-2 rounded-full bg-slate-300" />
-            <span className="h-2 w-2 rounded-full bg-slate-300" />
+          <div className="mt-5 flex items-center justify-between">
+            {PILLARS.map((p, i) => (
+              <span key={p.label} className="flex items-center gap-1.5 text-[16px] font-medium">
+                {i > 0 && <span className="mr-2 h-6 w-px bg-slate-200 min-[400px]:mr-3" />}
+                {p.icon}
+                {p.label}
+              </span>
+            ))}
           </div>
         </section>
 
-        <section className="mt-4 grid grid-cols-3 gap-3">
+        <Image
+          src="/home/mobile-people.webp"
+          alt="Students and professionals learning together on Lernvo AI"
+          width={1356}
+          height={550}
+          priority
+          className="mt-4 w-full"
+        />
+
+        <section className="-mt-2 grid grid-cols-3 gap-3 px-5">
           {CATS.map((c) => (
             <Link
-              key={c.short}
-              href="/login"
-              className="flex aspect-[1.08] flex-col items-center justify-center gap-2 rounded-2xl bg-[#eef1fc] shadow-[0_6px_16px_-10px_rgba(22,90,200,0.4)]"
+              key={c.mobile}
+              href="#courses"
+              className={`flex h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl ${c.bg} shadow-[0_8px_18px_-12px_rgba(22,90,200,0.45)] ring-1 ring-white`}
             >
               <c.icon className={`h-8 w-8 ${c.color}`} />
-              <span className="text-[13px] font-semibold">{c.short}</span>
+              <span className="text-[13.5px] font-semibold">{c.mobile}</span>
             </Link>
           ))}
         </section>
 
-        <Link
-          href="/login"
-          className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-[0_12px_30px_-18px_rgba(22,90,200,0.5)] ring-1 ring-slate-100"
-        >
-          <Image src="/home/robot.webp" alt="" width={360} height={444} className="hp-fade-soft h-16 w-auto" />
-          <span className="flex-1">
-            <span className="block text-[18px] font-bold">AI Tutor</span>
-            <span className="block text-[13px] leading-snug text-[#1c2445]">Ask anything, learn faster and build real projects.</span>
-          </span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1a7cf5] shadow-md ring-1 ring-slate-100">
-            <Icon.chevron className="h-5 w-5" />
-          </span>
-        </Link>
+        <div className="px-5">
+          <Link
+            href="#ai-tutor"
+            className="mt-4 flex items-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-[#e3ebfd] to-[#edf3ff] pr-4 shadow-[0_12px_28px_-18px_rgba(22,90,200,0.5)]"
+          >
+            <Image src="/home/mobile-robot.webp" alt="" width={420} height={330} className="h-[104px] w-auto self-end" />
+            <span className="flex-1 py-3">
+              <span className="flex items-center gap-2 text-[20px] font-bold">
+                <Icon.sparkle className="h-5 w-5" /> AI Tutor
+              </span>
+              <span className="mt-1 block text-[14px] leading-snug text-[#1c2445]">
+                Your personal learning buddy. Ask, learn, practise and build with AI.
+              </span>
+            </span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#1a7cf5] shadow-md">
+              <Icon.chevron className="h-5 w-5" />
+            </span>
+          </Link>
+
+          <h2 className="mt-5 text-[21px] font-bold">My Learning Progress</h2>
+          <Link
+            href="/dashboard"
+            className="mt-2.5 flex items-center gap-5 rounded-2xl bg-white p-4 shadow-[0_12px_28px_-18px_rgba(22,90,200,0.5)] ring-1 ring-slate-100"
+          >
+            <Ring value={72} size={88} stroke={10} id="ring-grad-m" />
+            <span className="flex-1">
+              <span className="block text-[18px] font-bold">AI Product Builder</span>
+              <span className="block text-[15px] text-[#1c2445]">Module 8 of 11</span>
+              <span className="mt-3 block h-2.5 overflow-hidden rounded-full bg-[#e6eefc]">
+                <span className="block h-full w-[72%] rounded-full bg-[#1a7cf5]" />
+              </span>
+            </span>
+          </Link>
+        </div>
       </main>
 
       <div className="relative z-10">
@@ -270,23 +314,25 @@ export default function Home() {
 
       <nav
         aria-label="App"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xl lg:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        className="fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden"
+        style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto grid max-w-md grid-cols-5">
+        <div className="mx-auto grid max-w-md grid-cols-5 gap-1 rounded-[22px] bg-white/95 p-1.5 shadow-[0_-4px_30px_-10px_rgba(11,20,55,0.25)] ring-1 ring-slate-100 backdrop-blur-xl">
           {(
             [
               ["Home", "/", Icon.home],
-              ["Courses", "/login", Icon.book],
+              ["Courses", "#courses", Icon.book],
+              ["Projects", "#projects", Icon.layers],
               ["Progress", "/dashboard", Icon.bars],
-              ["Projects", "/login", Icon.layers],
               ["Profile", "/dashboard", Icon.user],
             ] as const
           ).map(([label, href, Ico], i) => (
             <Link
               key={label}
               href={href}
-              className={`flex flex-col items-center gap-1 py-2.5 text-[12px] font-medium ${i === 0 ? "text-[#1a7cf5]" : "text-[#0b1437]"}`}
+              className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[12.5px] font-medium ${
+                i === 0 ? "bg-[#1a7cf5] text-white shadow-[0_8px_18px_-8px_rgba(22,115,255,0.9)]" : "text-[#0b1437]"
+              }`}
             >
               <Ico className="h-6 w-6" />
               {label}

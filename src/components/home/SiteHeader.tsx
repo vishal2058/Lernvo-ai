@@ -97,11 +97,15 @@ export default function SiteHeader() {
       {/* Mobile */}
       <div className="flex h-16 items-center justify-between px-5 lg:hidden">
         <Logo size="sm" />
-        <div className="flex items-center gap-4 text-[#0b1437]">
-          <Link href={user ? "/dashboard" : "/login"} aria-label="Notifications">
-            <Icon.bell className="h-6 w-6" />
+        <div className="flex items-center gap-2.5 text-[#0b1437]">
+          <Link href="#courses" aria-label="Search" className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_4px_14px_-6px_rgba(22,90,200,0.4)] ring-1 ring-slate-100">
+            <Icon.search className="h-5 w-5" />
           </Link>
-          <button onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
+          <Link href={user ? "/dashboard" : "/login"} aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_4px_14px_-6px_rgba(22,90,200,0.4)] ring-1 ring-slate-100">
+            <Icon.bell className="h-5 w-5" />
+            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#1a7cf5] ring-2 ring-white" />
+          </Link>
+          <button onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open} className="ml-1">
             <Icon.menu className="h-7 w-7" />
           </button>
         </div>
