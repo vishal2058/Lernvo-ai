@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { Icon } from "./Icons";
 import SearchDialog from "./SearchDialog";
+import Sidebar from "./Sidebar";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -110,6 +111,13 @@ export default function SiteHeader() {
               </Link>
             </>
           )}
+          <button
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0b1437] transition hover:scale-105 hover:text-[#1673ff]"
+          >
+            <Icon.menu className="h-5 w-5" />
+          </button>
         </div>
       </div>
 
@@ -125,28 +133,12 @@ export default function SiteHeader() {
             <Icon.bell className="h-5 w-5" />
             <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#1a7cf5] ring-2 ring-white" />
           </Link>
-          <button onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open} className="ml-1">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="ml-1 transition active:scale-90">
             <Icon.menu className="h-7 w-7" />
           </button>
         </div>
       </div>
-      {open && (
-        <div className="absolute inset-x-0 top-16 border-t border-slate-200 bg-white px-5 pb-5 pt-2 shadow-xl lg:hidden">
-          {NAV.map((n) => (
-            <Link key={n.label} href={n.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 text-base font-medium text-[#0b1437] hover:bg-blue-50">
-              {n.label}
-            </Link>
-          ))}
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link href={user ? "/dashboard" : "/login"} className="rounded-xl border border-slate-300 py-3 text-center text-sm font-semibold text-[#0b1437]">
-              {user ? "Dashboard" : "Log in"}
-            </Link>
-            <Link href="/login" className="rounded-xl bg-[#1a7cf5] py-3 text-center text-sm font-semibold text-white">
-              Get Started
-            </Link>
-          </div>
-        </div>
-      )}
+      <Sidebar open={open} onClose={() => setOpen(false)} />
     </header>
   );
 }

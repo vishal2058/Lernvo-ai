@@ -46,9 +46,9 @@ function Chip({ icon, title, sub, className = "" }: { icon: React.ReactNode; tit
 
 export default function Home() {
   return (
-    <div className="hp relative flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[#f7faff] text-[#0b1437]">
+    <div id="top" className="hp relative flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[#f7faff] text-[#0b1437]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-x-0 top-0 h-[760px] bg-gradient-to-b from-white to-[#f7faff]" />
+        <div className="hp-topwash absolute inset-x-0 top-0 h-[760px] bg-gradient-to-b from-white to-[#f7faff]" />
         <div className="hp-blob-a absolute right-[-10%] top-[40px] h-[620px] w-[70%] rounded-full bg-[#dbeafd] opacity-60 blur-3xl" />
         <div className="hp-blob-b absolute -left-40 top-[300px] h-[420px] w-[420px] rounded-full bg-[#e3edff] opacity-70 blur-3xl" />
       </div>

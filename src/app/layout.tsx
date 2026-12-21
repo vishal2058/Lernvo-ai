@@ -5,6 +5,8 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 
+const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem("lernvo-theme");if(t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)d.classList.add("dark");if(localStorage.getItem("lernvo-calm")==="1")d.classList.add("calm")}catch(e){}})()`;
+
 export const metadata: Metadata = {
   title: "Lernvo AI — Learn All Development with AI",
   description:
@@ -40,7 +42,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <AuthProvider>{children}</AuthProvider>
         <ServiceWorkerRegister />

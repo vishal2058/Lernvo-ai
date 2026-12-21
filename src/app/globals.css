@@ -352,3 +352,93 @@ html { scroll-behavior: smooth; }
   .hp-draw path { stroke-dashoffset: 0; animation: none; }
   .hp-chat > * { opacity: 1; transform: none; }
 }
+
+
+/* ---------- Sidebar (glassy blue) ---------- */
+.sb-glass {
+  background: linear-gradient(160deg, rgba(37,134,255,0.78) 0%, rgba(18,92,224,0.80) 45%, rgba(10,52,160,0.86) 100%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-left: 1px solid rgba(255,255,255,0.28);
+  box-shadow: -24px 0 60px -20px rgba(6,16,43,0.55), inset 1px 0 0 rgba(255,255,255,0.15);
+}
+.sb-glass::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 60% at 100% 0%, rgba(255,255,255,0.22), transparent 60%),
+    radial-gradient(80% 50% at 0% 100%, rgba(34,195,255,0.25), transparent 60%);
+}
+.sb-glass > * { position: relative; }
+.bg-white\/12 { background-color: rgba(255,255,255,0.12); }
+.sb-item { opacity: 0; transform: translateX(24px); transition: opacity .45s ease, transform .5s cubic-bezier(.2,.8,.2,1), background-color .2s; }
+.sb-item.on { opacity: 1; transform: none; }
+.dark .sb-glass {
+  background: linear-gradient(160deg, rgba(20,60,150,0.78) 0%, rgba(12,36,100,0.84) 50%, rgba(7,16,48,0.9) 100%);
+}
+
+/* ---------- Dark mode (landing page) ---------- */
+html.dark { color-scheme: dark; }
+.dark .hp { color-scheme: dark; }
+.dark .hp-wave-fade { opacity: 0.12; }
+.dark .hp-dots { background-image: radial-gradient(rgba(124,181,255,0.12) 1px, transparent 1px); }
+.dark .hp img[src*="hero-people"], .dark .hp img[src*="mobile-people"], .dark .hp img[src*="robot"], .dark .hp img[src*="laptop"], .dark .hp img[src*="mobile-hero"] { filter: brightness(0.88) contrast(1.05); }
+.dark .hp-marquee span { background-color: #0f1731; }
+.dark .hp .shadow-md, .dark .hp .shadow-sm { --tw-shadow-color: rgba(0,0,0,0.5); }
+.dark .hp ::selection { background: rgba(26,124,245,0.45); }
+.dark .hp .bg-\[\#f7faff\] { background-color: #070b1a; }
+.dark .hp .bg-white { background-color: #0f1731; }
+.dark .hp .bg-white\/95, .dark .hp .bg-white\/90, .dark .hp .bg-white\/85 { background-color: rgba(15,23,49,0.88); }
+.dark .hp .bg-\[\#fafcff\] { background-color: #0b1228; }
+.dark .hp .bg-\[\#0b1437\] { background-color: #0a1230; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+.dark .hp .bg-\[\#e8f1ff\], .dark .hp .bg-blue-50, .dark .hp .bg-\[\#eaf2ff\], .dark .hp .bg-\[\#eef4ff\], .dark .hp .bg-\[\#e3edff\], .dark .hp .bg-\[\#e6eefc\], .dark .hp .bg-\[\#eef3fb\], .dark .hp .bg-\[\#f3f6fc\] { background-color: rgba(26,124,245,0.14); }
+.dark .hp .bg-\[\#dbeafd\], .dark .hp .bg-\[\#d6e8fb\] { background-color: rgba(26,124,245,0.18); }
+.dark .hp .bg-\[\#eef0fd\] { background-color: rgba(106,90,249,0.14); }
+.dark .hp .bg-\[\#eef4fe\] { background-color: rgba(61,92,240,0.14); }
+.dark .hp .bg-\[\#e9f8f1\] { background-color: rgba(18,166,110,0.14); }
+.dark .hp .bg-\[\#e5f1fd\] { background-color: rgba(47,127,234,0.14); }
+.dark .hp .bg-\[\#fdedf2\] { background-color: rgba(229,55,79,0.14); }
+.dark .hp .bg-\[\#fef3ea\] { background-color: rgba(245,132,31,0.14); }
+.dark .hp .bg-\[\#fff1f1\] { background-color: rgba(229,72,77,0.14); }
+.dark .hp .bg-\[\#e9f9ef\] { background-color: rgba(22,163,74,0.14); }
+.dark .hp .bg-\[\#fff4e5\] { background-color: rgba(217,119,6,0.14); }
+.dark .hp .bg-\[\#eef1fc\] { background-color: rgba(26,124,245,0.14); }
+.dark .hp .bg-slate-200, .dark .hp .bg-\[\#e6eefc\] { background-color: rgba(255,255,255,0.12); }
+.dark .hp .text-\[\#0b1437\] { color: #eef2ff; }
+.dark .hp .text-\[\#0b1437\]\/80 { color: rgba(238,242,255,0.8); }
+.dark .hp .text-\[\#1c2445\], .dark .hp .text-\[\#3a4466\] { color: #c3cbe6; }
+.dark .hp .text-\[\#4a5578\], .dark .hp .text-\[\#6b7699\], .dark .hp .text-slate-500, .dark .hp .text-slate-600 { color: #97a3c8; }
+.dark .hp .text-\[\#8a94b3\], .dark .hp .text-slate-400 { color: #7682a8; }
+.dark .hp .text-\[\#0b4fc4\] { color: #8cc0ff; }
+.dark .hp .ring-slate-100, .dark .hp .ring-\[\#e7edf8\], .dark .hp .ring-\[\#e3eaf7\], .dark .hp .ring-white { --tw-ring-color: rgba(255,255,255,0.08); }
+.dark .hp .ring-\[\#d4e5ff\] { --tw-ring-color: rgba(26,124,245,0.35); }
+.dark .hp .ring-\[\#f7faff\] { --tw-ring-color: #070b1a; }
+.dark .hp .border-slate-200, .dark .hp .border-slate-100, .dark .hp .border-slate-300, .dark .hp .border-\[\#eef2f9\], .dark .hp .border-\[\#e7edf8\] { border-color: rgba(255,255,255,0.1); }
+.dark .hp .border-\[\#c8dafa\] { border-color: rgba(26,124,245,0.35); }
+.dark .hp .from-white { --tw-gradient-from: #0f1a3a; }
+.dark .hp .from-\[\#f3f8ff\] { --tw-gradient-from: #0f1a3a; }
+.dark .hp .from-\[\#e8f1ff\] { --tw-gradient-from: #0f1a3a; }
+.dark .hp .from-\[\#e3ebfd\] { --tw-gradient-from: #0f1a3a; }
+.dark .hp .from-\[\#dfe8fd\] { --tw-gradient-from: #0f1a3a; }
+.dark .hp .from-\[\#d6e7ff\] { --tw-gradient-from: #0f1a3a; }
+.dark .hp .to-white { --tw-gradient-to: #0b1430; }
+.dark .hp .to-\[\#f7faff\] { --tw-gradient-to: #0b1430; }
+.dark .hp .to-\[\#f3f8ff\] { --tw-gradient-to: #0b1430; }
+.dark .hp .to-\[\#edf3ff\] { --tw-gradient-to: #0b1430; }
+.dark .hp .to-\[\#eef3ff\] { --tw-gradient-to: #0b1430; }
+.dark .hp .to-\[\#eef4ff\] { --tw-gradient-to: #0b1430; }
+.dark .hp .via-\[\#f6f9ff\] { --tw-gradient-via: #0b1430; }
+.dark .hp .hover:bg-blue-50:hover, .dark .hp .hover:bg-\[\#eef4ff\]:hover, .dark .hp .hover:bg-\[\#eaf2ff\]:hover, .dark .hp .hover:bg-\[\#e8f1ff\]:hover { background-color: rgba(26,124,245,0.18); }
+
+/* ---------- Calm mode: turn animations off ---------- */
+.calm .hp *, .calm .hp *::before, .calm .hp *::after { animation: none !important; }
+.calm .hp-draw path { stroke-dashoffset: 0; }
+.calm .on .hp-chat > *, .calm .hp-chat > * { opacity: 1; transform: none; }
+.calm .hp-line { transform: none; }
+.calm .rv { opacity: 1 !important; transform: none !important; }
+.dark .hp.text-\[\#0b1437\] { color: #eef2ff; }
+.dark .hp.bg-\[\#f7faff\] { background-color: #070b1a; }
+.dark .hp img[src*="mobile-people"], .dark .hp img[src*="hero-people"] {
+  mask-image: linear-gradient(to right, transparent 0, black 10%, black 90%, transparent 100%), linear-gradient(to bottom, transparent 0, black 14%, black 80%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+.dark .hp .hp-topwash { background-image: linear-gradient(to bottom, #0d1630, #070b1a); }
