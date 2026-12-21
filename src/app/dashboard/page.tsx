@@ -85,6 +85,26 @@ export default function DashboardPage() {
           </span>
         </Link>
 
+        <Link
+          href="/play/sniper"
+          className="group mt-5 flex items-center justify-between gap-5 overflow-hidden rounded-3xl border border-fuchsia-400/30 bg-gradient-to-br from-fuchsia-600/25 via-violet-700/15 to-rose-500/15 p-7 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-fuchsia-300/50"
+        >
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-300">Lernvo Arcade · AR · New</span>
+            <h2 className="mt-2 text-2xl font-bold">🎯 Drone Sniper</h2>
+            <p className="mt-1.5 text-sm text-muted">
+              Your camera becomes the battlefield. Turn your phone to aim, scope in and shoot drones in your room, or tag
+              your friends for headshot, eye and nose points.
+            </p>
+            <span className="mt-5 inline-flex rounded-full bg-gradient-to-r from-fuchsia-600 to-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-fuchsia-900/40 transition group-hover:brightness-110">
+              Play now →
+            </span>
+          </div>
+          <span aria-hidden="true" className="hidden text-7xl transition group-hover:rotate-6 group-hover:scale-110 sm:block">
+            🛸
+          </span>
+        </Link>
+
         <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-300">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />

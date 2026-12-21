@@ -40,7 +40,9 @@ export default function PlayPage() {
           </span>
           <span className="font-semibold">Lernvo Arcade</span>
         </div>
-        <span className="w-20" />
+        <Link href="/play/sniper" className="text-sm text-muted transition hover:text-foreground">
+          🎯 Sniper →
+        </Link>
       </header>
 
       <section className="relative z-10 flex min-h-0 flex-1 flex-col px-4 pb-4">

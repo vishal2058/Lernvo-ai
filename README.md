@@ -50,6 +50,21 @@ public/
   icon-*.png          # App icons
 ```
 
+## Lernvo Arcade
+
+Mini-games for signed-in users, linked from the dashboard:
+
+- `/play`: **Lernvo Racer**, a neon car racing game (`src/components/game/`)
+- `/play/sniper`: **Drone Sniper AR** (`src/components/sniper/`). The phone camera is the background and the
+  gyroscope aims a 3D sniper rifle (three.js), so drones stay pinned to the real room. Modes:
+  - *Drone Strike*: endless waves; hit the glowing core for ×2 points
+  - *Friend Tag*: 60 seconds; MediaPipe face tracking scores eye shots (150), nose shots (100) and headshots (75)
+  - *Mayhem*: both at once for 120 seconds
+
+  Camera and motion sensors need HTTPS (Vercel is fine). Face tracking downloads its WASM from jsDelivr and its
+  model from Google's MediaPipe storage the first time a face mode starts. Desktop players can click to lock the
+  mouse, then use Space to fire, E to scope, R to reload and P to pause.
+
 ## Deploying
 
 Pushes to `main` deploy automatically once the repo is imported into Vercel.

@@ -164,3 +164,69 @@ body {
   .particle { display: none; }
   .progress-fill { width: 78%; }
 }
+
+/* ---------- Drone Sniper AR ---------- */
+@keyframes sn-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  15% { opacity: 1; transform: translateY(0) scale(1.15); }
+  25% { transform: scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-36px) scale(0.95); }
+}
+.sn-pop { animation: sn-pop 1.3s cubic-bezier(.2,.8,.2,1) forwards; }
+
+@keyframes sn-banner {
+  0% { opacity: 0; transform: scaleX(0.4); letter-spacing: 0.6em; }
+  15% { opacity: 1; transform: scaleX(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+.sn-banner { animation: sn-banner 2.3s ease-out forwards; }
+
+@keyframes sn-hit {
+  0% { opacity: 1; transform: scale(0.7); }
+  30% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+.sn-hit { animation: sn-hit 0.38s ease-out forwards; }
+
+/* Crosshair arms jump outward on each shot, then settle */
+.sn-arm { top: 9px; animation: sn-arm 0.45s cubic-bezier(.2,.9,.3,1); }
+@keyframes sn-arm { 0% { top: 22px; } 100% { top: 9px; } }
+
+@keyframes sn-dmg { 0% { opacity: 1; } 100% { opacity: 0; } }
+.sn-dmg { animation: sn-dmg 0.9s ease-out forwards; }
+
+@keyframes sn-vignette { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+.sn-vignette {
+  background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(225, 29, 72, 0.55) 100%);
+  animation: sn-vignette 0.6s ease-out forwards;
+}
+.sn-lowhp {
+  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(225, 29, 72, 0.35) 100%);
+  animation: sn-beat 1s ease-in-out infinite;
+}
+@keyframes sn-beat { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+@keyframes sn-feed { 0% { opacity: 0; transform: translateX(-12px); } 100% { opacity: 1; transform: none; } }
+.sn-feed { animation: sn-feed 0.25s ease-out; }
+
+@keyframes sn-pulse { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.sn-pulse { animation: sn-pulse 0.35s cubic-bezier(.2,.9,.3,1.4); }
+
+@keyframes sn-in { 0% { opacity: 0; transform: translateY(14px) scale(0.98); } 100% { opacity: 1; transform: none; } }
+.sn-in { animation: sn-in 0.45s cubic-bezier(.2,.8,.2,1) both; }
+
+.sn-sweep {
+  background: conic-gradient(from 0deg, rgba(139, 92, 246, 0.45), transparent 70deg);
+  animation: sn-spin 2.4s linear infinite;
+}
+@keyframes sn-spin { to { transform: rotate(360deg); } }
+
+.sn-gridlines {
+  background-image:
+    linear-gradient(rgba(139, 92, 246, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
+}
