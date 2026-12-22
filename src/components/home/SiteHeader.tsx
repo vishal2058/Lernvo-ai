@@ -9,19 +9,27 @@ import SearchDialog from "./SearchDialog";
 import Sidebar from "./Sidebar";
 
 const NAV = [
+  { href: "/", label: "Home" },
   { href: "#courses", label: "Courses" },
-  { href: "#how", label: "How it works" },
-  { href: "#ai-tutor", label: "AI Tutor" },
   { href: "#projects", label: "Projects" },
-  { href: "#business", label: "For colleges" },
+  { href: "#ai-tutor", label: "AI Tutor" },
+  { href: "#community", label: "Community" },
+  { href: "#business", label: "For Business" },
 ];
 
-export function Logo() {
+export function Logo({ size = "lg" }: { size?: "lg" | "sm" }) {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Lernvo AI home">
-      <Image src="/logo-mark.png" alt="" width={402} height={254} loading="eager" sizes="70px" className="h-8 w-auto lg:h-10" />
-      <span className="brand-type text-[25px] font-bold leading-none tracking-[-0.02em] text-[#0b1437] lg:text-[30px]">
-        Lernvo <span className="text-[#1244f0]">AI</span>
+    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Lernvo AI home">
+      <Image
+        src="/logo-mark.png"
+        alt=""
+        width={84}
+        height={52}
+        priority
+        className={size === "lg" ? "h-8 w-auto xl:h-9" : "h-7 w-auto"}
+      />
+      <span className={`font-bold tracking-tight text-[#0b1437] ${size === "lg" ? "text-[22px] xl:text-[26px]" : "text-[21px]"}`}>
+        Lernvo AI
       </span>
     </Link>
   );
@@ -31,7 +39,7 @@ export default function SiteHeader({ home = true }: { home?: boolean }) {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState(home ? "" : "#courses");
+  const [active, setActive] = useState(home ? "/" : "#courses");
 
   // Highlight the menu item for the section on screen
   useEffect(() => {
@@ -46,7 +54,7 @@ export default function SiteHeader({ home = true }: { home?: boolean }) {
       { rootMargin: "-45% 0px -50% 0px" }
     );
     els.forEach((el) => io.observe(el));
-    const top = () => window.scrollY < 300 && setActive("");
+    const top = () => window.scrollY < 300 && setActive("/");
     window.addEventListener("scroll", top, { passive: true });
     return () => {
       io.disconnect();
@@ -62,41 +70,71 @@ export default function SiteHeader({ home = true }: { home?: boolean }) {
   }, []);
 
   return (
-    <header className={`site-header sticky top-0 z-40 bg-white transition-shadow duration-200 ${scrolled ? "shadow-[0_1px_0_#dbe4f7,0_10px_30px_-22px_rgba(7,21,61,0.6)]" : ""}`}>
-      <div className="mx-auto flex h-[66px] max-w-[1360px] items-center justify-between gap-3 px-[clamp(16px,4.5vw,64px)] lg:h-[80px]">
+    <header
+      className={`sticky top-0 z-40 transition-[background,box-shadow] duration-300 ${
+        scrolled ? "bg-white/85 shadow-[0_8px_30px_-18px_rgba(11,20,55,0.35)] backdrop-blur-xl" : "bg-transparent"
+      }`}
+    >
+      {/* Desktop */}
+      <div className="mx-auto hidden h-[76px] max-w-[1280px] items-center justify-between gap-4 px-6 lg:flex xl:px-10">
         <Logo />
-        <nav className="hidden items-center lg:flex xl:gap-3" aria-label="Main">
+        <nav className="flex items-center gap-0.5 xl:gap-1.5" aria-label="Main">
           {NAV.map((n) => (
             <Link
               key={n.label}
-              href={home ? n.href : "/" + n.href}
-              className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-[16px] xl:px-3 font-medium underline-offset-8 transition-colors hover:text-[#1244f0] ${
-                active === n.href ? "text-[#1244f0] underline decoration-[3px]" : "text-[#0b1437]"
+              href={!home && n.href.startsWith("#") ? "/" + n.href : n.href}
+              className={`whitespace-nowrap rounded-xl px-3 py-2 text-[15px] font-medium transition xl:px-4 xl:text-[16px] ${
+                active === n.href ? "bg-[#3a8cf6] text-white shadow-[0_6px_14px_-6px_rgba(22,115,255,0.7)]" : "text-[#0b1437] hover:bg-[#eaf2ff] hover:text-[#1673ff]"
               }`}
             >
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-1.5 text-[#0b1437] sm:gap-2">
-          <SearchDialog className="hidden h-11 w-11 items-center justify-center rounded-xl transition-colors hover:bg-[#eaf2ff] sm:flex lg:hidden xl:flex" iconClass="h-[22px] w-[22px]" />
+        <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+          <SearchDialog
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0b1437] transition hover:scale-105 hover:text-[#1673ff]"
+            iconClass="h-5 w-5"
+          />
           {loading ? (
-            <span className="h-11 w-[104px] lg:w-[190px]" />
+            <span className="h-11 w-[210px]" />
           ) : user ? (
-            <Link href="/dashboard" className="site-cta">
+            <Link href="/dashboard" className="rounded-xl bg-[#1a7cf5] px-5 py-2.5 text-[16px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(22,115,255,0.8)] transition hover:bg-[#0b66e0]">
               Dashboard
             </Link>
           ) : (
             <>
-              <Link href="/login" className="hidden whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[16px] font-semibold transition-colors hover:bg-[#eaf2ff] lg:block">
+              <Link href="/login" className="whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[15px] font-medium xl:px-5 xl:text-[16px] text-[#0b1437] transition hover:border-[#1673ff]">
                 Log in
               </Link>
-              <Link href="/signup" className="site-cta">
-                Start free
+              <Link href="/login" className="hp-shine whitespace-nowrap rounded-xl bg-[#1a7cf5] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(22,115,255,0.8)] transition hover:bg-[#0b66e0] xl:px-5 xl:text-[16px]">
+                Get Started
               </Link>
             </>
           )}
-          <button onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="flex h-11 w-11 items-center justify-center rounded-xl transition-colors hover:bg-[#eaf2ff]">
+          <button
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0b1437] transition hover:scale-105 hover:text-[#1673ff]"
+          >
+            <Icon.menu className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile */}
+      <div className="flex h-16 items-center justify-between px-5 lg:hidden">
+        <Logo size="sm" />
+        <div className="flex items-center gap-2.5 text-[#0b1437]">
+          <SearchDialog
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_4px_14px_-6px_rgba(22,90,200,0.4)] ring-1 ring-slate-100"
+            iconClass="h-5 w-5"
+          />
+          <Link href={user ? "/dashboard" : "/login"} aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_4px_14px_-6px_rgba(22,90,200,0.4)] ring-1 ring-slate-100">
+            <Icon.bell className="h-5 w-5" />
+            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#1a7cf5] ring-2 ring-white" />
+          </Link>
+          <button onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="ml-1 transition active:scale-90">
             <Icon.menu className="h-7 w-7" />
           </button>
         </div>

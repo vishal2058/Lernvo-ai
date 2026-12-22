@@ -32,8 +32,8 @@ export const NAV: NavItem[] = [
     label: "More",
     icon: "grid",
     children: [
-      { label: "Games", href: "/play" },
-      { label: "Careers", href: "/#how" },
+      { label: "Games", href: "/#break" },
+      { label: "Careers", href: "/#careers" },
       { label: "For Business", href: "/#business" },
       { label: "FAQ", href: "/#faq" },
     ],
@@ -49,14 +49,14 @@ export const TILES: (Place & { tone: Tone })[] = [
   { label: "Progress", icon: "target", tone: "green", target: "progress" },
   { label: "Certificates", icon: "award", tone: "orange", target: "certificates" },
   { label: "Community", icon: "users", tone: "blue", target: "community" },
-  { label: "Games", icon: "gamepad", tone: "purple", href: "/play" },
+  { label: "Games", icon: "gamepad", tone: "purple", href: "/#break" },
 ];
 
 export const TOOLS: (Place & { tone: Tone })[] = [
   { label: "Practice", icon: "code", tone: "blue", tool: "practice" },
   { label: "Focus Timer", icon: "clock", tone: "green", tool: "focus" },
   { label: "Notes", icon: "book", tone: "purple", tool: "notes" },
-  { label: "Play a Game", icon: "gamepad", tone: "orange", href: "/play" },
+  { label: "Play a Game", icon: "gamepad", tone: "orange", href: "/#break" },
 ];
 
 /** Course ids shown in the "Start with a language" card. */

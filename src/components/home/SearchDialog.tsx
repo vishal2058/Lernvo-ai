@@ -7,24 +7,25 @@ import { COURSES } from "@/lib/courses";
 import { Icon } from "./Icons";
 
 const ITEMS: { t: string; k: string; href: string; group: string }[] = [
-  { t: "Programming (Python, Java, C++)", k: "python java c++ javascript dsa coding", href: "/courses#languages", group: "Programs" },
-  { t: "Artificial Intelligence", k: "ai prompt", href: "/courses#ai-ml", group: "Programs" },
-  { t: "Machine Learning", k: "ml scikit models", href: "/courses/machine-learning", group: "Programs" },
-  { t: "Data Science & Analytics", k: "data pandas sql power bi excel analyst", href: "/courses#data", group: "Programs" },
-  { t: "Generative AI & LLMs", k: "genai llm rag agents chatgpt langchain", href: "/courses/generative-ai", group: "Programs" },
-  { t: "Deep Learning", k: "pytorch tensorflow cnn nlp neural", href: "/courses/deep-learning", group: "Programs" },
-  { t: "Full-Stack Development", k: "web react next node mongodb html css", href: "/courses#full-stack", group: "Programs" },
-  { t: "Cloud & DevOps", k: "aws docker ci cd linux git", href: "/courses#cloud-devops", group: "Programs" },
-  { t: "Cybersecurity", k: "security hacking owasp network", href: "/courses#cyber-security", group: "Programs" },
+  { t: "Programming (Python, Java, C++)", k: "python java c++ javascript dsa coding", href: "#track-programming", group: "Programs" },
+  { t: "Artificial Intelligence", k: "ai prompt", href: "#track-ai", group: "Programs" },
+  { t: "Machine Learning", k: "ml scikit models", href: "#track-ml", group: "Programs" },
+  { t: "Data Science & Analytics", k: "data pandas sql power bi excel analyst", href: "#track-data", group: "Programs" },
+  { t: "Generative AI & LLMs", k: "genai llm rag agents chatgpt langchain", href: "#track-genai", group: "Programs" },
+  { t: "Deep Learning", k: "pytorch tensorflow cnn nlp neural", href: "#track-dl", group: "Programs" },
+  { t: "Full-Stack Development", k: "web react next node mongodb html css", href: "#track-fullstack", group: "Programs" },
+  { t: "Cloud & DevOps", k: "aws docker ci cd linux git", href: "#track-cloud", group: "Programs" },
+  { t: "Cybersecurity", k: "security hacking owasp network", href: "#track-cyber", group: "Programs" },
   { t: "AI Tutor", k: "doubt chat mentor help", href: "#ai-tutor", group: "Platform" },
   { t: "Real Projects", k: "portfolio project build", href: "#projects", group: "Platform" },
-  { t: "Career paths", k: "job role career hire placement", href: "#how", group: "Platform" },
+  { t: "Career Outcomes", k: "job role career hire placement", href: "#careers", group: "Platform" },
+  { t: "Platform Features", k: "features certificate quiz", href: "#features", group: "Platform" },
   { t: "For Colleges & Companies", k: "business college partner training", href: "#business", group: "Platform" },
   { t: "FAQ", k: "questions help", href: "#faq", group: "Platform" },
   { t: "Python practice", k: "quiz question solve", href: "#practice", group: "Platform" },
-  { t: "Take a break (games)", k: "game play sniper racer arcade", href: "/play", group: "Platform" },
+  { t: "Take a break (games)", k: "game play sniper racer arcade", href: "#break", group: "Platform" },
   { t: "Log in / Sign up", k: "login signup account", href: "/login", group: "Account" },
-  ...COURSES.map((c) => ({ t: c.name, k: c.group, href: `/courses/${c.id}`, group: "Course" })),
+  ...COURSES.map((c) => ({ t: c.name, k: c.group, href: "#courses", group: "Course" })),
 ];
 
 export default function SearchDialog({ className, iconClass }: { className: string; iconClass: string }) {

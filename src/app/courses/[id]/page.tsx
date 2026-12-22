@@ -118,7 +118,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           {c.group === "Languages" ? "programming" : c.group} skills.
         </p>
         <div className="hp-rise mt-6 flex flex-col gap-3 [animation-delay:0.3s] sm:flex-row">
-          <Link href="/signup" className="hp-shine hp-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white">
+          <Link href="/login" className="hp-shine hp-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white">
             {open ? `Start learning ${c.name}` : `Save ${c.name} to my list`} <Icon.arrow className="h-5 w-5" />
           </Link>
           <Link href="/courses" className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1a7cf5]/70 bg-white px-7 py-3 text-[17px] font-semibold text-[#0b1437] transition hover:text-[#1a7cf5]">

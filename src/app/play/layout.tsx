@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#07060f" };
 
 export default function PlayLayout({ children }: { children: React.ReactNode }) {
-  return <div className="play-dark flex min-h-dvh flex-1 flex-col bg-background text-foreground">{children}</div>;
+  return children;
 }

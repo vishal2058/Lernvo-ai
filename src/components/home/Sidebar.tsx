@@ -14,10 +14,11 @@ type Ico = (p: { className?: string }) => React.ReactNode;
 const NAV: [string, string, Ico][] = [
   ["Home", "#top", Icon.home],
   ["Courses", "#courses", Icon.book],
-  ["How it works", "#how", Icon.target],
-  ["AI Tutor", "#ai-tutor", Icon.chat],
   ["Projects", "#projects", Icon.layers],
-  ["For colleges and companies", "#business", Icon.building],
+  ["AI Tutor", "#ai-tutor", Icon.chat],
+  ["Careers", "#careers", Icon.briefcase],
+  ["Community", "#community", Icon.users],
+  ["For Business", "#business", Icon.building],
   ["FAQ", "#faq", Icon.clipboard],
 ];
 
@@ -93,7 +94,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
         router.push("/" + href);
         return;
       }
-      setTimeout(() => document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      setTimeout(() => document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
       history.replaceState(null, "", href);
     } else router.push(href);
   };
@@ -135,13 +136,13 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
       <aside
         role="dialog"
         aria-label="Menu"
-        className={`sb-glass absolute right-0 top-0 flex h-full w-[86vw] max-w-[360px] flex-col text-white transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${
+        className={`sb-glass absolute right-0 top-0 flex h-full w-[86vw] max-w-[360px] flex-col text-white transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between px-5 pb-3 pt-5" style={{ paddingTop: "max(1.25rem, env(safe-area-inset-top))" }}>
           <span className="flex items-center gap-2">
-            <Image src="/logo-mark.png" alt="" width={402} height={254} sizes="60px" className="h-7 w-auto brightness-0 invert" />
+            <Image src="/logo-mark.png" alt="" width={84} height={52} className="h-7 w-auto brightness-0 invert" />
             <span className="text-[20px] font-bold">Lernvo AI</span>
           </span>
           <button onClick={onClose} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition hover:rotate-90 hover:bg-white/25">
@@ -192,8 +193,8 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
                   <Link href="/login" onClick={onClose} className="rounded-xl bg-white/15 py-2.5 text-center text-sm font-semibold ring-1 ring-white/30 transition hover:bg-white/25">
                     Log in
                   </Link>
-                  <Link href="/signup" onClick={onClose} className="rounded-xl bg-white py-2.5 text-center text-sm font-bold text-[#0b4fc4] transition hover:bg-blue-50">
-                    Start free
+                  <Link href="/login" onClick={onClose} className="rounded-xl bg-white py-2.5 text-center text-sm font-bold text-[#0b4fc4] transition hover:bg-blue-50">
+                    Get Started
                   </Link>
                 </>
               )}
@@ -207,7 +208,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
               <button
                 key={label}
                 onClick={() => go(href)}
-                style={{ transitionDelay: open ? `${i * 15}ms` : "0ms" }}
+                style={{ transitionDelay: open ? `${80 + i * 35}ms` : "0ms" }}
                 className={`sb-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15.5px] font-medium transition hover:bg-white/15 ${open ? "on" : ""}`}
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/12 ring-1 ring-white/15 transition group-hover:scale-110 group-hover:bg-white/20">
@@ -218,8 +219,8 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
               </button>
             ))}
             <button
-              onClick={() => go("/play")}
-              style={{ transitionDelay: open ? `${NAV.length * 15}ms` : "0ms" }}
+              onClick={() => go("#break")}
+              style={{ transitionDelay: open ? `${80 + NAV.length * 35}ms` : "0ms" }}
               className={`sb-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15.5px] font-medium transition hover:bg-white/15 ${open ? "on" : ""}`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/12 ring-1 ring-white/15 transition group-hover:scale-110">
@@ -232,7 +233,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
 
           {/* settings */}
           <p className="mb-1.5 mt-5 px-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/60">Settings</p>
-          <div className={`sb-item space-y-1 rounded-2xl bg-white/10 p-2 ring-1 ring-white/15 ${open ? "on" : ""}`} style={{ transitionDelay: open ? "120ms" : "0ms" }}>
+          <div className={`sb-item space-y-1 rounded-2xl bg-white/10 p-2 ring-1 ring-white/15 ${open ? "on" : ""}`} style={{ transitionDelay: open ? "420ms" : "0ms" }}>
             <div className="flex items-center gap-3 rounded-xl px-2 py-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/12 text-lg">{dark ? "🌙" : "☀️"}</span>
               <span className="flex-1">

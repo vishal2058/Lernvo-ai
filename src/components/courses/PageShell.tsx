@@ -1,5 +1,5 @@
 import SiteHeader from "@/components/home/SiteHeader";
-import Footer from "@/components/home/Footer";
+import { Footer } from "@/components/home/Sections2";
 
 /** Header + footer for pages other than the home page, in the home page's theme. */
 export default function PageShell({ children }: { children: React.ReactNode }) {
