@@ -542,7 +542,6 @@ html.dark .sd .sd-level .sd-bar { background: rgba(255, 255, 255, .25); --fill: 
   .sd .sd-catalog { padding: 0; border: 0; background: none; box-shadow: none; }
   .sd-catalog .sd-card-head { display: none; }
   .sd-catalog > .cc { margin-top: 0; }
-  .sd-catalog .cc-grid { grid-template-columns: 1fr 1fr; }
   .sd-tasks ul { height: auto; max-height: none; margin-top: 10px; }
   .sd-add input { height: 48px; font-size: 16px; }
   .sd-add button { width: 52px; }

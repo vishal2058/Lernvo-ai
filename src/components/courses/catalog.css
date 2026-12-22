@@ -33,9 +33,20 @@
 .cc-topics { display: grid; gap: 9px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: t; }
 .cc-topics li { display: flex; align-items: center; gap: 12px; counter-increment: t; color: var(--s-ink); }
 .cc-topics li::before { content: counter(t); display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--s-blue); background: var(--s-soft); }
+.cc-more { display: none; }
 @media (max-width: 699.98px) {
-  .cc-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .cc-card { min-height: 136px; padding: 12px; }
+  .cc-grid, .sd .sd-catalog .cc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .cc-card { align-items: center; min-height: 122px; padding: 14px 5px 10px; border-radius: 16px; text-align: center; }
+  .cc-card > b { display: grid; place-items: center; margin: 8px 0 6px; font-size: 13.5px; line-height: 1.15; overflow-wrap: break-word; max-width: 100%; hyphens: auto; }
+  .cc-card .cc-mark { width: 42px; height: 42px; border-radius: 13px; }
+  .cc-card .cc-mark img { width: 27px; height: 27px; }
+  .cc-card .cc-status { padding: 1px 6px; font-size: 12px; }
+  .cc-save { right: -2px; top: -2px; }
+  .cc-save svg { width: 18px; height: 18px; }
+  /* Home page: the first nine, then one tap for the rest. */
+  .is-short .cc-grid li:nth-child(n + 10) { display: none; }
+  .cc-more { display: block; width: 100%; min-height: 48px; margin-top: 12px; border: 1.5px solid var(--s-line); border-radius: 15px; font-size: 16px; font-weight: 600; color: var(--s-blue); background: var(--s-card); }
 }
+@media (max-width: 339.98px) { .cc-grid, .sd .sd-catalog .cc-grid { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .cc-grid { animation: none; } .cc-card, .cc-save { transition: none; } }
 @media (min-width: 1000px) { .cc-chips { flex-wrap: wrap; } }

@@ -198,7 +198,7 @@ export default function Home() {
           <span className="hp-rise inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-medium shadow-[0_6px_18px_-8px_rgba(22,90,200,0.35)] ring-1 ring-slate-100">
             <Icon.globe className="h-[18px] w-[18px] text-[#1a7cf5]" /> Global Tech Learning Platform
           </span>
-          <h1 className="mt-4 text-[34px] font-extrabold leading-[1.06] tracking-[-0.025em] min-[400px]:text-[36px] md:text-[54px]">
+          <h1 className="mt-3.5 whitespace-nowrap text-[clamp(26px,8.5vw,36px)] font-extrabold leading-[1.08] tracking-[-0.025em] md:text-[54px]">
             <span className="hp-rise block [animation-delay:0.1s]">Learn. Build. Launch</span>
             <span className="hp-rise block [animation-delay:0.22s]">Real Products.</span>
             <span className="hp-rise relative inline-block [animation-delay:0.34s]">
@@ -208,28 +208,28 @@ export default function Home() {
               </svg>
             </span>
           </h1>
-          <p className="hp-rise mt-4 text-[16px] leading-[1.45] text-[#1c2445] [animation-delay:0.46s] md:max-w-xl md:text-[18px]">
+          <p className="hp-rise mt-3.5 text-[16px] leading-[1.45] text-[#1c2445] [animation-delay:0.46s] md:max-w-xl md:text-[18px]">
             A practical, project-based platform to learn programming, development, cloud and AI — for everyone, from
             beginners to professionals.
           </p>
           <div className="hp-rise mt-5 grid grid-cols-2 gap-3 [animation-delay:0.58s] md:max-w-lg">
             <Link
               href="/login"
-              className="hp-shine hp-glow flex items-center justify-center gap-2 rounded-2xl bg-[#1a7cf5] py-3.5 text-[16px] font-semibold text-white active:scale-95"
+              className="hp-shine hp-glow flex items-center justify-center gap-2 rounded-2xl bg-[#1a7cf5] py-3.5 text-[15.5px] font-semibold text-white active:scale-95"
             >
               Start Learning <Icon.arrow className="h-5 w-5" />
             </Link>
             <Link
               href="#courses"
-              className="flex items-center justify-center gap-2 rounded-2xl border-2 border-[#1a7cf5]/70 bg-white py-3 text-[16px] font-semibold text-[#0b1437] active:scale-95"
+              className="flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#1a7cf5]/70 bg-white py-3 text-[15.5px] font-semibold text-[#0b1437] active:scale-95"
             >
-              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] max-[379px]:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
                 <path d="M7 4.5v15l12-7.5z" />
               </svg>
               Explore Courses
             </Link>
           </div>
-          <div className="hp-rise mt-5 flex items-center justify-between [animation-delay:0.7s] md:max-w-lg">
+          <div className="hp-rise mt-5 hidden items-center justify-between [animation-delay:0.7s] md:flex md:max-w-lg">
             {PILLARS.map((p, i) => (
               <span key={p.label} className="flex items-center gap-1.5 text-[16px] font-medium">
                 {i > 0 && <span className="mr-2 h-6 w-px bg-slate-200 min-[400px]:mr-3" />}
@@ -255,10 +255,10 @@ export default function Home() {
               key={c.mobile}
               href={c.href}
               style={{ animationDelay: `${0.6 + i * 0.07}s` }}
-              className={`hp-tile hp-rise flex h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl ${c.bg} shadow-[0_8px_18px_-12px_rgba(22,90,200,0.45)] ring-1 ring-white`}
+              className={`hp-tile hp-rise flex h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl ${c.bg} shadow-[0_8px_18px_-12px_rgba(22,90,200,0.45)] ring-1 ring-white`}
             >
               <c.icon className={`h-8 w-8 ${c.color}`} />
-              <span className="text-[13.5px] font-semibold">{c.mobile}</span>
+              <span className="px-1 text-center text-[13px] font-semibold leading-[1.15]">{c.mobile}</span>
             </Link>
           ))}
         </section>
@@ -282,7 +282,7 @@ export default function Home() {
             </span>
           </Link>
 
-          <div className="hp-rise [animation-delay:1.1s]">
+          <div className="hp-rise max-md:hidden [animation-delay:1.1s]">
           <h2 className="mt-5 text-[21px] font-bold md:mt-4">My Learning Progress</h2>
           <Link
             href="/dashboard"
@@ -322,7 +322,7 @@ export default function Home() {
 
       <nav
         aria-label="App"
-        className="fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden"
+        className="hp-tabs fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden"
         style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}
       >
         <div className="mx-auto grid max-w-md grid-cols-5 gap-1 rounded-[22px] md:max-w-lg bg-white/95 p-1.5 shadow-[0_-4px_30px_-10px_rgba(11,20,55,0.25)] ring-1 ring-slate-100 backdrop-blur-xl">
@@ -338,7 +338,7 @@ export default function Home() {
             <Link
               key={label}
               href={href}
-              className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[12.5px] font-medium transition active:scale-90 ${
+              className={`flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[12.5px] font-medium transition active:scale-90 ${
                 i === 0 ? "bg-[#1a7cf5] text-white shadow-[0_8px_18px_-8px_rgba(22,115,255,0.9)]" : "text-[#0b1437]"
               }`}
             >

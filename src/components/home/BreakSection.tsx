@@ -64,15 +64,15 @@ const playClass =
 export default function BreakSection() {
   const [playing, setPlaying] = useState(false);
   return (
-    <section id="break" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-20 sm:px-10">
+    <section id="break" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-10 sm:py-20 sm:px-10">
       <Heading eyebrow="Take a break" title="Refresh your mind with a quick game" sub="Studied for a while? Play for two minutes, then come back fresh." />
-      <div className="mt-12 grid gap-6 lg:grid-cols-2">
+      <div className="m-rail mt-6 grid gap-6 sm:mt-12 lg:grid-cols-2">
         <Reveal>
           <article className={`flex h-full flex-col overflow-hidden ${card} sm:flex-row`}>
-            <div className="relative h-52 shrink-0 bg-[#07060f] sm:h-auto sm:w-[44%]">
+            <div className="relative h-36 shrink-0 bg-[#07060f] sm:h-auto sm:w-[44%]">
               <Image src="/home/racer.webp" alt="Lernvo Racer gameplay" fill sizes="(min-width: 640px) 280px, 100vw" className="object-cover object-bottom" />
             </div>
-            <div className="flex-1 p-6 sm:py-8">
+            <div className="flex flex-1 flex-col items-start p-5 sm:p-6 sm:py-8">
               <h3 className="text-[24px] font-bold text-[#0b1437]">Lernvo Racer</h3>
               <p className="mt-2 text-[16px] leading-relaxed text-[#4a5578]">Dodge the traffic, collect XP orbs and beat your best score.</p>
               <p className="mt-3 text-[14px] font-medium text-[#4a5578]">Plays right here. No login needed.</p>
@@ -84,14 +84,14 @@ export default function BreakSection() {
         </Reveal>
         <Reveal delay={120}>
           <article className={`flex h-full flex-col overflow-hidden ${card} sm:flex-row`}>
-            <div aria-hidden="true" className="relative flex h-52 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-[#3b1580] via-[#6d28d9] to-[#be2f8f] sm:h-auto sm:w-[44%]">
-              <span className="hp-float text-[76px]">🛸</span>
-              <svg viewBox="0 0 160 160" className="absolute h-44 w-44" fill="none" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="2">
+            <div aria-hidden="true" className="relative flex h-36 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-[#3b1580] via-[#6d28d9] to-[#be2f8f] sm:h-auto sm:w-[44%]">
+              <span className="hp-float text-[54px] sm:text-[76px]">🛸</span>
+              <svg viewBox="0 0 160 160" className="absolute h-32 w-32 sm:h-44 sm:w-44" fill="none" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="2">
                 <circle cx="80" cy="80" r="58" />
                 <path d="M80 8v34M80 118v34M8 80h34M118 80h34" />
               </svg>
             </div>
-            <div className="flex-1 p-6 sm:py-8">
+            <div className="flex flex-1 flex-col items-start p-5 sm:p-6 sm:py-8">
               <h3 className="text-[24px] font-bold text-[#0b1437]">Drone Sniper AR</h3>
               <p className="mt-2 text-[16px] leading-relaxed text-[#4a5578]">Your camera becomes the arena. Turn your phone to aim and shoot the drones.</p>
               <p className="mt-3 text-[14px] font-medium text-[#4a5578]">Uses your camera. Login needed.</p>

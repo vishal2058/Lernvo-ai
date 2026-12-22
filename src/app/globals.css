@@ -448,3 +448,21 @@ html.dark { color-scheme: dark; }
 /* ---------- Login ---------- */
 .lg { color-scheme: light; --lg-page: #f7faff; --lg-card: #ffffff; --lg-field: #f3f7ff; --lg-line: #dfe7f7; --lg-ink: #0b1437; --lg-text: #4a5578; --lg-blue: #1264f0; --lg-red: #b4182f; --lg-green: #08704a; }
 .dark .lg { color-scheme: dark; --lg-page: #070b1a; --lg-card: #0f1731; --lg-field: #0a1025; --lg-line: #263050; --lg-ink: #eef2ff; --lg-text: #a9b4d6; --lg-blue: #6fb1ff; --lg-red: #ff9aa8; --lg-green: #5ce7a9; }
+
+/* ---------- Home page on phones: long card lists become rows you swipe ---------- */
+@media (max-width: 639.98px) {
+  .m-rail {
+    display: flex; gap: 12px; margin-inline: -20px; padding: 4px 20px 20px;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 20px;
+    overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .m-rail::-webkit-scrollbar { display: none; }
+  .m-rail > * { flex: 0 0 80%; min-width: 0; scroll-snap-align: start; }
+  .m-rail-sm { padding-top: 12px; }
+  .m-rail-sm > * { flex-basis: 56%; }
+  .m-rail-2 { display: grid; grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 64%; }
+  /* Cards waiting off to the side are ready before they are swiped in. */
+  .m-rail > .rv { opacity: 1; transform: none; }
+}
+/* Phone held sideways: the bottom bar would cover a quarter of the screen. */
+@media (max-height: 480px) and (orientation: landscape) { .hp-tabs { display: none; } }

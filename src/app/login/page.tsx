@@ -163,7 +163,7 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => switchMode("reset")}
-                      className="text-xs text-(--lg-blue) hover:underline"
+                      className="-my-2 py-2 text-sm text-(--lg-blue) hover:underline"
                     >
                       Forgot password?
                     </button>
@@ -222,7 +222,7 @@ export default function LoginPage() {
             {mode === "signin" && (
               <>
                 New to Lernvo AI?{" "}
-                <button onClick={() => switchMode("signup")} className="font-medium text-(--lg-blue) hover:underline">
+                <button onClick={() => switchMode("signup")} className="px-1 py-2.5 font-medium text-(--lg-blue) hover:underline">
                   Create an account
                 </button>
               </>
@@ -230,13 +230,13 @@ export default function LoginPage() {
             {mode === "signup" && (
               <>
                 Already have an account?{" "}
-                <button onClick={() => switchMode("signin")} className="font-medium text-(--lg-blue) hover:underline">
+                <button onClick={() => switchMode("signin")} className="px-1 py-2.5 font-medium text-(--lg-blue) hover:underline">
                   Sign in
                 </button>
               </>
             )}
             {mode === "reset" && (
-              <button onClick={() => switchMode("signin")} className="font-medium text-(--lg-blue) hover:underline">
+              <button onClick={() => switchMode("signin")} className="px-1 py-2.5 font-medium text-(--lg-blue) hover:underline">
                 ← Back to sign in
               </button>
             )}

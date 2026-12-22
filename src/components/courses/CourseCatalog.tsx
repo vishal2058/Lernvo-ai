@@ -55,7 +55,8 @@ export function CourseSheet({ course, study, onClose, onPractice }: { course: Co
   );
 }
 
-export default function CourseCatalog({ study, onPractice }: { study: StudyApi; onPractice?: () => void }) {
+export default function CourseCatalog({ study, onPractice, short = false }: { study: StudyApi; onPractice?: () => void; short?: boolean }) {
+  const [full, setFull] = useState(!short);
   const [group, setGroup] = useState(COURSE_GROUPS[0]);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -70,7 +71,7 @@ export default function CourseCatalog({ study, onPractice }: { study: StudyApi; 
   const current = open ? courseById(open) : undefined;
 
   return (
-    <div className="cc">
+    <div className={`cc ${full ? "" : "is-short"}`}>
       <label className="cc-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4.5 4.5" /></svg>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${COURSES.length} courses`} aria-label="Search courses" />
@@ -105,6 +106,9 @@ export default function CourseCatalog({ study, onPractice }: { study: StudyApi; 
           </li>
         ))}
       </ul>
+      {!full && list.length > 9 && (
+        <button className="cc-more" onClick={() => setFull(true)}>Show all {list.length}</button>
+      )}
       {!list.length && (
         <p className="cc-empty">{q ? `No course matches “${query.trim()}”.` : "Tap the heart on any course to keep it here."}</p>
       )}

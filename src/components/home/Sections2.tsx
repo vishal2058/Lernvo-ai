@@ -9,18 +9,18 @@ import { Logo } from "./SiteHeader";
 
 export function TutorSection() {
   return (
-    <section id="ai-tutor" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-20 sm:px-10">
+    <section id="ai-tutor" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-10 sm:py-20 sm:px-10">
       <div className="grid items-center gap-12 lg:grid-cols-2">
         <Reveal>
           <Eyebrow>AI Tutor</Eyebrow>
-          <h2 className="mt-4 text-[32px] font-extrabold leading-[1.12] tracking-[-0.02em] text-[#0b1437] sm:text-[42px]">
+          <h2 className="mt-4 text-[27px] font-extrabold leading-[1.12] tracking-[-0.02em] text-[#0b1437] sm:text-[42px]">
             A personal mentor that <span className="text-[#1a7cf5]">never sleeps</span>
           </h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-[#4a5578] sm:text-lg">
+          <p className="mt-2.5 text-[16px] leading-normal text-[#4a5578] sm:mt-4 sm:text-lg sm:leading-relaxed">
             Stuck on a concept at 2 AM? Ask Lernvo AI Tutor. It explains in simple words, gives examples, reviews your
             code and creates practice questions just for you.
           </p>
-          <div className="mt-7 grid grid-cols-2 gap-3">
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-7 sm:gap-3">
             {[
               [Icon.chat, "Ask a doubt", "#1a7cf5"],
               [Icon.book, "Explain concept", "#7c3aed"],
@@ -29,8 +29,8 @@ export function TutorSection() {
             ].map(([I, t, c]) => {
               const Ico = I as (p: { className?: string }) => React.ReactNode;
               return (
-                <div key={t as string} className={`flex items-center gap-3 ${card} px-4 py-3.5`}>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f6fc]" style={{ color: c as string }}>
+                <div key={t as string} className={`flex items-center gap-2.5 ${card} px-3 py-3 sm:px-4 sm:py-3.5`}>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f3f6fc]" style={{ color: c as string }}>
                     <Ico className="h-5 w-5" />
                   </span>
                   <span className="text-[15px] font-semibold text-[#0b1437]">{t as string}</span>
@@ -38,12 +38,12 @@ export function TutorSection() {
               );
             })}
           </div>
-          <Link href="/login" className="hp-shine mt-8 inline-flex items-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)] transition hover:bg-[#0b66e0]">
+          <Link href="/login" className="hp-shine mt-5 flex items-center justify-center gap-2 sm:mt-8 sm:inline-flex rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)] transition hover:bg-[#0b66e0]">
             Chat with AI Tutor <Icon.arrow className="h-5 w-5" />
           </Link>
         </Reveal>
 
-        <Reveal delay={150}>
+        <Reveal delay={150} className="max-sm:hidden">
           <div className="relative">
             <div className="absolute -inset-6 rounded-[40px] bg-gradient-to-br from-[#d6e7ff] to-[#eef4ff] blur-2xl" />
             <div className={`relative overflow-hidden ${card}`}>
@@ -117,14 +117,14 @@ const PROJECTS = [
 
 export function ProjectsSection() {
   return (
-    <section id="projects" className="scroll-mt-24 bg-white py-20">
+    <section id="projects" className="scroll-mt-24 bg-white py-10 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
         <Heading eyebrow="Build real projects" title="Your portfolio speaks louder than marks" sub="Every program ends with projects you deploy and share, so recruiters can see what you can do." />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="m-rail mt-6 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
           {PROJECTS.map((p, i) => (
             <Reveal key={p.t} delay={(i % 3) * 90}>
               <Link href="/login" className={`group block h-full overflow-hidden ${card} transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-28px_rgba(22,90,200,0.6)]`}>
-                <div className={`relative h-36 overflow-hidden bg-gradient-to-br ${p.g}`}>
+                <div className={`relative h-32 overflow-hidden sm:h-36 bg-gradient-to-br ${p.g}`}>
                   <div className="hp-dots-light absolute inset-0 opacity-40" />
                   <div className="absolute bottom-[-18px] left-6 right-10 rounded-t-xl bg-[#0b1437]/90 p-3 shadow-2xl transition duration-500 group-hover:-translate-y-2">
                     <div className="mb-2 flex gap-1">
@@ -138,7 +138,7 @@ export function ProjectsSection() {
                   </div>
                   <p.icon className="absolute right-4 top-4 h-9 w-9 text-white/90" />
                 </div>
-                <div className="p-6">
+                <div className="p-5 sm:p-6">
                   <h3 className="text-lg font-bold text-[#0b1437]">{p.t}</h3>
                   <p className="mt-1.5 text-[15px] text-[#4a5578]">{p.d}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -171,18 +171,18 @@ const ROLES = [
 
 export function CareersSection() {
   return (
-    <section id="careers" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-20 sm:px-10">
-      <div className="overflow-hidden rounded-[36px] bg-[#0b1437] px-6 py-14 sm:px-12">
+    <section id="careers" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-10 sm:py-20 sm:px-10">
+      <div className="overflow-hidden rounded-[28px] bg-[#0b1437] px-5 py-9 sm:rounded-[36px] sm:py-14 sm:px-12">
         <div className="pointer-events-none relative">
           <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-[#1a7cf5] opacity-30 blur-3xl" />
           <div className="absolute -bottom-40 -left-16 h-72 w-72 rounded-full bg-[#22c3ff] opacity-20 blur-3xl" />
         </div>
         <Reveal className="relative mx-auto max-w-3xl text-center">
           <Eyebrow light>Career outcomes</Eyebrow>
-          <h2 className="mt-4 text-[32px] font-extrabold leading-[1.12] tracking-[-0.02em] text-white sm:text-[42px]">Become what companies are looking for</h2>
-          <p className="mt-4 text-lg text-[#b8c3e6]">Choose a role, follow the roadmap and build the skills for it, step by step.</p>
+          <h2 className="mt-4 text-[27px] font-extrabold leading-[1.12] tracking-[-0.02em] text-white sm:text-[42px]">Become what companies are looking for</h2>
+          <p className="mt-3 text-[16px] text-[#b8c3e6] sm:text-lg">Choose a role, follow the roadmap and build the skills for it, step by step.</p>
         </Reveal>
-        <div className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="m-rail relative mt-6 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
           {ROLES.map((r, i) => (
             <Reveal key={r.t} delay={(i % 3) * 90}>
               <Link href="#courses" className="group flex h-full items-start gap-4 rounded-[22px] bg-white/[0.06] p-5 ring-1 ring-white/10 transition hover:-translate-y-1 hover:bg-white/[0.1]">
@@ -219,13 +219,13 @@ const WHO = [
 
 export function CommunitySection() {
   return (
-    <section id="community" className="scroll-mt-24 bg-white py-20">
+    <section id="community" className="scroll-mt-24 bg-white py-10 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
         <Heading eyebrow="Made for you" title="Wherever you start, we take you forward" />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="m-rail mt-6 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
           {WHO.map((w, i) => (
             <Reveal key={w.t} delay={i * 90}>
-              <div className="h-full rounded-[22px] bg-gradient-to-b from-[#f3f8ff] to-white p-6 text-center ring-1 ring-[#e7edf8]">
+              <div className="h-full rounded-[22px] bg-gradient-to-b from-[#f3f8ff] to-white p-5 text-center sm:p-6 ring-1 ring-[#e7edf8]">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-3xl shadow-[0_10px_24px_-14px_rgba(22,90,200,0.6)]">{w.e}</div>
                 <h3 className="mt-4 text-lg font-bold text-[#0b1437]">{w.t}</h3>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-[#4a5578]">{w.d}</p>
@@ -233,10 +233,10 @@ export function CommunitySection() {
             </Reveal>
           ))}
         </div>
-        <Reveal className="mt-8">
-          <div className="flex flex-col items-center justify-between gap-5 rounded-[24px] bg-gradient-to-r from-[#e8f1ff] to-[#f3f8ff] p-7 ring-1 ring-[#d4e5ff] md:flex-row">
+        <Reveal className="mt-4 sm:mt-8">
+          <div className="flex flex-col items-center justify-between gap-5 rounded-[24px] bg-gradient-to-r from-[#e8f1ff] to-[#f3f8ff] p-5 sm:p-7 ring-1 ring-[#d4e5ff] md:flex-row">
             <div className="flex items-center gap-4">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1a7cf5] text-white">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1a7cf5] text-white">
                 <Icon.users className="h-7 w-7" />
               </span>
               <div>
@@ -244,7 +244,7 @@ export function CommunitySection() {
                 <p className="text-[15px] text-[#4a5578]">Learn together, share projects, join challenges and grow with peers.</p>
               </div>
             </div>
-            <Link href="/login" className="shrink-0 rounded-xl bg-[#1a7cf5] px-6 py-3 font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)] transition hover:bg-[#0b66e0]">
+            <Link href="/login" className="shrink-0 rounded-xl bg-[#1a7cf5] text-center max-md:w-full px-6 py-3 font-semibold text-white shadow-[0_10px_24px_-10px_rgba(22,115,255,0.9)] transition hover:bg-[#0b66e0]">
               Join free
             </Link>
           </div>
@@ -258,8 +258,8 @@ export function CommunitySection() {
 
 export function BusinessSection() {
   return (
-    <section id="business" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-20 sm:px-10">
-      <div className="grid gap-6 lg:grid-cols-2">
+    <section id="business" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-10 sm:py-20 sm:px-10">
+      <div className="m-rail grid gap-6 lg:grid-cols-2">
         {[
           {
             icon: Icon.cap,
@@ -277,7 +277,7 @@ export function BusinessSection() {
           },
         ].map((b, i) => (
           <Reveal key={b.eb} delay={i * 120}>
-            <div className={`h-full ${card} p-8`}>
+            <div className={`h-full ${card} p-5 sm:p-8`}>
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e8f1ff] text-[#1a7cf5]">
                 <b.icon className="h-7 w-7" />
               </span>
@@ -318,18 +318,18 @@ const NEXT = [
 
 export function RoadmapSection() {
   return (
-    <section className="scroll-mt-24 bg-white py-20">
+    <section className="scroll-mt-24 bg-white py-10 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
         <Heading eyebrow="Coming soon" title="We're just getting started" sub="Lernvo AI keeps growing. Here's what we're building next for you." />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-12 sm:gap-4 lg:grid-cols-3">
           {NEXT.map(([t, I], i) => (
             <Reveal key={t} delay={(i % 3) * 80}>
-              <div className="flex items-center gap-4 rounded-[20px] border border-dashed border-[#c8dafa] bg-[#f7faff] p-5">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#1a7cf5] shadow-sm ring-1 ring-[#e7edf8]">
+              <div className="flex h-full items-center gap-2.5 rounded-[20px] border border-dashed border-[#c8dafa] bg-[#f7faff] p-3 sm:gap-4 sm:p-5">
+                <span className="flex h-9 w-9 shrink-0 items-center sm:h-11 sm:w-11 justify-center rounded-xl bg-white text-[#1a7cf5] shadow-sm ring-1 ring-[#e7edf8]">
                   <I className="h-5 w-5" />
                 </span>
-                <span className="flex-1 font-semibold text-[#0b1437]">{t}</span>
-                <span className="rounded-full bg-[#fff4e5] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#d97706]">Soon</span>
+                <span className="flex-1 text-[14.5px] font-semibold leading-tight text-[#0b1437] sm:text-base">{t}</span>
+                <span className="rounded-full bg-[#fff4e5] px-2.5 py-1 text-[12px] font-bold max-sm:hidden uppercase tracking-wider text-[#d97706]">Soon</span>
               </div>
             </Reveal>
           ))}
@@ -352,12 +352,12 @@ const FAQ = [
 
 export function FaqSection() {
   return (
-    <section id="faq" className="mx-auto max-w-[900px] scroll-mt-24 px-5 py-20 sm:px-10">
+    <section id="faq" className="mx-auto max-w-[900px] scroll-mt-24 px-5 py-10 sm:py-20 sm:px-10">
       <Heading eyebrow="FAQ" title="Questions? We've got answers" />
-      <div className="mt-10 space-y-3">
+      <div className="mt-6 space-y-2.5 sm:mt-10 sm:space-y-3">
         {FAQ.map(([q, a]) => (
-          <details key={q} className={`group ${card} px-6 py-5 [&_summary::-webkit-details-marker]:hidden`}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-bold text-[#0b1437]">
+          <details key={q} className={`group ${card} px-4 py-4 sm:px-6 sm:py-5 [&_summary::-webkit-details-marker]:hidden`}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-bold sm:text-[17px] text-[#0b1437]">
               {q}
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e8f1ff] text-[#1a7cf5] transition group-open:rotate-45">
                 <Icon.plus className="h-4 w-4" />
@@ -375,23 +375,23 @@ export function FaqSection() {
 
 export function CtaSection() {
   return (
-    <section id="contact" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 pb-20 sm:px-10">
+    <section id="contact" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 pb-10 sm:px-10 sm:pb-20">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-br from-[#1a7cf5] via-[#1466e0] to-[#0b3fa8] px-6 py-14 text-center text-white sm:px-12 sm:py-16">
+        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1a7cf5] via-[#1466e0] to-[#0b3fa8] px-5 py-9 sm:rounded-[36px] text-center text-white sm:px-12 sm:py-16">
           <div className="hp-dots-light absolute inset-0 opacity-25" />
           <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
           <div className="absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-[#22c3ff]/30 blur-3xl" />
           <div className="relative">
-            <Image src="/logo.png" alt="Lernvo AI" width={512} height={512} className="hp-float mx-auto h-24 w-24 rounded-full shadow-2xl ring-4 ring-white/30" />
-            <h2 className="mx-auto mt-6 max-w-3xl text-[32px] font-extrabold leading-[1.12] tracking-[-0.02em] sm:text-[46px]">
+            <Image src="/logo.png" alt="Lernvo AI" width={512} height={512} className="hp-float mx-auto h-16 w-16 sm:h-24 sm:w-24 rounded-full shadow-2xl ring-4 ring-white/30" />
+            <h2 className="mx-auto mt-4 max-w-3xl sm:mt-6 text-[27px] font-extrabold leading-[1.12] tracking-[-0.02em] sm:text-[46px]">
               Your career starts with one skill. Start today.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-blue-100">Join Lernvo AI and learn the technologies that get you hired.</p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/login" className="hp-shine inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-[17px] font-bold text-[#0b4fc4] shadow-xl transition hover:bg-blue-50">
+            <div className="mt-6 flex flex-col justify-center sm:mt-8 gap-3 sm:flex-row">
+              <Link href="/login" className="hp-shine inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-3.5 text-[17px] sm:py-4 font-bold text-[#0b4fc4] shadow-xl transition hover:bg-blue-50">
                 Start Learning Free <Icon.arrow className="h-5 w-5" />
               </Link>
-              <Link href="#courses" className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/50 px-8 py-4 text-[17px] font-bold transition hover:bg-white/10">
+              <Link href="#courses" className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/50 px-8 py-3.5 text-[17px] sm:py-4 font-bold transition hover:bg-white/10">
                 Explore Programs
               </Link>
             </div>
@@ -410,8 +410,8 @@ export function Footer() {
   ];
   return (
     <footer className="border-t border-[#e7edf8] bg-white pb-24 lg:pb-0">
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:px-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
-        <div>
+      <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-x-6 gap-y-7 px-5 py-9 sm:gap-10 sm:px-10 sm:py-14 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div className="max-md:col-span-2">
           <Logo size="sm" />
           <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-[#4a5578]">
             Learn All Development with AI. We fill the gap between college and corporate with trending, job-ready skills.
@@ -421,10 +421,10 @@ export function Footer() {
         {cols.map(([h, links]) => (
           <div key={h}>
             <h4 className="text-[15px] font-bold text-[#0b1437]">{h}</h4>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-2 sm:mt-3">
               {links.map(([l, href]) => (
                 <li key={l}>
-                  <Link href={href} className="text-[15px] text-[#4a5578] transition hover:text-[#1a7cf5]">
+                  <Link href={href} className="block py-1.5 text-[15px] text-[#4a5578] transition hover:text-[#1a7cf5]">
                     {l}
                   </Link>
                 </li>
@@ -434,7 +434,7 @@ export function Footer() {
         ))}
       </div>
       <div className="border-t border-[#eef2f9]">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-5 py-5 text-sm text-[#8a94b3] sm:flex-row sm:px-10">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-5 py-5 text-sm text-[#5f6a8c] sm:flex-row sm:px-10">
           <span>© 2026 Lernvo AI. All rights reserved.</span>
           <span>Learn · Build · Launch</span>
         </div>

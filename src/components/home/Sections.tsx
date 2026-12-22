@@ -20,8 +20,8 @@ function Heading({ eyebrow, title, sub, center = true }: { eyebrow: string; titl
   return (
     <Reveal className={center ? "mx-auto max-w-3xl text-center" : "max-w-2xl"}>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="mt-4 text-[32px] font-extrabold leading-[1.12] tracking-[-0.02em] text-[#0b1437] sm:text-[42px]">{title}</h2>
-      {sub && <p className="mt-4 text-[17px] leading-relaxed text-[#4a5578] sm:text-lg">{sub}</p>}
+      <h2 className="mt-3 text-[27px] sm:mt-4 font-extrabold leading-[1.12] tracking-[-0.02em] text-[#0b1437] sm:text-[42px]">{title}</h2>
+      {sub && <p className="mt-2.5 text-[16px] leading-normal text-[#4a5578] sm:mt-4 sm:text-lg sm:leading-relaxed">{sub}</p>}
     </Reveal>
   );
 }
@@ -34,7 +34,7 @@ const TECH = ["Python", "Java", "C++", "JavaScript", "React", "Next.js", "Node.j
 
 export function TechMarquee() {
   return (
-    <section className="py-10">
+    <section className="py-6 sm:py-10">
       <p className="px-5 text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#6b7699] sm:text-sm sm:tracking-[0.18em]">Learn the tools companies hire for</p>
       <div className="hp-marquee-mask relative mt-5 overflow-hidden">
         <div className="hp-marquee flex w-max gap-3">
@@ -56,7 +56,7 @@ const CORPORATE = ["Hands-on, job-ready skills", "Latest stack: AI, cloud, data"
 
 export function GapSection() {
   return (
-    <section id="about" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-20 sm:px-10">
+    <section id="about" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-10 sm:py-20 sm:px-10">
       <Heading
         eyebrow="Why Lernvo AI"
         title={
@@ -67,8 +67,8 @@ export function GapSection() {
         }
         sub="Colleges give you a degree. Companies want skills. Lernvo AI is the bridge: we train you in the trending technologies the industry uses today, so you walk into your first job ready from day one."
       />
-      <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-[1fr_auto_1fr]">
-        <Reveal className={`${card} p-7`}>
+      <div className="m-rail mt-6 grid items-stretch gap-6 sm:mt-14 lg:grid-cols-[1fr_auto_1fr]">
+        <Reveal className={`${card} p-5 sm:p-7`}>
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fff1f1] text-[#e5484d]">
               <Icon.cap className="h-7 w-7" />
@@ -78,7 +78,7 @@ export function GapSection() {
               <div className="text-xl font-bold text-[#0b1437]">A degree</div>
             </div>
           </div>
-          <ul className="mt-6 space-y-3.5">
+          <ul className="mt-4 space-y-2.5 sm:mt-6 sm:space-y-3.5">
             {COLLEGE.map((t) => (
               <li key={t} className="flex items-center gap-3 text-[16px] text-[#3a4466]">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#fff1f1]">
@@ -90,7 +90,7 @@ export function GapSection() {
           </ul>
         </Reveal>
 
-        <Reveal delay={120} className="flex flex-col items-center justify-center gap-3 py-2">
+        <Reveal delay={120} className="flex flex-col items-center justify-center gap-3 py-2 max-sm:hidden!">
           <div className="hidden h-16 w-px bg-gradient-to-b from-transparent to-[#1a7cf5] lg:block" />
           <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-[#1a7cf5] to-[#0b4fc4] shadow-[0_20px_40px_-14px_rgba(22,115,255,0.8)]">
             <span className="absolute inset-0 animate-ping rounded-full bg-[#1a7cf5]/20" />
@@ -103,7 +103,7 @@ export function GapSection() {
           <div className="hidden h-16 w-px bg-gradient-to-b from-[#1a7cf5] to-transparent lg:block" />
         </Reveal>
 
-        <Reveal delay={240} className={`${card} p-7`}>
+        <Reveal delay={240} className={`${card} p-5 sm:p-7`}>
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e9f9ef] text-[#16a34a]">
               <Icon.briefcase className="h-7 w-7" />
@@ -113,7 +113,7 @@ export function GapSection() {
               <div className="text-xl font-bold text-[#0b1437]">Real skills</div>
             </div>
           </div>
-          <ul className="mt-6 space-y-3.5">
+          <ul className="mt-4 space-y-2.5 sm:mt-6 sm:space-y-3.5">
             {CORPORATE.map((t) => (
               <li key={t} className="flex items-center gap-3 text-[16px] text-[#3a4466]">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e9f9ef]">
@@ -147,23 +147,23 @@ const TRACKS = [
 
 export function SkillsSection() {
   return (
-    <section id="programs" className="scroll-mt-24 bg-white py-20">
+    <section id="programs" className="scroll-mt-24 bg-white py-10 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
         <Heading
           eyebrow="Trending skills"
           title="Learn what the industry is hiring for"
           sub="Career-focused programs in the newest, most in-demand technologies, designed with real job roles in mind."
         />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="m-rail mt-6 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
           {TRACKS.map((k, i) => (
             <Reveal key={k.t} delay={(i % 3) * 90}>
-              <Link id={`track-${TRACK_IDS[i]}`} href="#courses" className={`hp-target group flex h-full flex-col ${card} p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-28px_rgba(22,90,200,0.6)]`}>
+              <Link id={`track-${TRACK_IDS[i]}`} href="#courses" className={`hp-target group flex h-full flex-col ${card} p-5 sm:p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-28px_rgba(22,90,200,0.6)]`}>
                 <div className="flex items-start justify-between">
                   <span className="flex h-14 w-14 items-center justify-center rounded-2xl transition group-hover:scale-110" style={{ background: k.bg, color: k.c }}>
                     <k.icon className="h-7 w-7" />
                   </span>
                   {k.hot && (
-                    <span className="rounded-full bg-gradient-to-r from-[#ff7a18] to-[#ff3d6e] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                    <span className="rounded-full bg-gradient-to-r from-[#ff7a18] to-[#ff3d6e] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider text-white">
                       🔥 Trending
                     </span>
                   )}
@@ -201,11 +201,11 @@ const JOURNEY = [
 
 export function JourneySection() {
   return (
-    <section id="how" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-20 sm:px-10">
+    <section id="how" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 py-10 sm:py-20 sm:px-10">
       <Heading eyebrow="Your journey" title="From campus to career in 5 steps" sub="A clear path that takes you from your first line of code to your first job offer." />
-      <Reveal className="relative mt-14">
+      <Reveal className="relative mt-6 sm:mt-14">
         <div className="hp-line absolute left-[10%] right-[10%] top-9 hidden h-[3px] rounded-full bg-gradient-to-r from-[#bfd9ff] via-[#1a7cf5] to-[#bfd9ff] lg:block" />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="m-rail m-rail-sm grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
           {JOURNEY.map((s, i) => (
             <Reveal key={s.t} delay={i * 110} className="relative text-center">
               <div className="relative mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-[22px] bg-gradient-to-br from-[#1a7cf5] to-[#0b4fc4] text-white shadow-[0_16px_30px_-12px_rgba(22,115,255,0.8)] ring-8 ring-[#f7faff]">
@@ -241,13 +241,13 @@ const FEATURES = [
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="scroll-mt-24 bg-white py-20">
+    <section id="features" className="scroll-mt-24 bg-white py-10 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
         <Heading eyebrow="Platform features" title="Everything you need to become job-ready" sub="One platform for learning, practice, projects and career growth." />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="m-rail m-rail-2 mt-6 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f, i) => (
             <Reveal key={f.t} delay={(i % 4) * 80}>
-              <div className="group h-full rounded-[22px] bg-[#f7faff] p-6 ring-1 ring-[#e7edf8] transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_44px_-28px_rgba(22,90,200,0.55)]">
+              <div className="group h-full rounded-[22px] bg-[#f7faff] p-4 ring-1 sm:p-6 ring-[#e7edf8] transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_44px_-28px_rgba(22,90,200,0.55)]">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-[#e7edf8]" style={{ color: f.c }}>
                   <f.icon className="h-6 w-6" />
                 </span>
