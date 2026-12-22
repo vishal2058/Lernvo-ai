@@ -5,6 +5,9 @@ import type { IconName } from "./icons";
 
 export type Tone = "blue" | "purple" | "green" | "orange" | "teal";
 
+/** Shows the "sample data" note. Set to false once the numbers are real. */
+export const IS_SAMPLE = true;
+
 export const BRAND = { name: "Lernvo AI", tagline: "Learn • Build • Launch" };
 
 export type NavItem = {
@@ -84,17 +87,15 @@ export const STREAK = {
 export const RECOMMENDED: {
   title: [string, string];
   level: "Beginner" | "Intermediate";
-  rating: string;
-  reviews: string;
   icon?: IconName;
   image?: string;
   tone: Tone;
   levelTone: Tone;
 }[] = [
-  { title: ["Machine Learning", "Fundamentals"], level: "Beginner", rating: "4.8", reviews: "12.4K", icon: "brain", tone: "purple", levelTone: "green" },
-  { title: ["FastAPI for", "AI Applications"], level: "Intermediate", rating: "4.7", reviews: "8.9K", icon: "bolt", tone: "green", levelTone: "orange" },
-  { title: ["Generative AI", "with LLMs"], level: "Intermediate", rating: "4.9", reviews: "15.2K", icon: "neural", tone: "purple", levelTone: "purple" },
-  { title: ["Docker &", "Deployment"], level: "Intermediate", rating: "4.7", reviews: "6.1K", image: "/dashboard/docker.webp", tone: "blue", levelTone: "blue" },
+  { title: ["Machine Learning", "Fundamentals"], level: "Beginner", icon: "brain", tone: "purple", levelTone: "green" },
+  { title: ["FastAPI for", "AI Applications"], level: "Intermediate", icon: "bolt", tone: "green", levelTone: "orange" },
+  { title: ["Generative AI", "with LLMs"], level: "Intermediate", icon: "neural", tone: "purple", levelTone: "purple" },
+  { title: ["Docker &", "Deployment"], level: "Intermediate", image: "/dashboard/docker.webp", tone: "blue", levelTone: "blue" },
 ];
 
 export const PATH = {
@@ -123,7 +124,7 @@ export const SKILLS: { label: string; value: number; icon?: IconName; image?: st
 
 export const CERTIFICATES = { count: 3, latest: "Python for Data Science" };
 export const PROJECT = { title: "AI Study Assistant", stack: "(Using LLM + FastAPI)" };
-export const COMMUNITY = { learners: "32.4K+ Learners" };
+export const COMMUNITY = { invite: "Join the group" };
 export const MILESTONE = { value: 60 };
 
 export const EXPLORE: { label: string; icon: IconName; tone: Tone; target?: string; href?: string }[] = [

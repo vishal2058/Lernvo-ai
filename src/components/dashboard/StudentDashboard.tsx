@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Icon, Mark, type IconName } from "./icons";
 import {
-  BRAND, CERTIFICATES, COMMUNITY, CURRENT, EXPLORE, LEVEL, MILESTONE, NAV, PATH, PROGRESS, PROJECT,
+  BRAND, CERTIFICATES, COMMUNITY, CURRENT, EXPLORE, IS_SAMPLE, LEVEL, MILESTONE, NAV, PATH, PROGRESS, PROJECT,
   RECOMMENDED, SEARCH, SKILLS, STATS, STREAK, TASKS, type NavItem, type Tone,
 } from "./data";
 import "./dashboard.css";
@@ -298,6 +298,11 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
         </aside>
 
         <main className="sd-main">
+          {IS_SAMPLE && (
+            <p className="sd-sample">
+              <b>Preview</b> The numbers here are sample data. Your own progress will show once courses open.
+            </p>
+          )}
           <div className="sd-row sd-r1">
             <section className="sd-hero" aria-label="Welcome">
               <div className="sd-hero-bg" aria-hidden="true" />
@@ -429,9 +434,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
                       <h3>{c.title[0]}<br />{c.title[1]}</h3>
                       <span className={`sd-tag sd-${c.levelTone}`}>{c.level}</span>
                       <footer>
-                        <b>{c.rating}</b>
-                        <Icon name="star" className="sd-star" />
-                        <small>({c.reviews})</small>
+                        <small>Opening soon</small>
                         <button
                           className={on ? "is-on" : ""}
                           aria-pressed={on}
@@ -553,7 +556,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
               <p>Discuss, ask doubts and build together.</p>
               <div>
                 <Art file="learners.webp" />
-                <span>{COMMUNITY.learners}</span>
+                <span>{COMMUNITY.invite}</span>
                 <Link href="/#community" aria-label="Open the community"><Icon name="right" /></Link>
               </div>
             </Card>

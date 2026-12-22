@@ -173,6 +173,9 @@
 .sd-flash { animation: sd-flash 1.6s ease-out; }
 @keyframes sd-flash { 0%, 45% { box-shadow: 0 0 0 3px rgba(60, 95, 245, .55), var(--shadow); } }
 
+.sd-sample { padding: 7px 14px; border-radius: 10px; font-size: 14px; background: #fff6df; border: 1px solid #f6e2ac; color: #5b4300; }
+.sd-sample b { margin-right: 6px; color: inherit; }
+
 /* Welcome + stats */
 .sd-hero { position: relative; height: 157px; border-radius: 30px; isolation: isolate; }
 .sd-hero-bg {
@@ -189,7 +192,7 @@
 .sd-hero p { margin-top: 2px; font-size: 18.5px; }
 .sd-level { display: inline-flex; align-items: center; gap: 9px; height: 40px; margin-top: 18px; padding: 0 13px 0 11px; border-radius: 20px; background: rgba(255, 255, 255, .82); box-shadow: 0 4px 12px -5px rgba(60, 84, 180, .35); white-space: nowrap; }
 .sd-level strong { display: flex; align-items: center; gap: 8px; margin-right: 18px; }
-.sd-level strong .sd-i, .sd-star { color: #ffb80a; }
+.sd-level strong .sd-i { color: #ffb80a; }
 .sd-level em { font-weight: 600; color: #161a78; }
 .sd-level .sd-bar { width: 100px; }
 .sd-level small { font-size: 13.5px; color: var(--ink); }
@@ -245,8 +248,7 @@
 .sd-rec:hover { transform: translateY(-3px); }
 .sd-rec h3 { margin: 4px 0 3px; font-size: 15px; line-height: 1.18; white-space: nowrap; letter-spacing: -0.015em; }
 .sd-rec footer { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 13.5px; }
-.sd-rec footer .sd-star { width: 15px; height: 15px; }
-.sd-rec footer small { font-size: 13px; }
+.sd-rec footer small { font-size: 13px; white-space: nowrap; letter-spacing: -0.01em; }
 .sd .sd-rec button { position: relative; display: grid; place-items: center; width: 25px; height: 25px; margin-left: auto; border-radius: 50%; border: 1.4px solid #a9b8f5; background: #fff; color: var(--blue); }
 .sd-rec button::after { content: ""; position: absolute; inset: -9px; }
 .sd .sd-rec button.is-on { background: #10ab69; border-color: #10ab69; color: #fff; }
