@@ -211,7 +211,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
               </button>
             ))}
             <button
-              onClick={() => go("/play")}
+              onClick={() => go("#break")}
               style={{ transitionDelay: open ? `${80 + NAV.length * 35}ms` : "0ms" }}
               className={`sb-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15.5px] font-medium transition hover:bg-white/15 ${open ? "on" : ""}`}
             >
