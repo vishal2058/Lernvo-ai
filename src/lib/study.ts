@@ -9,16 +9,18 @@ type Day = { q: number; focus: number; tasks: number };
 export type Study = {
   saved: string[];
   solved: string[];
+  /** Hackers Lobby levels cleared */
+  cells: number[];
   xp: number;
   log: Record<string, Day>;
   tasks: Task[];
   notes: string;
 };
 
-const EMPTY: Study = { saved: [], solved: [], xp: 0, log: {}, tasks: [], notes: "" };
+const EMPTY: Study = { saved: [], solved: [], cells: [], xp: 0, log: {}, tasks: [], notes: "" };
 const NO_DAY: Day = { q: 0, focus: 0, tasks: 0 };
 export const GOALS = { q: 5, focus: 25, tasks: 1 };
-export const XP = { question: 10, minute: 1, perLevel: 100 };
+export const XP = { question: 10, cell: 25, minute: 1, perLevel: 100 };
 
 const key = (uid?: string) => `lernvo-study-${uid ?? "guest"}`;
 const cache = new Map<string, Study>();
@@ -92,6 +94,9 @@ export function useStudy(uid?: string) {
     /** Counts a question the first time it is answered correctly. */
     solve: (id: string) =>
       set((v) => (v.solved.includes(id) ? v : { ...v, solved: [...v.solved, id], xp: v.xp + XP.question, log: bump(v, { q: 1 }) })),
+    /** Counts a Hackers Lobby level the first time it is cleared: four tasks. */
+    clearCell: (level: number) =>
+      set((v) => (v.cells.includes(level) ? v : { ...v, cells: [...v.cells, level], xp: v.xp + XP.cell, log: bump(v, { q: 4 }) })),
     addFocus: (minutes: number) =>
       set((v) => ({ ...v, xp: v.xp + minutes * XP.minute, log: bump(v, { focus: minutes }) })),
     addTask: (text: string) =>
@@ -110,19 +115,21 @@ export type StudyApi = ReturnType<typeof useStudy>;
 /** Moves what a visitor did before logging in into their account. */
 export function adoptGuest(uid: string) {
   const g = read();
-  if (g === EMPTY || (!g.saved.length && !g.solved.length)) return;
+  if (g === EMPTY || (!g.saved.length && !g.solved.length && !g.cells.length)) return;
   const u = read(uid);
   const fresh = g.solved.filter((id) => !u.solved.includes(id));
+  const cells = g.cells.filter((n) => !u.cells.includes(n));
   const log = { ...u.log };
   for (const [d, v] of Object.entries(g.log)) {
     const o = log[d] ?? NO_DAY;
-    log[d] = { q: o.q + Math.min(v.q, fresh.length), focus: o.focus + v.focus, tasks: o.tasks + v.tasks };
+    log[d] = { q: o.q + Math.min(v.q, fresh.length + cells.length * 4), focus: o.focus + v.focus, tasks: o.tasks + v.tasks };
   }
   write(uid, {
     ...u,
     saved: [...new Set([...u.saved, ...g.saved])],
     solved: [...u.solved, ...fresh],
-    xp: u.xp + fresh.length * XP.question,
+    cells: [...u.cells, ...cells],
+    xp: u.xp + fresh.length * XP.question + cells.length * XP.cell,
     log,
   });
   write(undefined, EMPTY);

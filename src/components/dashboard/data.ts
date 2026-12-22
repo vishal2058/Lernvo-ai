@@ -75,15 +75,14 @@ export const PATH = {
 export const PROJECT = { title: "AI Study Assistant", stack: "(Using LLM + FastAPI)" };
 
 /**
- * The coding game students play after finishing a course.
- * The game itself is not built yet; this only describes it.
+ * The coding game at /play/hackers.
  */
 export const LOBBY = {
   name: "Hackers Lobby",
-  line: "Solve Python, get certified",
+  line: "Escape 100 cells with Python",
   steps: [
-    ["Learn Python", "Python is the first course to open."],
-    ["Enter the lobby", "Solve Python challenges as a game."],
-    ["Get your certificate", "Clear the lobby to earn it."],
+    ["Write real Python", "100 levels, from print() to algorithms."],
+    ["Beat the zombies", "Open 4 locks before they reach you."],
+    ["Escape the prison", "Clear all 100 cells to finish the game."],
   ] as [string, string][],
 };

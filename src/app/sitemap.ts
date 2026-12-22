@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: c.status === "first" ? 0.9 : 0.7,
     })),
     { url: `${SITE_URL}/play`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/play/hackers`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/play/sniper`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/login`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];

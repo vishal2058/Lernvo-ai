@@ -71,6 +71,17 @@ Mini-games for signed-in users, linked from the dashboard:
   model from Google's MediaPipe storage the first time a face mode starts. Desktop players can click to lock the
   mouse, then use Space to fire, E to scope, R to reload and P to pause.
 
+## Hackers Lobby
+
+`/play/hackers`: a 3D prison escape that teaches Python in 100 levels, with 2 multiple-choice and 2 coding tasks each.
+
+- Questions: `scripts/hackers/levels_*.py`. After a change run `python3 scripts/hackers/build.py`. It runs every
+  question to work out the answers and writes `src/components/hackers/levels.json`.
+- Learners' code runs as real Python (Pyodide) in a web worker, `public/hackers/worker.js`. `npm run build` copies the
+  runtime from `node_modules` into `public/python`.
+- `game.ts` holds the rules, `scene.ts` and `characters.ts` the 3D world, `sound.ts` the sound effects.
+- Levels 1 to 3 are open to everyone. The rest need an account. Progress is kept in the browser, per account.
+
 ## Deploying
 
 Pushes to `main` deploy automatically once the repo is imported into Vercel.

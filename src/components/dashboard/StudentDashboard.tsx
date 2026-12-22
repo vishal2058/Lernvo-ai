@@ -682,8 +682,8 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
                     </li>
                   ))}
                 </ol>
-                <p className="sd-lobby-note">The game is being built and will open here. Warm up with practice questions until then.</p>
-                <button className="st-primary" onClick={() => openTool("practice")}>Practise Python</button>
+                <Link href="/play/hackers" className="st-primary">Enter the lobby</Link>
+                <button className="st-second" onClick={() => openTool("practice")}>Warm up with practice questions</button>
               </div>
             )}
           </Sheet>
