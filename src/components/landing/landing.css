@@ -44,7 +44,7 @@
   .lp-people-box { align-self: end; margin-right: calc(var(--gutter) * -1); padding-top: 40px; }
   .lp-people { width: 111%; max-width: none; margin-left: -8%; mask-image: linear-gradient(to right, transparent, #000 7%); }
 }
-@media (min-width: 1480px) {
+@media (min-width: 1340px) {
   .lp-people { width: 114%; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
 }
 @media (max-width: 959.98px) {
