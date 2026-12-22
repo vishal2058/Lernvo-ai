@@ -25,7 +25,7 @@ export default function CoursesPage() {
           All courses: learn coding, <span className="text-[#1a7cf5]">AI</span> and data science online
         </h1>
         <p className="hp-rise mt-4 max-w-2xl text-[17px] leading-relaxed text-[#4a5578] [animation-delay:0.12s] sm:text-lg">
-          {COURSES.length} job-ready courses in the newest technologies, from your first programming language to machine
+          {COURSES.length} planned courses, from your first programming language to machine
           learning, generative AI, cloud and cybersecurity. Every course comes with practice, real projects and a personal AI
           tutor. Python opens first.
         </p>
@@ -43,7 +43,7 @@ export default function CoursesPage() {
         return (
           <section key={g} id={g.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="mx-auto max-w-[1280px] px-5 py-8 sm:px-10">
             <h2 className="text-2xl font-extrabold sm:text-[28px]">
-              {g} courses <span className="text-base font-semibold text-[#6b7699]">({list.length})</span>
+              {g === "Languages" ? "Programming language" : g} courses <span className="text-base font-semibold text-[#6b7699]">({list.length})</span>
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {list.map((c) => (

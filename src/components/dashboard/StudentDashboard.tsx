@@ -631,7 +631,7 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
                 <div>
                   <Art file="learners.webp" />
                   <span>Join the group</span>
-                  <Link href="/#community" aria-label="Open the community"><Icon name="right" /></Link>
+                  <Link href="/#about" aria-label="Open the community"><Icon name="right" /></Link>
                 </div>
               </Card>
             </div>
@@ -769,7 +769,7 @@ function Focus({ timer }: { timer: FocusTimer }) {
       {state === "done" ? (
         <>
           <p>{minutes} minutes done. +{minutes * XP.minute} XP. Time for a short break.</p>
-          <Link href="/#break" className="st-primary">Play a quick game</Link>
+          <Link href="/play" className="st-primary">Play a quick game</Link>
           <button className="st-second" onClick={timer.start}>Start again</button>
         </>
       ) : (
