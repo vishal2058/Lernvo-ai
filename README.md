@@ -50,6 +50,12 @@ public/
   icon-*.png          # App icons
 ```
 
+## Courses and learner progress
+
+- `src/lib/courses.ts`: every course, its topics and status. Add or open a course here; the home page, dashboard and search update by themselves.
+- `src/lib/pythonQuiz.ts`: Python practice questions.
+- `src/lib/study.ts`: saved courses, XP, streak, focus time, tasks and notes. Kept in the browser, separately for each account.
+
 ## Lernvo Arcade
 
 Mini-games for signed-in users, linked from the dashboard:

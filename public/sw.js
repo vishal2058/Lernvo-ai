@@ -1,7 +1,7 @@
 // Lernvo AI service worker
 // - Pages: network first, falls back to the cached page, then to /offline.html
 // - Static assets (_next/static, icons, fonts): cache first
-const VERSION = "lernvo-v9";
+const VERSION = "lernvo-v10";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const PRECACHE = ["/", "/offline.html", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"];

@@ -5,7 +5,7 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 
-const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem("lernvo-theme");if(t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)d.classList.add("dark");if(localStorage.getItem("lernvo-calm")==="1")d.classList.add("calm")}catch(e){}})()`;
+const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem("lernvo-theme");if(t==="dark")d.classList.add("dark");if(localStorage.getItem("lernvo-calm")==="1")d.classList.add("calm")}catch(e){}})()`;
 
 export const metadata: Metadata = {
   title: "Lernvo AI — Learn All Development with AI",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07060f",
+  themeColor: "#f7faff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

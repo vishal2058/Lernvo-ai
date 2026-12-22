@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
+import { COURSES } from "@/lib/courses";
 import { Icon } from "./Icons";
 
 const ITEMS: { t: string; k: string; href: string; group: string }[] = [
@@ -21,8 +22,10 @@ const ITEMS: { t: string; k: string; href: string; group: string }[] = [
   { t: "Platform Features", k: "features certificate quiz", href: "#features", group: "Platform" },
   { t: "For Colleges & Companies", k: "business college partner training", href: "#business", group: "Platform" },
   { t: "FAQ", k: "questions help", href: "#faq", group: "Platform" },
-  { t: "Lernvo Arcade (games)", k: "game play sniper racer", href: "/play", group: "Platform" },
+  { t: "Python practice", k: "quiz question solve", href: "#practice", group: "Platform" },
+  { t: "Take a break (games)", k: "game play sniper racer arcade", href: "#break", group: "Platform" },
   { t: "Log in / Sign up", k: "login signup account", href: "/login", group: "Account" },
+  ...COURSES.map((c) => ({ t: c.name, k: c.group, href: "#courses", group: "Course" })),
 ];
 
 export default function SearchDialog({ className, iconClass }: { className: string; iconClass: string }) {

@@ -7,6 +7,7 @@ import { CATS } from "@/components/home/categories";
 import { Ring } from "@/components/home/Art";
 import { Icon } from "@/components/home/Icons";
 import BreakSection from "@/components/home/BreakSection";
+import CoursesSection from "@/components/home/CoursesSection";
 import ScrollFx from "@/components/home/ScrollFx";
 import { FeaturesSection, GapSection, JourneySection, SkillsSection, TechMarquee } from "@/components/home/Sections";
 import {
@@ -302,6 +303,7 @@ export default function Home() {
 
       <div className="relative z-10">
         <TechMarquee />
+        <CoursesSection />
         <GapSection />
         <SkillsSection />
         <JourneySection />

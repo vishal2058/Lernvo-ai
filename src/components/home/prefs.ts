@@ -10,7 +10,7 @@ const EVENT = "lernvo-prefs";
 function read(p: Pref): boolean {
   try {
     const v = localStorage.getItem(KEY[p]);
-    if (p === "dark") return v ? v === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (p === "dark") return v === "dark"; // the site is light until someone turns dark mode on
     return v === "1";
   } catch {
     return false;

@@ -1,35 +1,36 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { Icon, type IconName } from "./icons";
-import {
-  BRAND, CERTIFICATES, COMMUNITY, CURRENT, EXPLORE, IS_SAMPLE, LEVEL, LOBBY, MILESTONE, NAV, PATH, PROGRESS, PROJECT,
-  RECOMMENDED, SEARCH, SKILLS, STATS, STREAK, TASKS, TILES, type NavItem, type Tone,
-} from "./data";
+import CourseCatalog, { CourseMark, CourseSheet, SaveButton } from "@/components/courses/CourseCatalog";
+import { usePref } from "@/components/home/prefs";
+import Practice from "@/components/study/Practice";
+import Sheet from "@/components/study/Sheet";
+import { COURSES, courseById, statusText } from "@/lib/courses";
+import { QUESTIONS, TOPICS, type Topic } from "@/lib/pythonQuiz";
+import { GOALS, XP, adoptGuest, focusTotal, levelOf, streakOf, todayOf, useStudy, weekOf, type StudyApi } from "@/lib/study";
+import { Icon } from "./icons";
+import { BRAND, FIRST_COURSES, LOBBY, NAV, PATH, PROJECT, TILES, TOOLS, TOOL_NAMES, type NavItem, type Tone, type Tool } from "./data";
+import { useFocusTimer, type FocusTimer } from "./useFocusTimer";
 import "./dashboard.css";
 
-type Props = { name: string; email?: string; photo?: string | null; onLogout: () => void };
+type Props = { uid: string; name: string; email?: string; photo?: string | null; onLogout: () => void };
 
 const ART = "/dashboard/";
 
 // On phones the home screen fits one page and each shortcut opens its own screen.
 // The open screen is kept in the address (#view-tasks), so the phone's Back button works.
 const VIEWS: Record<string, { title: string; cards: string[] }> = {
-  courses: { title: "Courses", cards: ["continue", "courses"] },
-  progress: { title: "Progress", cards: ["progress", "milestone"] },
-  path: { title: "My path", cards: ["path", "milestone"] },
-  projects: { title: "Projects", cards: ["projects", "explore"] },
-  tasks: { title: "Tasks", cards: ["tasks", "streak"] },
-  skills: { title: "Skills", cards: ["skills", "path"] },
-  certificates: { title: "Certificates", cards: ["certificates", "milestone"] },
-  streak: { title: "Streak", cards: ["streak", "milestone"] },
-  community: { title: "Community", cards: ["community", "explore"] },
+  catalog: { title: "Courses", cards: ["catalog"] },
+  progress: { title: "Progress", cards: ["progress", "streak", "skills", "milestone"] },
+  path: { title: "My path", cards: ["path", "projects", "milestone"] },
+  tasks: { title: "Tasks", cards: ["tasks", "progress"] },
+  certificates: { title: "Certificates", cards: ["certificates", "skills"] },
+  community: { title: "Community", cards: ["community", "projects"] },
 };
 const PREFIX = "#view-";
-const viewOf = (target: string) => (target === "continue" ? "courses" : target);
 const ViewContext = createContext("home");
-const useShown = (id: string) => VIEWS[useContext(ViewContext)]?.cards.includes(id) ? "is-shown" : "";
+const useShown = (id: string) => (VIEWS[useContext(ViewContext)]?.cards.includes(id) ? "is-shown" : "");
 
 const onHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
@@ -44,24 +45,25 @@ const readView = () => {
   return VIEWS[v] ? v : "home";
 };
 
-const THEME_KEY = "lernvo-dashboard-theme";
-const readLight = () => {
-  try {
-    return typeof window !== "undefined" && localStorage.getItem(THEME_KEY) === "light";
-  } catch {
-    return false;
-  }
-};
-
-function Logo({ className }: { className?: string }) {
-  return <Art file="logo.webp" className={`sd-logo ${className ?? ""}`} />;
-}
-
 // Small decorative images, already sized for their slots.
 function Art({ file, className, alt = "" }: { file: string; className?: string; alt?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={ART + file} alt={alt} className={className} draggable={false} />;
 }
+
+function Brand() {
+  return (
+    <>
+      <Art file="logo.webp" className="sd-logo" />
+      <span>
+        <b>{BRAND.name}</b>
+        <small>{BRAND.tagline}</small>
+      </span>
+    </>
+  );
+}
+
+const percent = (value: number, of: number) => Math.min(100, Math.round((value / of) * 100));
 
 function Bar({ value, tone = "indigo", label }: { value: number; tone?: Tone | "indigo"; label: string }) {
   return (
@@ -91,23 +93,59 @@ const greeting = () => {
   return h < 5 ? "Good Evening" : h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening";
 };
 
-export default function StudentDashboard({ name, email, photo, onLogout }: Props) {
+/** The numbers every part of the dashboard shows. */
+function summary(study: StudyApi) {
+  const today = todayOf(study.log);
+  const goals = [
+    { label: "Questions", icon: "code", tone: "blue", now: today.q, goal: GOALS.q, unit: "" },
+    { label: "Focus time", icon: "clock", tone: "green", now: today.focus, goal: GOALS.focus, unit: " min" },
+    { label: "Tasks done", icon: "clipcheck", tone: "orange", now: today.tasks, goal: GOALS.tasks, unit: "" },
+  ] as const;
+  const { level, into } = levelOf(study.xp);
+  return {
+    goals,
+    reached: goals.filter((g) => g.now >= g.goal).length,
+    day: Math.round(goals.reduce((n, g) => n + percent(g.now, g.goal), 0) / goals.length),
+    level,
+    into,
+    streak: streakOf(study.log),
+    openTasks: study.tasks.filter((t) => !t.done).length,
+    solved: percent(study.solved.length, QUESTIONS.length),
+    stats: [
+      { value: study.saved.length, label: ["Courses", "Saved"], short: "Saved", icon: "cap", tone: "blue" },
+      { value: study.solved.length, label: ["Questions", "Solved"], short: "Solved", icon: "code", tone: "purple" },
+      { value: focusTotal(study.log), label: ["Focus", "Minutes"], short: "Focus min", icon: "clock", tone: "green" },
+      { value: streakOf(study.log), label: ["Day", "Streak"], short: "Day streak", icon: "flame", tone: "orange" },
+    ] as const,
+  };
+}
+type Summary = ReturnType<typeof summary>;
+
+export default function StudentDashboard({ uid, name, email, photo, onLogout }: Props) {
+  const study = useStudy(uid);
+  const sum = summary(study);
+  const [dark, setDark] = usePref("dark");
   const [active, setActive] = useState("Dashboard");
   const [drawer, setDrawer] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [menu, setMenu] = useState<"alerts" | "profile" | "search" | null>(null);
-  const [seen, setSeen] = useState(false);
   const [query, setQuery] = useState("");
-  const [saved, setSaved] = useState<string[]>([]);
-  const [lobby, setLobby] = useState(false);
   const [finding, setFinding] = useState(false);
-  const [light, setLight] = useState(readLight);
+  const [tool, setTool] = useState<Tool | null>(null);
+  const [topic, setTopic] = useState<Topic>();
+  const [course, setCourse] = useState<string | null>(null);
   const view = useSyncExternalStore(onHash, readView, () => "home");
-  const [toast, setToast] = useState({ text: "", on: false });
   const top = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
-  const lobbyRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  const timer = useFocusTimer((minutes) => {
+    study.addFocus(minutes);
+    setTool("focus");
+  });
+
+  // Keep what was saved or solved on the home page before logging in.
+  useEffect(() => adoptGuest(uid), [uid]);
 
   // Close popovers on outside click, and everything on Escape.
   useEffect(() => {
@@ -138,11 +176,6 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
     };
   }, [drawer]);
 
-  useEffect(() => {
-    if (lobby) lobbyRef.current?.showModal();
-    else lobbyRef.current?.close();
-  }, [lobby]);
-
   // Each phone screen starts from the top.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -150,64 +183,79 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
 
   // Match the phone's status bar and the area behind the page.
   useEffect(() => {
-    const color = light ? "#f9faff" : "#000000";
+    const color = dark ? "#000000" : "#f8faff";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
     document.body.style.background = color;
     return () => {
       document.body.style.background = "";
     };
-  }, [light]);
+  }, [dark]);
 
-  useEffect(() => {
-    if (!toast.on) return;
-    const id = setTimeout(() => setToast((t) => ({ ...t, on: false })), 2600);
-    return () => clearTimeout(id);
-  }, [toast]);
-
-  const flash = (text: string) => setToast({ text, on: true });
-  const soon = (what: string) => () => flash(`${what} will open here soon`);
-
-  const go = (target: string) => {
+  const closeMenus = () => {
     setMenu(null);
     setDrawer(false);
     setFinding(false);
-    if (target === "lobby") return setLobby(true);
+  };
+  const openTool = (t: Tool, about?: Topic) => {
+    closeMenus();
+    setCourse(null);
+    setTopic(about);
+    setTool(t);
+  };
+  const go = (target: string) => {
+    closeMenus();
     if (matchMedia("(max-width: 699.98px)").matches) {
-      const next = target === "top" ? "" : PREFIX + viewOf(target);
+      const next = target === "top" ? "" : PREFIX + target;
       if (location.hash !== next) location.assign(next || "#");
       window.scrollTo(0, 0);
       return;
     }
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     // Wait a frame so the closed drawer has released the page scroll.
     requestAnimationFrame(() => {
-      if (target === "top") return window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+      if (target === "top") {
+        window.scrollTo({ top: 0, behavior });
+        return;
+      }
       const el = document.getElementById(target);
       if (!el) return;
-      el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+      el.scrollIntoView({ behavior, block: target === "catalog" ? "start" : "center" });
       el.classList.remove("sd-flash");
       void el.offsetWidth;
       el.classList.add("sd-flash");
     });
   };
-
-  const toggleTheme = () => {
-    setLight(!light);
-    try {
-      localStorage.setItem(THEME_KEY, light ? "amoled" : "light");
-    } catch {
-      /* storage blocked: the choice lasts for this visit */
-    }
+  const open = (p: { target?: string; tool?: Tool }) => {
+    if (p.tool) openTool(p.tool);
+    else if (p.target) go(p.target);
   };
-
   const openNav = (item: NavItem) => {
     if (item.children) return setExpanded((v) => (v === item.label ? null : item.label));
-    if (item.target !== "lobby") setActive(item.label);
-    if (item.target) go(item.target);
+    if (item.target) setActive(item.label);
+    open(item);
   };
 
   const q = query.trim().toLowerCase();
-  const results = q ? SEARCH.filter((s) => `${s.label} ${s.kind}`.toLowerCase().includes(q)).slice(0, 6) : [];
+  const results = q
+    ? [
+        ...COURSES.filter((c) => `${c.name} ${c.group}`.toLowerCase().includes(q)).map((c) => ({
+          label: c.name,
+          kind: `Course · ${statusText(c)}`,
+          run: () => {
+            closeMenus();
+            setCourse(c.id);
+          },
+        })),
+        ...NAV.filter((n) => !n.children && n.label.toLowerCase().includes(q)).map((n) => ({ label: n.label, kind: "Open", run: () => open(n) })),
+      ].slice(0, 7)
+    : [];
+
+  const alerts = [
+    ...(sum.goals[0].now < GOALS.q
+      ? [{ title: "Solve today's Python questions", text: `${sum.goals[0].now} of ${GOALS.q} done today`, run: () => openTool("practice") }]
+      : []),
+    ...(sum.openTasks ? [{ title: `${sum.openTasks} ${sum.openTasks === 1 ? "task" : "tasks"} to finish`, text: "Open your list", run: () => go("tasks") }] : []),
+  ];
 
   const face = photo ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -215,163 +263,142 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
   ) : (
     <span>{name.charAt(0).toUpperCase()}</span>
   );
-
-  const viewAll = (what: string) => (
-    <button className="sd-link" onClick={soon(what)}>
-      View All <Icon name="arrow" />
+  const themeRow = (
+    <button onClick={() => setDark(!dark)} className="sd-row-btn">
+      <Icon name={dark ? "sun" : "moon"} /> {dark ? "White mode" : "Dark mode"}
     </button>
   );
+  const picked = course ? courseById(course) : undefined;
 
   return (
     <ViewContext value={view}>
-    <div className={`sd ${light ? "is-light" : ""}`} data-view={view}>
-      <header className="sd-top" ref={top}>
-        <button className="sd-square sd-burger" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
-          <Icon name="menu" />
-        </button>
-        <Link href="/" className="sd-brand" aria-label={`${BRAND.name} home`}>
-          <Logo />
-          <span>
-            <b>{BRAND.name}</b>
-            <small>{BRAND.tagline}</small>
-          </span>
-        </Link>
-
-        <form
-          className={`sd-search ${finding ? "is-open" : ""}`}
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (results[0]) go(results[0].target);
-          }}
-        >
-          <Icon name="search" />
-          <input
-            ref={searchRef}
-            type="search"
-            value={query}
-            placeholder="Search for courses, projects, resources..."
-            aria-label="Search the dashboard"
-            onFocus={() => setMenu("search")}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setMenu("search");
-            }}
-          />
-          {menu === "search" && q && (
-            <div className="sd-pop">
-              {results.map((r) => (
-                <button type="button" key={r.kind + r.label} onClick={() => go(r.target)}>
-                  <b>{r.label}</b>
-                  <small>{r.kind}</small>
-                </button>
-              ))}
-              {!results.length && <p>Nothing matches “{query.trim()}”.</p>}
-            </div>
-          )}
-        </form>
-
-        <div className="sd-actions">
-          <button className="sd-ai" onClick={() => go("lobby")}>
-            <Icon name="terminal" /> <span>{LOBBY.name}</span>
+      <div className="sd" data-view={view}>
+        <header className="sd-top" ref={top}>
+          <button className="sd-square sd-burger" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+            <Icon name="menu" />
           </button>
-          <button
-            className="sd-square sd-find"
-            aria-label="Search"
-            aria-expanded={finding}
-            onClick={() => {
-              setFinding(!finding);
-              if (!finding) requestAnimationFrame(() => searchRef.current?.focus());
+          <Link href="/" className="sd-brand" aria-label={`${BRAND.name} home`}>
+            <Brand />
+          </Link>
+
+          <form
+            className={`sd-search ${finding ? "is-open" : ""}`}
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              results[0]?.run();
             }}
           >
-            <Icon name={finding ? "close" : "search"} />
-          </button>
-          <div className="sd-anchor">
-            <button
-              className="sd-square"
-              aria-label={seen ? "Notifications" : `Notifications, ${TASKS.length} new`}
-              aria-expanded={menu === "alerts"}
-              onClick={() => {
-                setMenu(menu === "alerts" ? null : "alerts");
-                setSeen(true);
+            <Icon name="search" />
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              placeholder={`Search ${COURSES.length} courses and tools...`}
+              aria-label="Search courses and tools"
+              onFocus={() => setMenu("search")}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setMenu("search");
               }}
-            >
-              <Icon name="bell" />
-              {!seen && <i className="sd-dot" />}
-            </button>
-            {menu === "alerts" && (
-              <div className="sd-pop sd-pop-right">
-                {TASKS.map((t) => (
-                  <button key={t.title} onClick={() => go("tasks")}>
-                    <b>{t.title}</b>
-                    <small>{t.when}</small>
+            />
+            {menu === "search" && q && (
+              <div className="sd-pop">
+                {results.map((r) => (
+                  <button type="button" key={r.kind + r.label} onClick={r.run}>
+                    <b>{r.label}</b>
+                    <small>{r.kind}</small>
                   </button>
                 ))}
+                {!results.length && <p>Nothing matches “{query.trim()}”.</p>}
               </div>
             )}
-          </div>
-          <div className="sd-anchor">
-            <button className="sd-profile" aria-label="Account menu" aria-expanded={menu === "profile"} onClick={() => setMenu(menu === "profile" ? null : "profile")}>
-              <span className="sd-avatar">{face}</span>
-              <Icon name="down" />
-            </button>
-            {menu === "profile" && (
-              <div className="sd-pop sd-pop-right">
-                <p>
-                  <b>{name}</b>
-                  {email && <small>{email}</small>}
-                </p>
-                <button onClick={toggleTheme} className="sd-row-btn">
-                  <Icon name={light ? "moon" : "sun"} /> {light ? "AMOLED black" : "Light mode"}
-                </button>
-                <button onClick={onLogout} className="sd-row-btn">
-                  <Icon name="logout" /> Log out
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
+          </form>
 
-      {drawer && <div className="sd-scrim" onClick={() => setDrawer(false)} />}
-
-      <div className="sd-body">
-        <aside ref={drawerRef} className={`sd-side ${drawer ? "is-open" : ""}`} aria-label="Dashboard menu">
-          <div className="sd-side-head">
-            <span className="sd-brand">
-              <Logo />
-              <span>
-                <b>{BRAND.name}</b>
-                <small>{BRAND.tagline}</small>
-              </span>
-            </span>
-            <button className="sd-square" aria-label="Close menu" onClick={() => setDrawer(false)}>
-              <Icon name="close" />
+          <div className="sd-actions">
+            <button className="sd-ai" onClick={() => openTool("lobby")}>
+              <Icon name="terminal" /> <span>{LOBBY.name}</span>
             </button>
-          </div>
-          <nav>
-            {NAV.map((item) => {
-              const inner = (
-                <>
-                  <Icon name={item.icon} />
-                  <span>{item.label}</span>
-                  {item.children && <Icon name="right" className="sd-chev" />}
-                </>
-              );
-              return (
-                <div key={item.label}>
-                  {item.href ? (
-                    <Link href={item.href} className="sd-nav">{inner}</Link>
-                  ) : (
-                    <button
-                      className={`sd-nav ${active === item.label ? "is-on" : ""}`}
-                      aria-current={active === item.label ? "page" : undefined}
-                      aria-expanded={item.children ? expanded === item.label : undefined}
-                      onClick={() => openNav(item)}
-                    >
-                      {inner}
+            <button
+              className="sd-square sd-find"
+              aria-label="Search"
+              aria-expanded={finding}
+              onClick={() => {
+                setFinding(!finding);
+                if (!finding) requestAnimationFrame(() => searchRef.current?.focus());
+              }}
+            >
+              <Icon name={finding ? "close" : "search"} />
+            </button>
+            <button className="sd-square sd-theme" aria-label={dark ? "Switch to white mode" : "Switch to dark mode"} onClick={() => setDark(!dark)}>
+              <Icon name={dark ? "sun" : "moon"} />
+            </button>
+            <div className="sd-anchor">
+              <button
+                className="sd-square"
+                aria-label={alerts.length ? `Reminders, ${alerts.length}` : "Reminders"}
+                aria-expanded={menu === "alerts"}
+                onClick={() => setMenu(menu === "alerts" ? null : "alerts")}
+              >
+                <Icon name="bell" />
+                {alerts.length > 0 && <i className="sd-dot" />}
+              </button>
+              {menu === "alerts" && (
+                <div className="sd-pop sd-pop-right">
+                  {alerts.map((a) => (
+                    <button key={a.title} onClick={a.run}>
+                      <b>{a.title}</b>
+                      <small>{a.text}</small>
                     </button>
-                  )}
+                  ))}
+                  {!alerts.length && <p>All done for today. Well played.</p>}
+                </div>
+              )}
+            </div>
+            <div className="sd-anchor">
+              <button className="sd-profile" aria-label="Account menu" aria-expanded={menu === "profile"} onClick={() => setMenu(menu === "profile" ? null : "profile")}>
+                <span className="sd-avatar">{face}</span>
+                <Icon name="down" />
+              </button>
+              {menu === "profile" && (
+                <div className="sd-pop sd-pop-right">
+                  <p>
+                    <b>{name}</b>
+                    {email && <small>{email}</small>}
+                  </p>
+                  {themeRow}
+                  <button onClick={onLogout} className="sd-row-btn">
+                    <Icon name="logout" /> Log out
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {drawer && <div className="sd-scrim" onClick={() => setDrawer(false)} />}
+
+        <div className="sd-body">
+          <aside ref={drawerRef} className={`sd-side ${drawer ? "is-open" : ""}`} aria-label="Dashboard menu">
+            <div className="sd-side-head">
+              <span className="sd-brand"><Brand /></span>
+              <button className="sd-square" aria-label="Close menu" onClick={() => setDrawer(false)}>
+                <Icon name="close" />
+              </button>
+            </div>
+            <nav>
+              {NAV.map((item) => (
+                <div key={item.label}>
+                  <button
+                    className={`sd-nav ${active === item.label ? "is-on" : ""}`}
+                    aria-current={active === item.label ? "page" : undefined}
+                    aria-expanded={item.children ? expanded === item.label : undefined}
+                    onClick={() => openNav(item)}
+                  >
+                    <Icon name={item.icon} />
+                    <span>{item.label}</span>
+                    {item.children && <Icon name="right" className="sd-chev" />}
+                  </button>
                   {item.children && expanded === item.label && (
                     <div className="sd-sub">
                       {item.children.map((c) => (
@@ -380,408 +407,423 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
                     </div>
                   )}
                 </div>
-              );
-            })}
-          </nav>
-          <div className="sd-pro">
-            <Art file="rocket.webp" />
-            <h2>Upgrade to Pro</h2>
-            <ul>
-              {["Premium Courses", "Industry Projects", "Mentorship & More"].map((t) => (
-                <li key={t}>
-                  <Icon name="check" /> {t}
-                </li>
               ))}
-            </ul>
-            <button onClick={soon("Lernvo Pro")}>
-              Go Pro <Icon name="arrow" />
-            </button>
-          </div>
-        </aside>
-
-        <main className="sd-main">
-          {view !== "home" && (
-            <div className="sd-back">
-              <button onClick={() => go("top")}>
-                <Icon name="right" /> Home
+              <div className="sd-side-theme">{themeRow}</div>
+            </nav>
+            <div className="sd-pro">
+              <Art file="rocket.webp" />
+              <h2>Python opens first</h2>
+              <p>Get ready with {QUESTIONS.length} quick questions.</p>
+              <button onClick={() => openTool("practice")}>
+                Start now <Icon name="arrow" />
               </button>
-              <h1>{VIEWS[view].title}</h1>
             </div>
-          )}
-          <PhoneHome name={name} onGo={go} />
-          {IS_SAMPLE && (
-            <p className="sd-sample">
-              <b>Preview</b> The numbers here are sample data. Your own progress will show once courses open.
-            </p>
-          )}
-          <div className="sd-row sd-r1">
-            <section className="sd-hero" aria-label="Welcome">
-              <div className="sd-hero-bg" aria-hidden="true" />
-              <div className="sd-hero-copy">
-                <h1>
-                  {greeting()}, {name} <Art file="wave.webp" className="sd-wave" />
-                </h1>
-                <p>Keep learning, building and launching!</p>
-                <div className="sd-level">
-                  <strong>
-                    <Icon name="star" /> {LEVEL.title}
-                  </strong>
-                  <em>Level {LEVEL.level}</em>
-                  <Bar value={Math.round((LEVEL.xp / LEVEL.next) * 100)} label="XP to the next level" />
-                  <small>
-                    {LEVEL.xp.toLocaleString("en-IN")} / {LEVEL.next.toLocaleString("en-IN")} XP
-                  </small>
-                </div>
-              </div>
-              <Art file="student.webp" className="sd-hero-person" />
-            </section>
-            {STATS.map((s) => (
-              <div key={s.label[0]} className={`sd-stat sd-${s.tone}`}>
-                <span className="sd-tile"><Icon name={s.icon} /></span>
-                <b>{s.value}</b>
-                <span>{s.label[0]}<br />{s.label[1]}</span>
-              </div>
-            ))}
-          </div>
+          </aside>
 
-          <div className="sd-row sd-r2">
-            <Card
-              id="continue"
-              title="Continue Learning"
-              icon={<Icon name="play" className="sd-hi" />}
-              action={
-                <button className="sd-dots" aria-label="Go to all courses" onClick={() => go("courses")}>
-                  <Icon name="dots" />
+          <main className="sd-main" key={view}>
+            {view !== "home" && (
+              <div className="sd-back">
+                <button onClick={() => go("top")}>
+                  <Icon name="right" /> Home
                 </button>
-              }
-            >
-              <div className="sd-continue">
-                <span className="sd-py"><Art file="python.svg" alt="Python" /></span>
-                <div>
-                  <h3>{CURRENT.course}</h3>
-                  <p>{CURRENT.module}</p>
-                  <div className="sd-continue-foot">
-                    <div>
-                      <small><b>{CURRENT.done}%</b> Completed</small>
-                      <Bar value={CURRENT.done} label={CURRENT.course} />
+                <h1>{VIEWS[view].title}</h1>
+              </div>
+            )}
+            <PhoneHome name={name} sum={sum} timer={timer} onOpen={open} />
+
+            <div className="sd-row sd-r1">
+              <section className="sd-hero" aria-label="Welcome">
+                <div className="sd-hero-bg" aria-hidden="true" />
+                <div className="sd-hero-copy">
+                  <h1>
+                    {greeting()}, {name} <Art file="wave.webp" className="sd-wave" />
+                  </h1>
+                  <p>Keep learning, building and launching!</p>
+                  <div className="sd-level">
+                    <strong><Icon name="star" /> Learner</strong>
+                    <em>Level {sum.level}</em>
+                    <Bar value={sum.into} label="XP to the next level" />
+                    <small>{sum.into} / {XP.perLevel} XP</small>
+                  </div>
+                </div>
+                <Art file="student.webp" className="sd-hero-person" />
+              </section>
+              {sum.stats.map((s) => (
+                <div key={s.short} className={`sd-stat sd-${s.tone}`}>
+                  <span className="sd-tile"><Icon name={s.icon} /></span>
+                  <b>{s.value}</b>
+                  <span>{s.label[0]}<br />{s.label[1]}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="sd-row sd-r2">
+              <Card id="continue" title="Start Here" icon={<Icon name="play" className="sd-hi" />}>
+                <div className="sd-continue">
+                  <span className="sd-py"><Art file="python.svg" alt="Python" /></span>
+                  <div>
+                    <h3>Python</h3>
+                    <p>First course to open. Practise now.</p>
+                    <div className="sd-continue-foot">
+                      <div>
+                        <small><b>{study.solved.length}</b> of {QUESTIONS.length} solved</small>
+                        <Bar value={sum.solved} label="Python questions solved" />
+                      </div>
+                      <button className="sd-primary" onClick={() => openTool("practice")}>
+                        <Icon name="play" /> Practise
+                      </button>
                     </div>
-                    <button className="sd-primary" onClick={soon("Lessons")}>
-                      <Icon name="play" /> Continue
+                  </div>
+                </div>
+              </Card>
+
+              <Card id="progress" title="Today's Goals" icon={<Icon name="target" className="sd-hi" />}>
+                <div className="sd-progress">
+                  <div className="sd-ring" role="img" aria-label={`Today's goals ${sum.day}% complete`}>
+                    <svg viewBox="0 0 104 104" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="sd-ring-g" x1="0" y1="1" x2="1" y2="0">
+                          <stop offset="0" stopColor="#0a5cff" />
+                          <stop offset="1" stopColor="#00c2ff" />
+                        </linearGradient>
+                      </defs>
+                      <circle cx="52" cy="52" r="45" />
+                      {sum.day > 0 && <circle cx="52" cy="52" r="45" pathLength={100} strokeDasharray={`${sum.day} 100`} stroke="url(#sd-ring-g)" />}
+                    </svg>
+                    <b>{sum.day}%</b>
+                  </div>
+                  <div className="sd-overall">
+                    <h3>{sum.reached === 3 ? "All goals done" : `${sum.reached} of 3 goals`}</h3>
+                    <p>{sum.reached === 3 ? "Great work today." : "Small steps every day."}</p>
+                  </div>
+                  <ul className="sd-meters">
+                    {sum.goals.map((g) => (
+                      <li key={g.label} className={`sd-${g.tone}`}>
+                        <Icon name={g.icon} />
+                        <span>{g.label}</span>
+                        <Bar value={percent(g.now, g.goal)} tone={g.tone} label={g.label} />
+                        <b>{g.now}/{g.goal}{g.unit}</b>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Card>
+
+              <Card id="streak" title="Learning Streak" className="sd-streak" icon={<Icon name="flame" className="sd-hi" />}>
+                <Art file="flame.webp" className="sd-flame" />
+                <strong>{sum.streak} {sum.streak === 1 ? "Day" : "Days"}</strong>
+                <p>{sum.streak ? "Study a little today to keep it going." : "Solve one question to start."}</p>
+                <ol>
+                  {weekOf(study.log).map((d) => (
+                    <li key={d.label} className={`${d.done ? "is-done" : ""} ${d.today ? "is-today" : ""}`}>
+                      <i>{d.done && <Icon name="check" />}</i>
+                      {d.label}
+                    </li>
+                  ))}
+                </ol>
+              </Card>
+            </div>
+
+            <div className="sd-row sd-r3">
+              <Card
+                id="courses"
+                title="Start with a Language"
+                className="sd-tight"
+                icon={<Icon name="sparkle" className="sd-hi" />}
+                action={
+                  <button className="sd-link" onClick={() => go("catalog")}>
+                    All {COURSES.length} courses <Icon name="arrow" />
+                  </button>
+                }
+              >
+                <div className="sd-recs cc">
+                  {FIRST_COURSES.map(({ id, tone }) => {
+                    const c = courseById(id)!;
+                    return (
+                      <article key={id} className={`sd-rec sd-${tone}`}>
+                        <button className="sd-rec-open" onClick={() => setCourse(id)}>
+                          <CourseMark course={c} />
+                          <b>{c.name}</b>
+                          <small>{c.level}</small>
+                          <span className={`cc-status ${c.status === "first" ? "is-first" : ""}`}>{statusText(c)}</span>
+                        </button>
+                        <SaveButton course={c} study={study} />
+                      </article>
+                    );
+                  })}
+                </div>
+              </Card>
+
+              <Card id="path" title="Your Learning Path" icon={<Icon name="pin" className="sd-hi" />}>
+                <h3 className="sd-path-name">
+                  {PATH.name} <span className="sd-tag sd-green">Start with Python</span>
+                </h3>
+                <ol className="sd-steps">
+                  {PATH.steps.map((s, i) => (
+                    <li key={s} className={i ? "is-todo" : "is-current"} aria-current={i ? undefined : "step"}>
+                      <i>{i + 1}</i>
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ol>
+              </Card>
+
+              <Card id="tasks" title="My Tasks" className="sd-tasks" action={<span className="sd-count">{sum.openTasks ? `${sum.openTasks} to do` : ""}</span>}>
+                <Tasks study={study} />
+              </Card>
+            </div>
+
+            <Card id="catalog" title="All Courses" className="sd-catalog" icon={<Icon name="cap" className="sd-hi" />} action={<span className="sd-count">Coming soon, languages first</span>}>
+              <CourseCatalog study={study} onPractice={() => openTool("practice")} />
+            </Card>
+
+            <div className="sd-row sd-r4">
+              <Card id="skills" title="Python Skills" icon={<Icon name="bars" className="sd-hi" />}>
+                <ul className="sd-meters sd-skills">
+                  {TOPICS.map((t, i) => {
+                    const all = QUESTIONS.filter((x) => x.topic === t);
+                    const n = all.filter((x) => study.solved.includes(x.id)).length;
+                    const tone = (["green", "blue", "purple", "orange"] as const)[i];
+                    return (
+                      <li key={t} className={`sd-${tone}`}>
+                        <button onClick={() => openTool("practice", t)} aria-label={`Practise ${t}`}>
+                          <span>{t}</span>
+                          <Bar value={percent(n, all.length)} tone={tone} label={t} />
+                          <b>{n}/{all.length}</b>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+
+              <Card id="certificates" title="Certificates" icon={<Icon name="award" className="sd-hi" />}>
+                <div className="sd-certs">
+                  <div className="sd-paper">
+                    <b><Art file="logo.webp" className="sd-logo" /> {BRAND.name}</b>
+                    <span>Certificate of Completion</span>
+                    <strong>Your name here</strong>
+                    <i />
+                    <Icon name="award" />
+                  </div>
+                  <div>
+                    <p>Clear the Hackers Lobby to earn your first one.</p>
+                    <button onClick={() => openTool("lobby")}>
+                      <Icon name="terminal" /> See how
                     </button>
                   </div>
                 </div>
-              </div>
-            </Card>
+              </Card>
 
-            <Card id="progress" title="Your Learning Progress" icon={<Icon name="target" className="sd-hi" />}>
-              <div className="sd-progress">
-                <div className="sd-ring" role="img" aria-label={`Overall progress ${PROGRESS.overall}%`}>
-                  <svg viewBox="0 0 104 104" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="sd-ring-g" x1="0" y1="1" x2="1" y2="0">
-                        <stop offset="0" stopColor="#12b5a0" />
-                        <stop offset="1" stopColor="#0aa5c4" />
-                      </linearGradient>
-                    </defs>
-                    <circle cx="52" cy="52" r="45" />
-                    <circle cx="52" cy="52" r="45" pathLength={100} strokeDasharray={`${PROGRESS.overall} 100`} stroke="url(#sd-ring-g)" />
-                  </svg>
-                  <b>{PROGRESS.overall}%</b>
+              <Card id="projects" title="First Project" icon={<Icon name="code" className="sd-hi" />}>
+                <div className="sd-project">
+                  <div className="sd-window" aria-hidden="true"><span /><span /><span /><span /><span /></div>
+                  <div>
+                    <h3>{PROJECT.title}</h3>
+                    <p>{PROJECT.stack}</p>
+                    <span className="sd-tag sd-purple">Coming soon</span>
+                  </div>
                 </div>
-                <div className="sd-overall">
-                  <h3>Overall Progress</h3>
-                  <p>{PROGRESS.summary}</p>
+              </Card>
+
+              <Card id="community" title="Community & Support" className="sd-community" icon={<Icon name="user" className="sd-hi" />}>
+                <p>Discuss, ask doubts and build together.</p>
+                <div>
+                  <Art file="learners.webp" />
+                  <span>Join the group</span>
+                  <Link href="/#community" aria-label="Open the community"><Icon name="right" /></Link>
                 </div>
-                <ul className="sd-meters">
-                  {PROGRESS.parts.map((p) => (
-                    <li key={p.label} className={`sd-${p.tone}`}>
-                      <Icon name={p.icon} />
-                      <span>{p.label}</span>
-                      <Bar value={p.value} tone={p.tone} label={p.label} />
-                      <b>{p.value}%</b>
+              </Card>
+            </div>
+
+            <div className="sd-row sd-r5">
+              <Milestone sum={sum} />
+              <Card id="explore" title="Study Tools" icon={<Icon name="grid" className="sd-hi" />}>
+                <div className="sd-explore">
+                  {TOOLS.map((t) =>
+                    t.href ? (
+                      <Link key={t.label} href={t.href} className={`sd-${t.tone}`}><Icon name={t.icon} /> {t.label}</Link>
+                    ) : (
+                      <button key={t.label} className={`sd-${t.tone}`} onClick={() => open(t)}><Icon name={t.icon} /> {t.label}</button>
+                    )
+                  )}
+                </div>
+              </Card>
+            </div>
+          </main>
+        </div>
+
+        <nav className="sd-tabs" aria-label="Quick links">
+          <button className={view === "home" ? "is-on" : ""} onClick={() => go("top")}><Icon name="home" /> Home</button>
+          <button className={view === "catalog" ? "is-on" : ""} onClick={() => go("catalog")}><Icon name="cap" /> Courses</button>
+          <button className="sd-tab-lobby" onClick={() => openTool("lobby")}><i><Icon name="terminal" /></i> Lobby</button>
+          <button className={view === "tasks" ? "is-on" : ""} onClick={() => go("tasks")}><Icon name="clipcheck" /> Tasks</button>
+          <button onClick={() => setDrawer(true)} aria-expanded={drawer}><Icon name="menu" /> Menu</button>
+        </nav>
+
+        {tool && (
+          <Sheet key={tool} title={topic && tool === "practice" ? topic : TOOL_NAMES[tool]} onClose={() => setTool(null)}>
+            {tool === "practice" && <Practice study={study} topic={topic} />}
+            {tool === "focus" && <Focus timer={timer} />}
+            {tool === "notes" && (
+              <>
+                <textarea defaultValue={study.notes} onChange={(e) => study.setNotes(e.target.value)} placeholder="Write anything you want to remember..." aria-label="Your notes" />
+                <p className="st-hint">Saved on this device as you type.</p>
+              </>
+            )}
+            {tool === "lobby" && (
+              <div className="sd-lobby">
+                <p>{LOBBY.line}.</p>
+                <ol>
+                  {LOBBY.steps.map(([title, text]) => (
+                    <li key={title}>
+                      <b>{title}</b>
+                      <span>{text}</span>
                     </li>
                   ))}
-                </ul>
+                </ol>
+                <p className="sd-lobby-note">The game is being built and will open here. Warm up with practice questions until then.</p>
+                <button className="st-primary" onClick={() => openTool("practice")}>Practise Python</button>
               </div>
-            </Card>
+            )}
+          </Sheet>
+        )}
+        {picked && (
+          <CourseSheet
+            course={picked}
+            study={study}
+            onClose={() => setCourse(null)}
+            onPractice={() => openTool("practice")}
+          />
+        )}
 
-            <Card id="streak" title="Learning Streak" className="sd-streak" icon={<Icon name="flame" className="sd-hi" />}>
-              <Art file="flame.webp" className="sd-flame" />
-              <strong>{STREAK.days} Days</strong>
-              <p>Keep going! You&apos;re building a great habit.</p>
-              <ol>
-                {STREAK.week.map(([day, done]) => (
-                  <li key={day} className={done ? "is-done" : ""}>
-                    <i>{done && <Icon name="check" />}</i>
-                    {day}
-                  </li>
-                ))}
-              </ol>
-            </Card>
-          </div>
-
-          <div className="sd-row sd-r3">
-            <Card
-              id="courses"
-              title="Recommended for You"
-              className="sd-tight"
-              icon={<Icon name="sparkle" className="sd-hi sd-plum" />}
-              action={
-                <>
-                  <span className="sd-note">✦ Based on your learning &amp; interests</span>
-                  {viewAll("The full course list")}
-                </>
-              }
-            >
-              <div className="sd-recs">
-                {RECOMMENDED.map((c) => {
-                  const title = c.title.join(" ");
-                  const on = saved.includes(title);
-                  return (
-                    <article key={title} className={`sd-rec sd-${c.tone}`}>
-                      <span className="sd-tile">
-                        {c.image ? <Art file={c.image.replace(ART, "")} /> : <Icon name={c.icon as IconName} />}
-                      </span>
-                      <h3>{c.title[0]}<br />{c.title[1]}</h3>
-                      <span className={`sd-tag sd-${c.levelTone}`}>{c.level}</span>
-                      <footer>
-                        <small>Opening soon</small>
-                        <button
-                          className={on ? "is-on" : ""}
-                          aria-pressed={on}
-                          aria-label={`Save ${title}`}
-                          onClick={() => {
-                            setSaved(on ? saved.filter((t) => t !== title) : [...saved, title]);
-                            flash(on ? `Removed ${title}` : `Saved ${title}`);
-                          }}
-                        >
-                          <Icon name={on ? "check" : "plus"} />
-                        </button>
-                      </footer>
-                    </article>
-                  );
-                })}
-              </div>
-            </Card>
-
-            <Card
-              id="path"
-              title="Your Learning Path"
-              icon={<Icon name="pin" className="sd-hi" />}
-              action={
-                <button className="sd-link sd-boxed" onClick={soon("The full learning path")}>
-                  View Path <Icon name="arrow" />
-                </button>
-              }
-            >
-              <h3 className="sd-path-name">
-                {PATH.name} <span className="sd-tag sd-green">In Progress</span>
-              </h3>
-              <ol className="sd-steps">
-                {PATH.steps.map((s) => (
-                  <li key={s.label} className={`is-${s.state}`} aria-current={s.state === "current" ? "step" : undefined}>
-                    <i>{s.state === "done" && <Icon name="check" />}</i>
-                    <span>{s.label}</span>
-                  </li>
-                ))}
-              </ol>
-            </Card>
-
-            <Card id="tasks" title="Upcoming & Tasks" className="sd-tasks" action={viewAll("All tasks")}>
-              <ul>
-                {TASKS.map((t) => (
-                  <li key={t.title}>
-                    <button onClick={soon(t.title)}>
-                      <span className={`sd-tile sd-${t.tone}`}><Icon name={t.icon} /></span>
-                      <span>
-                        <b>{t.title}</b>
-                        <small>{t.when}</small>
-                      </span>
-                      <Icon name="right" className="sd-chev" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </div>
-
-          <div className="sd-row sd-r4">
-            <Card
-              id="skills"
-              title="My Skills"
-              icon={<Icon name="bars" className="sd-hi" />}
-              action={
-                <button className="sd-link" onClick={soon("The skills page")}>
-                  View Skills <Icon name="arrow" />
-                </button>
-              }
-            >
-              <ul className="sd-meters sd-skills">
-                {SKILLS.map((s) => (
-                  <li key={s.label} className={`sd-${s.iconTone}`}>
-                    {s.image ? <Art file={s.image.replace(ART, "")} /> : <Icon name={s.icon as IconName} />}
-                    <span>{s.label}</span>
-                    <Bar value={s.value} tone={s.tone} label={s.label} />
-                    <b>{s.value}%</b>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-
-            <Card id="certificates" title="My Certifications" icon={<Icon name="award" className="sd-hi" />} action={viewAll("All certificates")}>
-              <div className="sd-certs">
-                <div className="sd-paper">
-                  <b><Logo /> {BRAND.name}</b>
-                  <span>Certificate of Completion</span>
-                  <strong>{CERTIFICATES.latest}</strong>
-                  <i />
-                  <Icon name="award" />
-                </div>
-                <div>
-                  <p>
-                    <i><Icon name="check" /></i>
-                    <span><b>{CERTIFICATES.count}</b>Certificates Earned</span>
-                  </p>
-                  <button onClick={soon("Certificate downloads")}>
-                    <Icon name="download" /> Download
-                  </button>
-                </div>
-              </div>
-            </Card>
-
-            <Card id="projects" title="Recent Projects" icon={<Icon name="code" className="sd-hi" />} action={viewAll("All projects")}>
-              <div className="sd-project">
-                <div className="sd-window" aria-hidden="true">
-                  <span /><span /><span /><span /><span />
-                </div>
-                <div>
-                  <h3>{PROJECT.title}</h3>
-                  <p>{PROJECT.stack}</p>
-                  <span className="sd-tag sd-green"><Icon name="check" /> Completed</span>
-                </div>
-                <button aria-label="View the project on GitHub" onClick={soon("Project source links")}>
-                  <Art file="github.svg" />
-                </button>
-              </div>
-            </Card>
-
-            <Card id="community" title="Community & Support" className="sd-community" icon={<Icon name="user" className="sd-hi" />}>
-              <p>Discuss, ask doubts and build together.</p>
-              <div>
-                <Art file="learners.webp" />
-                <span>{COMMUNITY.invite}</span>
-                <Link href="/#community" aria-label="Open the community"><Icon name="right" /></Link>
-              </div>
-            </Card>
-          </div>
-
-          <div className="sd-row sd-r5">
-            <section className={`sd-milestone ${VIEWS[view]?.cards.includes("milestone") ? "is-shown" : ""}`} aria-labelledby="milestone-title">
-              <Art file="trophy.webp" />
-              <div>
-                <h2 id="milestone-title">Next Milestone</h2>
-                <p>Complete “Deep Learning” to unlock the Generative AI Specialization badge.</p>
-              </div>
-              <Bar value={MILESTONE.value} label="Next milestone" />
-              <b>{MILESTONE.value}%</b>
-            </section>
-            <Card id="explore" title="Explore More" icon={<Icon name="grid" className="sd-hi" />}>
-              <div className="sd-explore">
-                {EXPLORE.map((e) =>
-                  e.href ? (
-                    <Link key={e.label} href={e.href} className={`sd-${e.tone}`}>
-                      <Icon name={e.icon} /> {e.label}
-                    </Link>
-                  ) : (
-                    <button key={e.label} className={`sd-${e.tone}`} onClick={() => go(e.target!)}>
-                      <Icon name={e.icon} /> {e.label}
-                    </button>
-                  )
-                )}
-              </div>
-            </Card>
-          </div>
-        </main>
-      </div>
-
-      <nav className="sd-tabs" aria-label="Quick links">
-        <button className={view === "home" ? "is-on" : ""} onClick={() => go("top")}><Icon name="home" /> Home</button>
-        <button className={view === "courses" ? "is-on" : ""} onClick={() => go("courses")}><Icon name="cap" /> Courses</button>
-        <button className="sd-tab-lobby" onClick={() => go("lobby")}><i><Icon name="terminal" /></i> Lobby</button>
-        <button className={view === "tasks" ? "is-on" : ""} onClick={() => go("tasks")}><Icon name="clipcheck" /> Tasks</button>
-        <button onClick={() => setDrawer(true)} aria-expanded={drawer}><Icon name="menu" /> Menu</button>
-      </nav>
-
-      <dialog
-        ref={lobbyRef}
-        className="sd-lobby"
-        aria-labelledby="lobby-title"
-        onClose={() => setLobby(false)}
-        onClick={(e) => e.target === e.currentTarget && setLobby(false)}
-      >
-        <div>
-          <header>
-            <span className="sd-lobby-icon"><Icon name="terminal" /></span>
-            <button className="sd-square" aria-label="Close" onClick={() => setLobby(false)}><Icon name="close" /></button>
-          </header>
-          <h2 id="lobby-title">{LOBBY.name}</h2>
-          <p>{LOBBY.line}.</p>
-          <ol>
-            {LOBBY.steps.map(([title, text]) => (
-              <li key={title}>
-                <b>{title}</b>
-                <span>{text}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="sd-lobby-note">The Python game is being built. It will open here.</p>
-          <button className="sd-primary" onClick={() => { setLobby(false); go("continue"); }}>
-            <Icon name="play" /> Continue Python course
+        {timer.state === "running" && tool !== "focus" && (
+          <button className="sd-timer-pill" onClick={() => openTool("focus")} aria-label={`Focus timer, ${timer.text} left`}>
+            <Icon name="clock" /> {timer.text}
           </button>
-        </div>
-      </dialog>
-
-      <div className={`sd-toast ${toast.on ? "is-on" : ""}`} role="status">{toast.text}</div>
-    </div>
+        )}
+      </div>
     </ViewContext>
   );
 }
 
+/** A short to-do list: type, press Add, tap to finish. */
+function Tasks({ study }: { study: StudyApi }) {
+  const [text, setText] = useState("");
+  const add = (e: FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    study.addTask(text.trim());
+    setText("");
+  };
+  return (
+    <>
+      <form onSubmit={add} className="sd-add">
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a task" aria-label="New task" maxLength={120} enterKeyHint="done" />
+        <button aria-label="Add task"><Icon name="plus" /></button>
+      </form>
+      {study.tasks.length ? (
+        <ul>
+          {[...study.tasks].sort((a, b) => Number(a.done) - Number(b.done)).map((t) => (
+            <li key={t.id} className={t.done ? "is-done" : ""}>
+              <button role="checkbox" aria-checked={t.done} onClick={() => study.toggleTask(t.id)}>
+                <i>{t.done && <Icon name="check" />}</i>
+                <span>{t.text}</span>
+              </button>
+              <button className="sd-del" aria-label={`Delete ${t.text}`} onClick={() => study.removeTask(t.id)}><Icon name="trash" /></button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="sd-empty">Write what you want to study today.</p>
+      )}
+    </>
+  );
+}
+
+function Milestone({ sum }: { sum: Summary }) {
+  return (
+    <section className={`sd-milestone ${useShown("milestone")}`} aria-labelledby="milestone-title">
+      <Art file="trophy.webp" />
+      <div>
+        <h2 id="milestone-title">Next: Level {sum.level + 1}</h2>
+        <p>{XP.perLevel - sum.into} XP to go. A right answer gives {XP.question} XP, a focus minute gives {XP.minute}.</p>
+      </div>
+      <Bar value={sum.into} label="XP to the next level" />
+      <b>{sum.into}%</b>
+    </section>
+  );
+}
+
+function Focus({ timer }: { timer: FocusTimer }) {
+  const { state, minutes, left } = timer;
+  return (
+    <div className="st-timer">
+      <div className="st-clock">
+        <svg viewBox="0 0 210 210" aria-hidden="true">
+          <circle cx="105" cy="105" r="96" />
+          <circle cx="105" cy="105" r="96" pathLength={100} strokeDasharray={`${(left / (minutes * 60)) * 100} 100`} />
+        </svg>
+        <b role="timer">{timer.text}</b>
+      </div>
+      {state === "done" ? (
+        <>
+          <p>{minutes} minutes done. +{minutes * XP.minute} XP. Time for a short break.</p>
+          <Link href="/#break" className="st-primary">Play a quick game</Link>
+          <button className="st-second" onClick={timer.start}>Start again</button>
+        </>
+      ) : (
+        <>
+          <div className="st-presets" role="group" aria-label="Length">
+            {[15, 25, 50].map((m) => (
+              <button key={m} aria-pressed={minutes === m} onClick={() => timer.choose(m)}>{m} min</button>
+            ))}
+          </div>
+          <button className="st-primary" onClick={state === "running" ? timer.pause : timer.start}>
+            {state === "running" ? "Pause" : state === "paused" ? "Continue" : "Start focus"}
+          </button>
+          <p className="st-hint">You can close this window. The timer keeps running while this page stays open.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** The one-page home screen shown on phones. */
-function PhoneHome({ name, onGo }: { name: string; onGo: (target: string) => void }) {
+function PhoneHome({ name, sum, timer, onOpen }: { name: string; sum: Summary; timer: FocusTimer; onOpen: (p: { target?: string; tool?: Tool }) => void }) {
+  const goal = sum.goals[0];
   return (
     <div className="sd-phone">
       <section className="sd-ph-hero" aria-label="Welcome">
         <p>{greeting()}</p>
         <h1>{name}</h1>
         <div>
-          <span>Level {LEVEL.level} · {LEVEL.xp.toLocaleString("en-IN")} / {LEVEL.next.toLocaleString("en-IN")} XP</span>
-          <Bar value={Math.round((LEVEL.xp / LEVEL.next) * 100)} label="XP to the next level" />
+          <span>Level {sum.level} · {sum.into} / {XP.perLevel} XP</span>
+          <Bar value={sum.into} label="XP to the next level" />
         </div>
         <Art file="student.webp" />
       </section>
 
       <ul className="sd-ph-stats" aria-label="Your numbers">
-        {STATS.map((s) => (
-          <li key={s.label[0]} className={`sd-${s.tone}`}>
+        {sum.stats.map((s) => (
+          <li key={s.short} className={`sd-${s.tone}`}>
             <b>{s.value}</b>
-            <span>{s.label[0] === "Day" ? "Day streak" : s.label[0]}</span>
+            <span>{s.short}</span>
           </li>
         ))}
       </ul>
-      {IS_SAMPLE && <p className="sd-ph-note">Sample numbers until your courses open</p>}
 
-      <button className="sd-ph-course" onClick={() => onGo("continue")}>
+      <button className="sd-ph-course" onClick={() => onOpen({ tool: "practice" })}>
         <span className="sd-py"><Art file="python.svg" /></span>
         <span>
-          <b>{CURRENT.course}</b>
-          <Bar value={CURRENT.done} label={CURRENT.course} />
-          <small>{CURRENT.done}% completed</small>
+          <b>Today&apos;s Python practice</b>
+          <Bar value={percent(goal.now, goal.goal)} label="Questions solved today" />
+          <small>{goal.now >= goal.goal ? "Goal done. Keep going?" : `${goal.now} of ${goal.goal} questions`}</small>
         </span>
         <i><Icon name="play" /></i>
       </button>
 
-      <button className="sd-ph-lobby" onClick={() => onGo("lobby")}>
+      <button className="sd-ph-lobby" onClick={() => onOpen({ tool: "lobby" })}>
         <span className="sd-lobby-icon"><Icon name="terminal" /></span>
         <span>
           <b>{LOBBY.name}</b>
@@ -795,13 +837,13 @@ function PhoneHome({ name, onGo }: { name: string; onGo: (target: string) => voi
           const inner = (
             <>
               <span className="sd-tile"><Icon name={t.icon} /></span>
-              {t.label}
+              {t.tool === "focus" && timer.state === "running" ? timer.text : t.label}
             </>
           );
           return t.href ? (
             <Link key={t.label} href={t.href} className={`sd-${t.tone}`}>{inner}</Link>
           ) : (
-            <button key={t.label} className={`sd-${t.tone}`} onClick={() => onGo(t.target!)}>{inner}</button>
+            <button key={t.label} className={`sd-${t.tone}`} onClick={() => onOpen(t)}>{inner}</button>
           );
         })}
       </div>

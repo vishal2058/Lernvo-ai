@@ -96,6 +96,13 @@ const PATHS = {
   download: <path d="M12 3v12M7 10.5l5 5 5-5M3.5 16v4.5h17V16" />,
   menu: <path d="M4 6.5h16M4 12h16M4 17.5h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  clock: (
+    <>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 8.5V13l3 2M9.5 2.5h5" />
+    </>
+  ),
+  trash: <path d="M4 6.5h16M9 6.5V4h6v2.5M6.5 6.5 7.5 20.5h9l1-14M10 10.5v6M14 10.5v6" />,
   terminal: <path d="M3 4.5h18v15H3zM7 9l3 3-3 3M12.5 15H17" />,
   sun: <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19" />,
   moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,

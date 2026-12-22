@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -96,24 +97,16 @@ export default function LoginPage() {
         : "Enter your email and we'll send you a reset link.";
 
   return (
-    <main className="relative flex min-h-dvh flex-1 items-center justify-center overflow-hidden px-5 py-12">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="blob blob-1" />
-        <div className="blob blob-2" />
-        <div className="grid-bg absolute inset-0" />
-      </div>
-
+    <main className="lg relative flex min-h-dvh flex-1 items-center justify-center overflow-hidden bg-(--lg-page) px-5 py-12 text-(--lg-ink)">
       <div className="fade-up relative z-10 w-full max-w-md">
         <Link href="/" className="mb-8 flex items-center justify-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-xl font-bold text-white">
-            L
-          </span>
-          <span className="text-2xl font-semibold tracking-tight">Lernvo AI</span>
+          <Image src="/logo-mark.png" alt="" width={84} height={52} priority className="h-10 w-auto" />
+          <span className="text-[26px] font-bold tracking-tight">Lernvo AI</span>
         </Link>
 
-        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-2xl backdrop-blur-xl sm:p-8">
+        <div className="rounded-3xl border border-(--lg-line) bg-(--lg-card) p-7 shadow-[0_30px_60px_-40px_rgba(22,90,200,0.6)] sm:p-8">
           <h1 className="text-2xl font-semibold">{title}</h1>
-          <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
+          <p className="mt-1.5 text-sm text-(--lg-text)">{subtitle}</p>
 
           {mode !== "reset" && (
             <>
@@ -121,16 +114,16 @@ export default function LoginPage() {
                 type="button"
                 onClick={handleGoogle}
                 disabled={busy}
-                className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-medium text-gray-900 transition hover:bg-gray-100 disabled:opacity-60"
+                className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-(--lg-line) bg-white px-4 py-3 text-sm font-medium text-gray-900 transition hover:bg-gray-100 disabled:opacity-60"
               >
                 <GoogleIcon />
                 Continue with Google
               </button>
 
-              <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-muted/70">
-                <span className="h-px flex-1 bg-white/10" />
+              <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-(--lg-text)">
+                <span className="h-px flex-1 bg-(--lg-line)" />
                 or
-                <span className="h-px flex-1 bg-white/10" />
+                <span className="h-px flex-1 bg-(--lg-line)" />
               </div>
             </>
           )}
@@ -170,7 +163,7 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => switchMode("reset")}
-                      className="text-xs text-violet-300 hover:text-violet-200"
+                      className="text-xs text-(--lg-blue) hover:underline"
                     >
                       Forgot password?
                     </button>
@@ -191,7 +184,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((s) => !s)}
-                    className="absolute inset-y-0 right-3 text-xs text-muted hover:text-foreground"
+                    className="absolute inset-y-0 right-3 text-xs text-(--lg-text) hover:text-(--lg-ink)"
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
@@ -200,12 +193,12 @@ export default function LoginPage() {
             )}
 
             {error && (
-              <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-200">
+              <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-(--lg-red)">
                 {error}
               </p>
             )}
             {notice && (
-              <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-200">
+              <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-(--lg-green)">
                 {notice}
               </p>
             )}
@@ -213,7 +206,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/30 transition hover:brightness-110 disabled:opacity-60"
+              className="w-full rounded-xl bg-gradient-to-r from-[#0a4bff] to-[#0080f5] px-4 py-3 text-[15px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
             >
               {busy
                 ? "Please wait…"
@@ -225,11 +218,11 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-muted">
+          <p className="mt-6 text-center text-sm text-(--lg-text)">
             {mode === "signin" && (
               <>
                 New to Lernvo AI?{" "}
-                <button onClick={() => switchMode("signup")} className="font-medium text-violet-300 hover:text-violet-200">
+                <button onClick={() => switchMode("signup")} className="font-medium text-(--lg-blue) hover:underline">
                   Create an account
                 </button>
               </>
@@ -237,13 +230,13 @@ export default function LoginPage() {
             {mode === "signup" && (
               <>
                 Already have an account?{" "}
-                <button onClick={() => switchMode("signin")} className="font-medium text-violet-300 hover:text-violet-200">
+                <button onClick={() => switchMode("signin")} className="font-medium text-(--lg-blue) hover:underline">
                   Sign in
                 </button>
               </>
             )}
             {mode === "reset" && (
-              <button onClick={() => switchMode("signin")} className="font-medium text-violet-300 hover:text-violet-200">
+              <button onClick={() => switchMode("signin")} className="font-medium text-(--lg-blue) hover:underline">
                 ← Back to sign in
               </button>
             )}
@@ -255,12 +248,12 @@ export default function LoginPage() {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-3 text-sm text-foreground placeholder:text-muted/60 outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/30";
+  "w-full rounded-xl border border-(--lg-line) bg-(--lg-field) px-3.5 py-3 text-base text-(--lg-ink) placeholder:text-(--lg-text)/70 outline-none transition focus:border-(--lg-blue) focus:ring-2 focus:ring-(--lg-blue)/30";
 
 function Field({ label, action, children }: { label: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between text-sm font-medium text-foreground/90">
+      <span className="mb-1.5 flex items-center justify-between text-sm font-medium text-(--lg-ink)">
         {label}
         {action}
       </span>

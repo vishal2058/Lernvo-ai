@@ -16,8 +16,8 @@ export default function DashboardGate() {
 
   if (loading || !user) {
     return (
-      <main className="flex min-h-dvh flex-1 items-center justify-center bg-black">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-[#2f8bff]" />
+      <main className="flex min-h-dvh flex-1 items-center justify-center bg-[#f7faff]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-200 border-t-[#1264f0]" />
       </main>
     );
   }
@@ -26,6 +26,7 @@ export default function DashboardGate() {
 
   return (
     <StudentDashboard
+      uid={user.uid}
       name={first.charAt(0).toUpperCase() + first.slice(1)}
       email={user.email ?? undefined}
       photo={user.photoURL}

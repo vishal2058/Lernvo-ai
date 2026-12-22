@@ -147,7 +147,7 @@ const TRACKS = [
 
 export function SkillsSection() {
   return (
-    <section id="courses" className="scroll-mt-24 bg-white py-20">
+    <section id="programs" className="scroll-mt-24 bg-white py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
         <Heading
           eyebrow="Trending skills"
@@ -157,7 +157,7 @@ export function SkillsSection() {
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {TRACKS.map((k, i) => (
             <Reveal key={k.t} delay={(i % 3) * 90}>
-              <Link id={`track-${TRACK_IDS[i]}`} href="/login" className={`hp-target group flex h-full flex-col ${card} p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-28px_rgba(22,90,200,0.6)]`}>
+              <Link id={`track-${TRACK_IDS[i]}`} href="#courses" className={`hp-target group flex h-full flex-col ${card} p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-28px_rgba(22,90,200,0.6)]`}>
                 <div className="flex items-start justify-between">
                   <span className="flex h-14 w-14 items-center justify-center rounded-2xl transition group-hover:scale-110" style={{ background: k.bg, color: k.c }}>
                     <k.icon className="h-7 w-7" />
@@ -178,7 +178,7 @@ export function SkillsSection() {
                   ))}
                 </div>
                 <span className="mt-5 flex items-center gap-1.5 text-sm font-bold text-[#1a7cf5]">
-                  Explore program <Icon.arrow className="h-4 w-4 transition group-hover:translate-x-1" />
+                  See the courses <Icon.arrow className="h-4 w-4 transition group-hover:translate-x-1" />
                 </span>
               </Link>
             </Reveal>
