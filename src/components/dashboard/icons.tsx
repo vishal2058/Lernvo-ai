@@ -96,6 +96,10 @@ const PATHS = {
   download: <path d="M12 3v12M7 10.5l5 5 5-5M3.5 16v4.5h17V16" />,
   menu: <path d="M4 6.5h16M4 12h16M4 17.5h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  terminal: <path d="M3 4.5h18v15H3zM7 9l3 3-3 3M12.5 15H17" />,
+  sun: <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19" />,
+  moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,
+  gamepad: <path d="M7 7.5h10a5 5 0 0 1 5 5V15a3.5 3.5 0 0 1-6.3 2L14.5 15.5h-5L8.3 17A3.5 3.5 0 0 1 2 15v-2.5a5 5 0 0 1 5-5zM7.5 10v3.5M5.8 11.7h3.5M15.5 11.5h.01M18 13h.01" />,
   logout: <path d="M9.5 3.5h-5v17h5M15 7.5l4.5 4.5-4.5 4.5M9.5 12h10" />,
 } satisfies Record<string, ReactNode>;
 
@@ -125,17 +129,6 @@ export function Icon({ name, className = "" }: { name: IconName; className?: str
         : { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const })}
     >
       {solid ? SOLID[name as keyof typeof SOLID] : PATHS[name as keyof typeof PATHS]}
-    </svg>
-  );
-}
-
-/** The triangle mark from the dashboard design. */
-export function Mark({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 44" aria-hidden="true" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M27 40h14.5a3.5 3.5 0 0 0 3-5.3L27 5.5a3.5 3.5 0 0 0-6 0L3.5 34.7a3.5 3.5 0 0 0 3 5.3H18l6.5-7H33" stroke="#1546f0" strokeWidth="5.5" />
-      <path d="M24 15 14.5 31.5" stroke="#7db4ff" strokeWidth="3.5" />
-      <path d="m27.5 15 6 10.5" stroke="#b9d6ff" strokeWidth="3" />
     </svg>
   );
 }

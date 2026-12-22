@@ -38,7 +38,7 @@ export const NAV: NavItem[] = [
   },
   { label: "Community", icon: "users", target: "community" },
   { label: "Internships", icon: "badge", href: "/#careers" },
-  { label: "AI Tools", icon: "gear", href: "/#ai-tutor" },
+  { label: "Hackers Lobby", icon: "terminal", target: "lobby" },
   {
     label: "Career Hub",
     icon: "briefcase",
@@ -95,7 +95,7 @@ export const RECOMMENDED: {
   { title: ["Machine Learning", "Fundamentals"], level: "Beginner", icon: "brain", tone: "purple", levelTone: "green" },
   { title: ["FastAPI for", "AI Applications"], level: "Intermediate", icon: "bolt", tone: "green", levelTone: "orange" },
   { title: ["Generative AI", "with LLMs"], level: "Intermediate", icon: "neural", tone: "purple", levelTone: "purple" },
-  { title: ["Docker &", "Deployment"], level: "Intermediate", image: "/dashboard/docker.webp", tone: "blue", levelTone: "blue" },
+  { title: ["Docker &", "Deployment"], level: "Intermediate", image: "/dashboard/docker.svg", tone: "blue", levelTone: "blue" },
 ];
 
 export const PATH = {
@@ -116,7 +116,7 @@ export const TASKS: { title: string; when: string; icon: IconName; tone: Tone }[
 ];
 
 export const SKILLS: { label: string; value: number; icon?: IconName; image?: string; tone: Tone; iconTone: Tone }[] = [
-  { label: "Python", value: 85, image: "/dashboard/python.webp", tone: "green", iconTone: "blue" },
+  { label: "Python", value: 85, image: "/dashboard/python.svg", tone: "green", iconTone: "blue" },
   { label: "Machine Learning", value: 70, icon: "brain", tone: "blue", iconTone: "purple" },
   { label: "Data Analysis", value: 78, icon: "bars", tone: "purple", iconTone: "purple" },
   { label: "Deployment", value: 60, icon: "cloud", tone: "orange", iconTone: "blue" },
@@ -134,6 +134,32 @@ export const EXPLORE: { label: string; icon: IconName; tone: Tone; target?: stri
   { label: "Find Internships", icon: "briefcase", tone: "orange", href: "/#careers" },
 ];
 
+/**
+ * The coding game students play after finishing a course.
+ * The game itself is not built yet; this only describes it.
+ */
+export const LOBBY = {
+  name: "Hackers Lobby",
+  line: "Solve Python, get certified",
+  steps: [
+    ["Finish your course", "Complete Python for Data Science."],
+    ["Enter the lobby", "Solve Python challenges as a game."],
+    ["Get your certificate", "Clear the lobby to earn it."],
+  ] as [string, string][],
+};
+
+/** Shortcuts on the phone home screen. */
+export const TILES: { label: string; icon: IconName; tone: Tone; target?: string; href?: string }[] = [
+  { label: "Progress", icon: "target", tone: "blue", target: "progress" },
+  { label: "My Path", icon: "pin", tone: "teal", target: "path" },
+  { label: "Projects", icon: "code", tone: "purple", target: "projects" },
+  { label: "Skills", icon: "bars", tone: "orange", target: "skills" },
+  { label: "Certificates", icon: "award", tone: "orange", target: "certificates" },
+  { label: "Streak", icon: "flame", tone: "orange", target: "streak" },
+  { label: "Community", icon: "users", tone: "green", target: "community" },
+  { label: "Games", icon: "gamepad", tone: "purple", href: "/#break" },
+];
+
 /** What the search box looks through. */
 export const SEARCH: { label: string; kind: string; target: string }[] = [
   { label: CURRENT.course, kind: "Course", target: "continue" },
@@ -142,6 +168,7 @@ export const SEARCH: { label: string; kind: string; target: string }[] = [
   { label: PROJECT.title, kind: "Project", target: "projects" },
   { label: PATH.name, kind: "Learning path", target: "path" },
   ...SKILLS.map((s) => ({ label: s.label, kind: "Skill", target: "skills" })),
+  { label: LOBBY.name, kind: "Python game", target: "lobby" },
   { label: "My Certifications", kind: "Certificate", target: "certificates" },
   { label: "Community & Support", kind: "Community", target: "community" },
 ];

@@ -1,17 +1,61 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { Icon, Mark, type IconName } from "./icons";
+import { Icon, type IconName } from "./icons";
 import {
-  BRAND, CERTIFICATES, COMMUNITY, CURRENT, EXPLORE, IS_SAMPLE, LEVEL, MILESTONE, NAV, PATH, PROGRESS, PROJECT,
-  RECOMMENDED, SEARCH, SKILLS, STATS, STREAK, TASKS, type NavItem, type Tone,
+  BRAND, CERTIFICATES, COMMUNITY, CURRENT, EXPLORE, IS_SAMPLE, LEVEL, LOBBY, MILESTONE, NAV, PATH, PROGRESS, PROJECT,
+  RECOMMENDED, SEARCH, SKILLS, STATS, STREAK, TASKS, TILES, type NavItem, type Tone,
 } from "./data";
 import "./dashboard.css";
 
 type Props = { name: string; email?: string; photo?: string | null; onLogout: () => void };
 
 const ART = "/dashboard/";
+
+// On phones the home screen fits one page and each shortcut opens its own screen.
+// The open screen is kept in the address (#view-tasks), so the phone's Back button works.
+const VIEWS: Record<string, { title: string; cards: string[] }> = {
+  courses: { title: "Courses", cards: ["continue", "courses"] },
+  progress: { title: "Progress", cards: ["progress", "milestone"] },
+  path: { title: "My path", cards: ["path", "milestone"] },
+  projects: { title: "Projects", cards: ["projects", "explore"] },
+  tasks: { title: "Tasks", cards: ["tasks", "streak"] },
+  skills: { title: "Skills", cards: ["skills", "path"] },
+  certificates: { title: "Certificates", cards: ["certificates", "milestone"] },
+  streak: { title: "Streak", cards: ["streak", "milestone"] },
+  community: { title: "Community", cards: ["community", "explore"] },
+};
+const PREFIX = "#view-";
+const viewOf = (target: string) => (target === "continue" ? "courses" : target);
+const ViewContext = createContext("home");
+const useShown = (id: string) => VIEWS[useContext(ViewContext)]?.cards.includes(id) ? "is-shown" : "";
+
+const onHash = (cb: () => void) => {
+  window.addEventListener("hashchange", cb);
+  window.addEventListener("popstate", cb);
+  return () => {
+    window.removeEventListener("hashchange", cb);
+    window.removeEventListener("popstate", cb);
+  };
+};
+const readView = () => {
+  const v = location.hash.startsWith(PREFIX) ? location.hash.slice(PREFIX.length) : "";
+  return VIEWS[v] ? v : "home";
+};
+
+const THEME_KEY = "lernvo-dashboard-theme";
+const readLight = () => {
+  try {
+    return typeof window !== "undefined" && localStorage.getItem(THEME_KEY) === "light";
+  } catch {
+    return false;
+  }
+};
+
+function Logo({ className }: { className?: string }) {
+  return <Art file="logo.webp" className={`sd-logo ${className ?? ""}`} />;
+}
 
 // Small decorative images, already sized for their slots.
 function Art({ file, className, alt = "" }: { file: string; className?: string; alt?: string }) {
@@ -31,7 +75,7 @@ function Card({ id, title, icon, action, className = "", children }: {
   id: string; title: string; icon?: ReactNode; action?: ReactNode; className?: string; children: ReactNode;
 }) {
   return (
-    <section id={id} className={`sd-card ${className}`} aria-labelledby={`${id}-title`}>
+    <section id={id} className={`sd-card ${className} ${useShown(id)}`} aria-labelledby={`${id}-title`}>
       <header className="sd-card-head">
         {icon}
         <h2 id={`${id}-title`}>{title}</h2>
@@ -55,10 +99,15 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
   const [seen, setSeen] = useState(false);
   const [query, setQuery] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
+  const [lobby, setLobby] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const [light, setLight] = useState(readLight);
+  const view = useSyncExternalStore(onHash, readView, () => "home");
   const [toast, setToast] = useState({ text: "", on: false });
   const top = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
+  const lobbyRef = useRef<HTMLDialogElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   // Close popovers on outside click, and everything on Escape.
   useEffect(() => {
@@ -80,14 +129,34 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
 
   useEffect(() => {
     if (!drawer) return;
-    const opener = menuButton.current;
+    const opener = document.activeElement as HTMLElement | null;
     document.body.style.overflow = "hidden";
     drawerRef.current?.querySelector<HTMLElement>("button, a")?.focus();
     return () => {
       document.body.style.overflow = "";
-      opener?.focus();
+      opener?.focus({ preventScroll: true });
     };
   }, [drawer]);
+
+  useEffect(() => {
+    if (lobby) lobbyRef.current?.showModal();
+    else lobbyRef.current?.close();
+  }, [lobby]);
+
+  // Each phone screen starts from the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
+
+  // Match the phone's status bar and the area behind the page.
+  useEffect(() => {
+    const color = light ? "#f9faff" : "#000000";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+    document.body.style.background = color;
+    return () => {
+      document.body.style.background = "";
+    };
+  }, [light]);
 
   useEffect(() => {
     if (!toast.on) return;
@@ -101,6 +170,14 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
   const go = (target: string) => {
     setMenu(null);
     setDrawer(false);
+    setFinding(false);
+    if (target === "lobby") return setLobby(true);
+    if (matchMedia("(max-width: 699.98px)").matches) {
+      const next = target === "top" ? "" : PREFIX + viewOf(target);
+      if (location.hash !== next) location.assign(next || "#");
+      window.scrollTo(0, 0);
+      return;
+    }
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Wait a frame so the closed drawer has released the page scroll.
     requestAnimationFrame(() => {
@@ -114,9 +191,18 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
     });
   };
 
+  const toggleTheme = () => {
+    setLight(!light);
+    try {
+      localStorage.setItem(THEME_KEY, light ? "amoled" : "light");
+    } catch {
+      /* storage blocked: the choice lasts for this visit */
+    }
+  };
+
   const openNav = (item: NavItem) => {
     if (item.children) return setExpanded((v) => (v === item.label ? null : item.label));
-    setActive(item.label);
+    if (item.target !== "lobby") setActive(item.label);
     if (item.target) go(item.target);
   };
 
@@ -137,13 +223,14 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
   );
 
   return (
-    <div className="sd">
+    <ViewContext value={view}>
+    <div className={`sd ${light ? "is-light" : ""}`} data-view={view}>
       <header className="sd-top" ref={top}>
-        <button ref={menuButton} className="sd-square sd-burger" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+        <button className="sd-square sd-burger" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
           <Icon name="menu" />
         </button>
         <Link href="/" className="sd-brand" aria-label={`${BRAND.name} home`}>
-          <Mark />
+          <Logo />
           <span>
             <b>{BRAND.name}</b>
             <small>{BRAND.tagline}</small>
@@ -151,7 +238,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
         </Link>
 
         <form
-          className="sd-search"
+          className={`sd-search ${finding ? "is-open" : ""}`}
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
@@ -160,6 +247,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
         >
           <Icon name="search" />
           <input
+            ref={searchRef}
             type="search"
             value={query}
             placeholder="Search for courses, projects, resources..."
@@ -184,9 +272,20 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
         </form>
 
         <div className="sd-actions">
-          <Link href="/#ai-tutor" className="sd-ai">
-            <Icon name="sparkle" /> <span>AI Assistant</span>
-          </Link>
+          <button className="sd-ai" onClick={() => go("lobby")}>
+            <Icon name="terminal" /> <span>{LOBBY.name}</span>
+          </button>
+          <button
+            className="sd-square sd-find"
+            aria-label="Search"
+            aria-expanded={finding}
+            onClick={() => {
+              setFinding(!finding);
+              if (!finding) requestAnimationFrame(() => searchRef.current?.focus());
+            }}
+          >
+            <Icon name={finding ? "close" : "search"} />
+          </button>
           <div className="sd-anchor">
             <button
               className="sd-square"
@@ -222,6 +321,9 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
                   <b>{name}</b>
                   {email && <small>{email}</small>}
                 </p>
+                <button onClick={toggleTheme} className="sd-row-btn">
+                  <Icon name={light ? "moon" : "sun"} /> {light ? "AMOLED black" : "Light mode"}
+                </button>
                 <button onClick={onLogout} className="sd-row-btn">
                   <Icon name="logout" /> Log out
                 </button>
@@ -237,7 +339,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
         <aside ref={drawerRef} className={`sd-side ${drawer ? "is-open" : ""}`} aria-label="Dashboard menu">
           <div className="sd-side-head">
             <span className="sd-brand">
-              <Mark />
+              <Logo />
               <span>
                 <b>{BRAND.name}</b>
                 <small>{BRAND.tagline}</small>
@@ -298,6 +400,15 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
         </aside>
 
         <main className="sd-main">
+          {view !== "home" && (
+            <div className="sd-back">
+              <button onClick={() => go("top")}>
+                <Icon name="right" /> Home
+              </button>
+              <h1>{VIEWS[view].title}</h1>
+            </div>
+          )}
+          <PhoneHome name={name} onGo={go} />
           {IS_SAMPLE && (
             <p className="sd-sample">
               <b>Preview</b> The numbers here are sample data. Your own progress will show once courses open.
@@ -308,7 +419,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
               <div className="sd-hero-bg" aria-hidden="true" />
               <div className="sd-hero-copy">
                 <h1>
-                  {greeting()}, {name} <span aria-hidden="true">👋</span>
+                  {greeting()}, {name} <Art file="wave.webp" className="sd-wave" />
                 </h1>
                 <p>Keep learning, building and launching!</p>
                 <div className="sd-level">
@@ -345,7 +456,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
               }
             >
               <div className="sd-continue">
-                <Art file="python-course.webp" alt="Python" />
+                <span className="sd-py"><Art file="python.svg" alt="Python" /></span>
                 <div>
                   <h3>{CURRENT.course}</h3>
                   <p>{CURRENT.module}</p>
@@ -520,7 +631,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
             <Card id="certificates" title="My Certifications" icon={<Icon name="award" className="sd-hi" />} action={viewAll("All certificates")}>
               <div className="sd-certs">
                 <div className="sd-paper">
-                  <b><Mark /> {BRAND.name}</b>
+                  <b><Logo /> {BRAND.name}</b>
                   <span>Certificate of Completion</span>
                   <strong>{CERTIFICATES.latest}</strong>
                   <i />
@@ -540,14 +651,16 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
 
             <Card id="projects" title="Recent Projects" icon={<Icon name="code" className="sd-hi" />} action={viewAll("All projects")}>
               <div className="sd-project">
-                <Art file="project-tablet.webp" />
+                <div className="sd-window" aria-hidden="true">
+                  <span /><span /><span /><span /><span />
+                </div>
                 <div>
                   <h3>{PROJECT.title}</h3>
                   <p>{PROJECT.stack}</p>
                   <span className="sd-tag sd-green"><Icon name="check" /> Completed</span>
                 </div>
                 <button aria-label="View the project on GitHub" onClick={soon("Project source links")}>
-                  <Art file="github.webp" />
+                  <Art file="github.svg" />
                 </button>
               </div>
             </Card>
@@ -563,7 +676,7 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
           </div>
 
           <div className="sd-row sd-r5">
-            <section className="sd-milestone" aria-labelledby="milestone-title">
+            <section className={`sd-milestone ${VIEWS[view]?.cards.includes("milestone") ? "is-shown" : ""}`} aria-labelledby="milestone-title">
               <Art file="trophy.webp" />
               <div>
                 <h2 id="milestone-title">Next Milestone</h2>
@@ -592,21 +705,106 @@ export default function StudentDashboard({ name, email, photo, onLogout }: Props
       </div>
 
       <nav className="sd-tabs" aria-label="Quick links">
-        {([["Home", "home", "top"], ["Courses", "cap", "courses"], ["Projects", "code", "projects"], ["Tasks", "clipcheck", "tasks"]] as [string, IconName, string][]).map(
-          ([label, icon, target]) => (
-            <button key={label} onClick={() => go(target)}>
-              <Icon name={icon} />
-              {label}
-            </button>
-          )
-        )}
-        <Link href="/#ai-tutor">
-          <Icon name="sparkle" />
-          AI Assistant
-        </Link>
+        <button className={view === "home" ? "is-on" : ""} onClick={() => go("top")}><Icon name="home" /> Home</button>
+        <button className={view === "courses" ? "is-on" : ""} onClick={() => go("courses")}><Icon name="cap" /> Courses</button>
+        <button className="sd-tab-lobby" onClick={() => go("lobby")}><i><Icon name="terminal" /></i> Lobby</button>
+        <button className={view === "tasks" ? "is-on" : ""} onClick={() => go("tasks")}><Icon name="clipcheck" /> Tasks</button>
+        <button onClick={() => setDrawer(true)} aria-expanded={drawer}><Icon name="menu" /> Menu</button>
       </nav>
 
+      <dialog
+        ref={lobbyRef}
+        className="sd-lobby"
+        aria-labelledby="lobby-title"
+        onClose={() => setLobby(false)}
+        onClick={(e) => e.target === e.currentTarget && setLobby(false)}
+      >
+        <div>
+          <header>
+            <span className="sd-lobby-icon"><Icon name="terminal" /></span>
+            <button className="sd-square" aria-label="Close" onClick={() => setLobby(false)}><Icon name="close" /></button>
+          </header>
+          <h2 id="lobby-title">{LOBBY.name}</h2>
+          <p>{LOBBY.line}.</p>
+          <ol>
+            {LOBBY.steps.map(([title, text]) => (
+              <li key={title}>
+                <b>{title}</b>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="sd-lobby-note">The Python game is being built. It will open here.</p>
+          <button className="sd-primary" onClick={() => { setLobby(false); go("continue"); }}>
+            <Icon name="play" /> Continue Python course
+          </button>
+        </div>
+      </dialog>
+
       <div className={`sd-toast ${toast.on ? "is-on" : ""}`} role="status">{toast.text}</div>
+    </div>
+    </ViewContext>
+  );
+}
+
+/** The one-page home screen shown on phones. */
+function PhoneHome({ name, onGo }: { name: string; onGo: (target: string) => void }) {
+  return (
+    <div className="sd-phone">
+      <section className="sd-ph-hero" aria-label="Welcome">
+        <p>{greeting()}</p>
+        <h1>{name}</h1>
+        <div>
+          <span>Level {LEVEL.level} · {LEVEL.xp.toLocaleString("en-IN")} / {LEVEL.next.toLocaleString("en-IN")} XP</span>
+          <Bar value={Math.round((LEVEL.xp / LEVEL.next) * 100)} label="XP to the next level" />
+        </div>
+        <Art file="student.webp" />
+      </section>
+
+      <ul className="sd-ph-stats" aria-label="Your numbers">
+        {STATS.map((s) => (
+          <li key={s.label[0]} className={`sd-${s.tone}`}>
+            <b>{s.value}</b>
+            <span>{s.label[0] === "Day" ? "Day streak" : s.label[0]}</span>
+          </li>
+        ))}
+      </ul>
+      {IS_SAMPLE && <p className="sd-ph-note">Sample numbers until your courses open</p>}
+
+      <button className="sd-ph-course" onClick={() => onGo("continue")}>
+        <span className="sd-py"><Art file="python.svg" /></span>
+        <span>
+          <b>{CURRENT.course}</b>
+          <Bar value={CURRENT.done} label={CURRENT.course} />
+          <small>{CURRENT.done}% completed</small>
+        </span>
+        <i><Icon name="play" /></i>
+      </button>
+
+      <button className="sd-ph-lobby" onClick={() => onGo("lobby")}>
+        <span className="sd-lobby-icon"><Icon name="terminal" /></span>
+        <span>
+          <b>{LOBBY.name}</b>
+          <small>{LOBBY.line}</small>
+        </span>
+        <Icon name="right" />
+      </button>
+
+      <div className="sd-ph-tiles">
+        {TILES.map((t) => {
+          const inner = (
+            <>
+              <span className="sd-tile"><Icon name={t.icon} /></span>
+              {t.label}
+            </>
+          );
+          return t.href ? (
+            <Link key={t.label} href={t.href} className={`sd-${t.tone}`}>{inner}</Link>
+          ) : (
+            <button key={t.label} className={`sd-${t.tone}`} onClick={() => onGo(t.target!)}>{inner}</button>
+          );
+        })}
+      </div>
     </div>
   );
 }
