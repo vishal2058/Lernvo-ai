@@ -4,30 +4,51 @@ import { GeistMono } from "geist/font/mono";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
+import { KEYWORDS, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem("lernvo-theme");if(t==="dark")d.classList.add("dark");if(localStorage.getItem("lernvo-calm")==="1")d.classList.add("calm")}catch(e){}})()`;
 
 export const metadata: Metadata = {
-  title: "Lernvo AI — Learn All Development with AI",
-  description:
-    "Learn programming, full-stack development, cloud and AI by building real projects, with a personal AI tutor. For students, professionals and beginners.",
-  metadataBase: new URL("https://lernvoai.com"),
-  applicationName: "Lernvo AI",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  keywords: KEYWORDS,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "education",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   appleWebApp: {
     capable: true,
-    title: "Lernvo AI",
+    title: SITE_NAME,
     statusBarStyle: "black-translucent",
   },
   icons: {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Lernvo AI — Learn. Build. Launch. With AI.",
-    description: "Project-based learning for programming, development, cloud and AI.",
-    images: ["/logo.png"],
-    siteName: "Lernvo AI",
     type: "website",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
+  twitter: {
+    card: "summary_large_image",
+    images: [`${SITE_URL}/opengraph-image`],
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  // Paste the code from Google Search Console into this Vercel environment variable to verify the site.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export const viewport: Viewport = {
@@ -40,7 +61,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >

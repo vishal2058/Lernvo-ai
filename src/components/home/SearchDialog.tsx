@@ -59,7 +59,8 @@ export default function SearchDialog({ className, iconClass }: { className: stri
     setQ("");
     if (href.startsWith("#")) {
       const el = document.querySelector(href);
-      if (el) {
+      if (!el) router.push("/" + href);
+      else {
         history.replaceState(null, "", href);
         el.scrollIntoView({ behavior: "smooth", block: "start" });
       }

@@ -341,7 +341,7 @@ export function RoadmapSection() {
 
 // ---------------------------------------------------------------- FAQ
 
-const FAQ = [
+export const FAQ = [
   ["What is Lernvo AI?", "Lernvo AI is an edtech platform that fills the gap between college and corporate. We teach trending skills like programming, AI, machine learning and data science through lessons, an AI tutor and real projects."],
   ["Do I need any coding experience?", "No. Our beginner paths start from zero and the AI tutor explains everything in simple language."],
   ["Who can join?", "College students, freshers, working professionals and anyone who wants to learn in-demand tech skills."],
@@ -404,9 +404,9 @@ export function CtaSection() {
 
 export function Footer() {
   const cols: [string, [string, string][]][] = [
-    ["Programs", [["Programming", "#courses"], ["AI & Machine Learning", "#courses"], ["Data Science", "#courses"], ["Generative AI", "#courses"], ["Full-Stack", "#courses"]]],
-    ["Platform", [["AI Tutor", "#ai-tutor"], ["Projects", "#projects"], ["Careers", "#careers"], ["Arcade", "/play"], ["Dashboard", "/dashboard"]]],
-    ["Company", [["About us", "#about"], ["For Colleges", "#business"], ["For Business", "#business"], ["Community", "#community"], ["FAQ", "#faq"]]],
+    ["Programs", [["All courses", "/courses"], ["Python", "/courses/python"], ["Machine Learning", "/courses/machine-learning"], ["Generative AI", "/courses/generative-ai"], ["Full Stack Web Development", "/courses/full-stack-web-development"]]],
+    ["Platform", [["AI Tutor", "/#ai-tutor"], ["Projects", "/#projects"], ["Careers", "/#careers"], ["Arcade", "/play"], ["Dashboard", "/dashboard"]]],
+    ["Company", [["About us", "/#about"], ["For Colleges", "/#business"], ["For Business", "/#business"], ["Community", "/#community"], ["FAQ", "/#faq"]]],
   ];
   return (
     <footer className="border-t border-[#e7edf8] bg-white pb-24 lg:pb-0">

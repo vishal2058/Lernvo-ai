@@ -35,14 +35,15 @@ export function Logo({ size = "lg" }: { size?: "lg" | "sm" }) {
   );
 }
 
-export default function SiteHeader() {
+export default function SiteHeader({ home = true }: { home?: boolean }) {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState("/");
+  const [active, setActive] = useState(home ? "/" : "#courses");
 
   // Highlight the menu item for the section on screen
   useEffect(() => {
+    if (!home) return;
     const ids = NAV.map((n) => n.href).filter((h) => h.startsWith("#")).map((h) => h.slice(1));
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     if (!els.length) return;
@@ -59,7 +60,7 @@ export default function SiteHeader() {
       io.disconnect();
       window.removeEventListener("scroll", top);
     };
-  }, []);
+  }, [home]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -81,7 +82,7 @@ export default function SiteHeader() {
           {NAV.map((n) => (
             <Link
               key={n.label}
-              href={n.href}
+              href={!home && n.href.startsWith("#") ? "/" + n.href : n.href}
               className={`whitespace-nowrap rounded-xl px-3 py-2 text-[15px] font-medium transition xl:px-4 xl:text-[16px] ${
                 active === n.href ? "bg-[#3a8cf6] text-white shadow-[0_6px_14px_-6px_rgba(22,115,255,0.7)]" : "text-[#0b1437] hover:bg-[#eaf2ff] hover:text-[#1673ff]"
               }`}

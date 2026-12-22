@@ -1,4 +1,4 @@
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import SiteHeader from "@/components/home/SiteHeader";
@@ -9,18 +9,23 @@ import { Icon } from "@/components/home/Icons";
 import BreakSection from "@/components/home/BreakSection";
 import CoursesSection from "@/components/home/CoursesSection";
 import ScrollFx from "@/components/home/ScrollFx";
+import JsonLd from "@/components/JsonLd";
+import { courseList, faqPage, organization, website } from "@/lib/schema";
 import { FeaturesSection, GapSection, JourneySection, SkillsSection, TechMarquee } from "@/components/home/Sections";
 import {
   BusinessSection,
   CareersSection,
   CommunitySection,
   CtaSection,
+  FAQ,
   FaqSection,
   Footer,
   ProjectsSection,
   RoadmapSection,
   TutorSection,
 } from "@/components/home/Sections2";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export const viewport: Viewport = { themeColor: "#f7faff" };
 
@@ -55,6 +60,7 @@ export default function Home() {
         <div className="hp-blob-b absolute -left-40 top-[300px] h-[420px] w-[420px] rounded-full bg-[#e3edff] opacity-70 blur-3xl" />
       </div>
 
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [organization, website, courseList(), faqPage(FAQ)] }} />
       <ScrollFx />
       <SiteHeader />
       <svg aria-hidden="true" viewBox="0 0 1440 320" preserveAspectRatio="none" className="hp-wave-fade pointer-events-none absolute inset-x-0 top-[470px] hidden h-[320px] w-full lg:block">

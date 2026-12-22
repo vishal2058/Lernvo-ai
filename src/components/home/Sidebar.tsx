@@ -82,10 +82,18 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
   const go = (href: string) => {
     onClose();
     if (href === "#top") {
+      if (location.pathname !== "/") {
+        router.push("/");
+        return;
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     if (href.startsWith("#")) {
+      if (!document.querySelector(href)) {
+        router.push("/" + href);
+        return;
+      }
       setTimeout(() => document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
       history.replaceState(null, "", href);
     } else router.push(href);

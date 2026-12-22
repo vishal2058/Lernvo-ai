@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import CourseCatalog from "@/components/courses/CourseCatalog";
 import Practice from "@/components/study/Practice";
 import { useAuth } from "@/components/AuthProvider";
@@ -23,6 +24,14 @@ export default function CoursesSection() {
           />
           <div className="mt-10">
             <CourseCatalog study={study} onPractice={toPractice} />
+          </div>
+          <div className="mt-8 text-center">
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-2 rounded-xl border-2 border-[#1a7cf5] px-6 py-3 font-semibold text-[#1a7cf5] transition hover:bg-[#e8f1ff]"
+            >
+              See all {COURSES.length} course pages →
+            </Link>
           </div>
         </div>
       </section>
