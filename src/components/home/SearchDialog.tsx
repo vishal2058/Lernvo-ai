@@ -16,7 +16,7 @@ const ITEMS: { t: string; k: string; href: string; group: string }[] = [
   { t: "Full-Stack Development", k: "web react next node mongodb html css", href: "/courses", group: "Programs" },
   { t: "Cloud & DevOps", k: "aws docker ci cd linux git", href: "/courses", group: "Programs" },
   { t: "Cybersecurity", k: "security hacking owasp network", href: "/courses", group: "Programs" },
-  { t: "AI Workshops", k: "workshop agentic ai generative neural machine learning campus", href: "#workshops", group: "Platform" },
+  { t: "AI Workshops", k: "workshop agentic ai generative neural machine learning campus", href: "/workshops", group: "Platform" },
   { t: "For Colleges", k: "college campus partner workshop", href: "#colleges", group: "Platform" },
   { t: "For Companies", k: "business corporate training team", href: "#companies", group: "Platform" },
   { t: "FAQ", k: "questions help", href: "#faq", group: "Platform" },

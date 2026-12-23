@@ -7,21 +7,22 @@ import { setPref } from "@/components/home/prefs";
 import { Ico } from "./Icons";
 
 const NAV = [
-  ["Workshops", "#workshops"],
-  ["AI Skills", "#skills"],
+  ["Home", "/"],
+  ["Workshops", "/workshops"],
+  ["AI Skills", "/#skills"],
   ["For Colleges", "#colleges"],
   ["For Companies", "#companies"],
 ];
 
 export function Brand() {
   return (
-    <a href="#top" className="wk-brand" aria-label="Lernvo AI, top of the page">
+    <Link href="/" className="wk-brand" aria-label="Lernvo AI home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/front/logo-amber.webp" alt="" width={56} height={35} className="wk-night" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/front/logo-blue.webp" alt="" width={56} height={35} className="wk-day" />
       <span>Lernvo AI</span>
-    </a>
+    </Link>
   );
 }
 
@@ -42,7 +43,8 @@ function ThemeButton() {
   );
 }
 
-export default function FrontHeader() {
+/** `at` is the page the header sits on. */
+export default function FrontHeader({ at }: { at: "/" | "/workshops" }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const account = user ? { href: "/dashboard", label: "Dashboard" } : { href: "/login", label: "Login" };
@@ -52,11 +54,8 @@ export default function FrontHeader() {
       <div className="wk-wrap wk-bar">
         <Brand />
         <nav className="wk-nav" aria-label="Main">
-          <a href="#top" className="on">
-            Home
-          </a>
           {NAV.map(([label, href]) => (
-            <a key={href} href={href}>
+            <a key={href} href={href} className={href === at ? "on" : ""} aria-current={href === at ? "page" : undefined}>
               {label}
             </a>
           ))}

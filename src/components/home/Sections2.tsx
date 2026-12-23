@@ -405,7 +405,7 @@ export function CtaSection() {
 export function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Programs", [["All courses", "/courses"], ["Python", "/courses/python"], ["Machine Learning", "/courses/machine-learning"], ["Generative AI", "/courses/generative-ai"], ["Full Stack Web Development", "/courses/full-stack-web-development"]]],
-    ["Platform", [["AI Workshops", "/#workshops"], ["Free Python lessons", "/courses/python"], ["Arcade", "/play"], ["Dashboard", "/dashboard"]]],
+    ["Platform", [["AI Workshops", "/workshops"], ["Free Python lessons", "/courses/python"], ["Arcade", "/play"], ["Dashboard", "/dashboard"]]],
     ["Company", [["For Colleges", "/#colleges"], ["For Companies", "/#companies"], ["FAQ", "/#faq"]]],
   ];
   return (

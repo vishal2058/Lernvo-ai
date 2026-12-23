@@ -7,6 +7,10 @@ export type Workshop = {
   summary: string;
   topics: string[];
   build: string;
+  fit: string;
+  /** Picture name in public/front/workshops, with a night and a day version. */
+  pic: string;
+  picAlt: string;
   date?: string;
   venue?: string;
 };
@@ -19,6 +23,9 @@ export const WORKSHOPS: Workshop[] = [
     summary: "AI that can plan, use tools and finish a task on its own. Students learn how agents work, then build one.",
     topics: ["How AI agents think", "Tools and memory", "Multi-agent teams", "Testing and safety"],
     build: "An AI agent that takes a goal, searches for facts and checks its own answer.",
+    fit: "Second year and above. Basic Python helps.",
+    pic: "agent",
+    picAlt: "A small desk robot next to a screen that shows an AI agent planning, searching and checking",
   },
   {
     id: "generative-ai",
@@ -27,6 +34,9 @@ export const WORKSHOPS: Workshop[] = [
     summary: "How ChatGPT-style models work, and how to build useful apps with them.",
     topics: ["Language models", "Prompting", "Chat with your own documents"],
     build: "A chatbot that answers from college notes.",
+    fit: "All branches and all years.",
+    pic: "gen",
+    picAlt: "A screen with an AI chat, glowing sparkle shapes and printed AI artwork on a desk",
   },
   {
     id: "neural-networks",
@@ -35,6 +45,9 @@ export const WORKSHOPS: Workshop[] = [
     summary: "The idea behind modern AI, explained simply and trained in code.",
     topics: ["Neurons and layers", "Training a network", "Image recognition"],
     build: "A network that reads handwritten digits.",
+    fit: "Students who know basic Python.",
+    pic: "net",
+    picAlt: "A desk model of a neural network with connected glowing balls",
   },
   {
     id: "machine-learning",
@@ -43,8 +56,16 @@ export const WORKSHOPS: Workshop[] = [
     summary: "Teach a computer to find patterns in data and make predictions.",
     topics: ["Preparing data", "Choosing a model", "Measuring accuracy"],
     build: "A model that predicts results from real data.",
+    fit: "Students who know basic Python.",
+    pic: "ml",
+    picAlt: "Rising blocks with a trend line beside a laptop that shows a data chart",
   },
 ];
+
+// Real photos from college visits. Put the files in public/front/campus and list them here.
+// The photo section stays hidden on the website until there is at least one.
+export type CampusPhoto = { src: string; alt: string; college?: string };
+export const CAMPUS_PHOTOS: CampusPhoto[] = [];
 
 export const CONTACT_EMAIL = "hello@lernvoai.com";
 

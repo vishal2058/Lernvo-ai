@@ -1,24 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import localFont from "next/font/local";
 import JsonLd from "@/components/JsonLd";
 import Connect from "@/components/front/Connect";
-import FrontHeader, { Brand } from "@/components/front/FrontHeader";
+import FrontFooter from "@/components/front/FrontFooter";
+import FrontHeader from "@/components/front/FrontHeader";
+import { serif } from "@/components/front/font";
 import { Ico, type IconName } from "@/components/front/Icons";
 import { faqPage, ORG_ID, organization, website } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { CONTACT_EMAIL, FRONT_FAQ, WORKSHOPS, type Workshop } from "@/lib/workshops";
 import "@/components/front/front.css";
-
-const serif = localFont({
-  src: [
-    { path: "../fonts/source-serif-normal.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/source-serif-italic.woff2", weight: "600", style: "italic" },
-  ],
-  variable: "--wk-serif",
-  display: "swap",
-});
 
 const TITLE = "AI Workshops for Colleges in Pune | Agentic AI & Generative AI | Lernvo AI";
 const DESCRIPTION =
@@ -109,7 +101,7 @@ export default function Home() {
   return (
     <div id="top" className={`wk ${serif.variable}`}>
       <JsonLd data={schema} />
-      <FrontHeader />
+      <FrontHeader at="/" />
 
       <main>
         <section className="wk-hero">
@@ -128,9 +120,9 @@ export default function Home() {
                 <a href="#colleges" className="wk-btn full">
                   Book a Workshop <Ico name="arrow" />
                 </a>
-                <a href="#workshops" className="wk-btn line">
+                <Link href="/workshops" className="wk-btn line">
                   <Ico name="play" /> Explore Workshops
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -213,6 +205,11 @@ export default function Home() {
                 </article>
               ))}
             </div>
+            <p className="wk-all">
+              <Link href="/workshops" className="wk-btn line">
+                See All Workshops <Ico name="arrow" />
+              </Link>
+            </p>
           </div>
         </section>
 
@@ -272,23 +269,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="wk-end">
-        <div className="wk-wrap">
-          <div>
-            <Brand />
-            <p>AI workshops for colleges and companies. Pune, India.</p>
-          </div>
-          <nav aria-label="Footer">
-            <a href="#workshops">Workshops</a>
-            <a href="#colleges">For Colleges</a>
-            <a href="#companies">For Companies</a>
-            <Link href="/courses">Courses</Link>
-            <Link href="/login">Login</Link>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          </nav>
-          <small>© 2026 Lernvo AI</small>
-        </div>
-      </footer>
+      <FrontFooter />
     </div>
   );
 }

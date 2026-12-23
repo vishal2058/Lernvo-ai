@@ -11,7 +11,7 @@ import Sidebar from "./Sidebar";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Courses" },
-  { href: "/#workshops", label: "AI Workshops" },
+  { href: "/workshops", label: "AI Workshops" },
   { href: "/#colleges", label: "For Colleges" },
   { href: "/#companies", label: "For Companies" },
 ];

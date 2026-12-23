@@ -13,7 +13,7 @@ type Ico = (p: { className?: string }) => React.ReactNode;
 
 const NAV: [string, string, Ico][] = [
   ["Home", "#top", Icon.home],
-  ["AI Workshops", "#workshops", Icon.layers],
+  ["AI Workshops", "/workshops", Icon.layers],
   ["Courses", "/courses", Icon.book],
   ["For Colleges", "#colleges", Icon.users],
   ["For Companies", "#companies", Icon.building],
