@@ -5,6 +5,7 @@ import BookButton from "@/components/front/BookButton";
 import Connect from "@/components/front/Connect";
 import FrontFooter from "@/components/front/FrontFooter";
 import FrontHeader from "@/components/front/FrontHeader";
+import ScrollMotion from "@/components/front/ScrollMotion";
 import { Ico } from "@/components/front/Icons";
 import { serif } from "@/components/front/font";
 import { breadcrumbs, ORG_ID, organization } from "@/lib/schema";
@@ -102,6 +103,7 @@ export default function WorkshopsPage() {
   return (
     <div id="top" className={`wk ${serif.variable}`}>
       <JsonLd data={schema} />
+      <ScrollMotion />
       <FrontHeader at="/workshops" />
       <main>
         <section className="wk-wrap wk-open">

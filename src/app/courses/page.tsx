@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import CourseLink from "@/components/front/CourseLink";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
 import { COURSES, COURSE_GROUPS, statusText } from "@/lib/courses";
 import { breadcrumbs, courseList, OG_IMAGE } from "@/lib/schema";
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
   openGraph: { url: "/courses", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
 };
+
+const CARD =
+  "hp-tile group flex items-start gap-4 rounded-[20px] bg-white p-5 ring-1 ring-[#e7edf8] shadow-[0_14px_30px_-24px_rgba(22,90,200,0.5)]";
 
 export default function CoursesPage() {
   return (
@@ -46,22 +50,30 @@ export default function CoursesPage() {
               {g} courses <span className="text-base font-semibold text-[#6b7699]">({list.length})</span>
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {list.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/courses/${c.id}`}
-                  className="hp-tile group flex items-start gap-4 rounded-[20px] bg-white p-5 ring-1 ring-[#e7edf8] shadow-[0_14px_30px_-24px_rgba(22,90,200,0.5)]"
-                >
-                  <CourseIcon icon={c.icon} short={c.short} size={48} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-bold group-hover:text-[#1a7cf5]">{c.name}</span>
-                    <span className="mt-0.5 block text-[13px] text-[#4a5578]">{c.level} · {c.topics.length} modules</span>
-                    <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${c.status === "open" ? "bg-[#e9f9ef] text-[#16a34a]" : "bg-[#fff4e5] text-[#d97706]"}`}>
-                      {statusText(c)}
+              {list.map((c) => {
+                const card = (
+                  <>
+                    <CourseIcon icon={c.icon} short={c.short} size={48} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold group-hover:text-[#1a7cf5]">{c.name}</span>
+                      <span className="mt-0.5 block text-[13px] text-[#4a5578]">{c.level} · {c.topics.length} modules</span>
+                      <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${c.status === "open" ? "bg-[#e9f9ef] text-[#16a34a]" : "bg-[#fff4e5] text-[#d97706]"}`}>
+                        {statusText(c)}
+                      </span>
                     </span>
-                  </span>
-                </Link>
-              ))}
+                  </>
+                );
+                // An open course needs a student account. The others only show what is coming.
+                return c.status === "open" ? (
+                  <CourseLink key={c.id} href={`/courses/${c.id}`} to={`/courses/${c.id}`} className={CARD}>
+                    {card}
+                  </CourseLink>
+                ) : (
+                  <Link key={c.id} href={`/courses/${c.id}`} className={CARD}>
+                    {card}
+                  </Link>
+                );
+              })}
             </div>
           </section>
         );

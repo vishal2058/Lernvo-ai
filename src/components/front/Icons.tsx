@@ -1,5 +1,6 @@
 // One set of line icons for the front page: same grid, same stroke, colour from the text around them.
 const PATHS = {
+  home: "M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5.5h4V20",
   cap: "M12 4 2.5 8.7 12 13.4l9.5-4.7zM6.2 10.8v4.6c0 1.4 2.6 2.8 5.8 2.8s5.8-1.4 5.8-2.8v-4.6M21.5 8.7v5.6",
   layers: "m12 3.5 9 4.6-9 4.6-9-4.6zM3 12.2l9 4.6 9-4.6M3 16.2l9 4.6 9-4.6",
   award: "M12 14.5a5.3 5.3 0 1 0 0-10.6 5.3 5.3 0 0 0 0 10.6ZM8.6 13.4 7.2 21l4.8-2.6 4.8 2.6-1.4-7.6M10 9.2l1.4 1.4L14.1 8",

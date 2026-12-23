@@ -181,9 +181,11 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
     };
   }, [drawer]);
 
-  // Each phone screen starts from the top.
+  // Each phone screen starts from the top. On a computer everything is on one page, so go to that card.
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const card = view !== "home" && matchMedia("(min-width: 700px)").matches ? document.getElementById(view) : null;
+    if (card) card.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
   }, [view]);
 
   // Match the phone's status bar and the area behind the page.

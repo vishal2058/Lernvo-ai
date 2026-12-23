@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { setPref } from "@/components/home/prefs";
-import { Ico } from "./Icons";
+import CourseLink from "./CourseLink";
+import { Ico, type IconName } from "./Icons";
 
-const NAV = [
-  ["Home", "/"],
-  ["Workshops", "/workshops"],
-  ["AI Skills", "/#skills"],
-  ["For Colleges", "#colleges"],
-  ["For Companies", "#companies"],
+const NAV: [string, string, IconName][] = [
+  ["Home", "/", "home"],
+  ["Workshops", "/workshops", "layers"],
+  ["AI Skills", "/#skills", "spark"],
+  ["For Colleges", "#colleges", "cap"],
+  ["For Companies", "#companies", "building"],
 ];
 
 export function Brand() {
@@ -47,47 +48,82 @@ function ThemeButton() {
 export default function FrontHeader({ at }: { at: "/" | "/workshops" }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const closer = useRef<HTMLButtonElement>(null);
   const account = user ? { href: "/dashboard", label: "Dashboard" } : { href: "/login", label: "Login" };
 
+  // While the side menu is open: the page behind stays still, and Escape or a wider window closes it.
+  useEffect(() => {
+    if (!open) return;
+    const button = opener.current;
+    const wide = matchMedia("(min-width: 1161px)");
+    const close = () => setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.documentElement.classList.add("wk-still");
+    closer.current?.focus({ preventScroll: true });
+    addEventListener("keydown", onKey);
+    wide.addEventListener("change", close);
+    return () => {
+      document.documentElement.classList.remove("wk-still");
+      removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", close);
+      button?.focus({ preventScroll: true });
+    };
+  }, [open]);
+
   return (
-    <header className="wk-head">
-      <div className="wk-wrap wk-bar">
-        <Brand />
-        <nav className="wk-nav" aria-label="Main">
-          {NAV.map(([label, href]) => (
-            <a key={href} href={href} className={href === at ? "on" : ""} aria-current={href === at ? "page" : undefined}>
-              {label}
+    <>
+      <header className="wk-head">
+        <div className="wk-wrap wk-bar">
+          <div className="wk-left">
+            <button ref={opener} type="button" className="wk-round bare wk-menu-btn" data-wk="menu" aria-label="Open menu" aria-expanded={open} aria-controls="wk-menu" onClick={() => setOpen(true)}>
+              <Ico name="menu" />
+            </button>
+            <Brand />
+          </div>
+          <nav className="wk-nav" aria-label="Main">
+            {NAV.map(([label, href]) => (
+              <a key={href} href={href} className={href === at ? "on" : ""} aria-current={href === at ? "page" : undefined}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="wk-acts">
+            <ThemeButton />
+            <Link href={account.href} className="wk-btn line sm wk-wide">
+              {account.label}
+            </Link>
+            <a href="#colleges" className="wk-btn full sm wk-wide">
+              Connect With Us <Ico name="arrow" />
             </a>
-          ))}
-        </nav>
-        <div className="wk-acts">
-          <ThemeButton />
-          <Link href={account.href} className="wk-btn line sm wk-wide">
-            {account.label}
-          </Link>
-          <a href="#colleges" className="wk-btn full sm wk-wide">
-            Connect With Us <Ico name="arrow" />
-          </a>
-          <button type="button" className="wk-round bare wk-menu-btn" data-wk="menu" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="wk-menu" onClick={() => setOpen(!open)}>
-            <Ico name={open ? "close" : "menu"} />
+          </div>
+        </div>
+      </header>
+
+      <div id="wk-menu" className={`wk-side ${open ? "open" : ""}`} inert={!open}>
+        <div className="wk-shade" onClick={() => setOpen(false)} />
+        <div className="wk-glass" role="dialog" aria-modal="true" aria-label="Menu">
+          <button ref={closer} type="button" className="wk-round wk-shut" aria-label="Close menu" onClick={() => setOpen(false)}>
+            <Ico name="close" />
           </button>
+          <nav aria-label="Menu" onClick={() => setOpen(false)}>
+            {NAV.map(([label, href, icon]) => (
+              <a key={href} href={href} className={href === at ? "on" : ""} aria-current={href === at ? "page" : undefined}>
+                <Ico name={icon} /> {label}
+              </a>
+            ))}
+            <CourseLink href="/courses">
+              <Ico name="play" /> Courses
+            </CourseLink>
+            <Link href={account.href} className="wk-btn line sm">
+              {account.label}
+            </Link>
+            <a href="#colleges" className="wk-btn full sm">
+              Connect
+            </a>
+          </nav>
         </div>
       </div>
-      <nav id="wk-menu" className="wk-drop" aria-label="Menu" hidden={!open} onClick={() => setOpen(false)}>
-        {NAV.map(([label, href]) => (
-          <a key={href} href={href}>
-            {label}
-          </a>
-        ))}
-        <div>
-          <Link href={account.href} className="wk-btn line">
-            {account.label}
-          </Link>
-          <a href="#colleges" className="wk-btn full">
-            Connect With Us <Ico name="arrow" />
-          </a>
-        </div>
-      </nav>
-    </header>
+    </>
   );
 }

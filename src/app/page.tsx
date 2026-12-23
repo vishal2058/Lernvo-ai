@@ -1,11 +1,14 @@
+import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import CourseLink from "@/components/front/CourseLink";
 import Connect from "@/components/front/Connect";
 import FrontFooter from "@/components/front/FrontFooter";
 import FrontHeader from "@/components/front/FrontHeader";
 import { serif } from "@/components/front/font";
+import ScrollMotion from "@/components/front/ScrollMotion";
 import { Ico, type IconName } from "@/components/front/Icons";
 import { faqPage, ORG_ID, organization, website } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -88,6 +91,21 @@ const schema = {
   ],
 };
 
+/** Workshops are on this page. Python needs a student account. */
+function SkillLink({ skill, children }: { skill: { href: string }; children: ReactNode }) {
+  if (skill.href === "/courses/python")
+    return (
+      <CourseLink href={skill.href} className="wk-card">
+        {children}
+      </CourseLink>
+    );
+  return (
+    <a href={skill.href} className="wk-card">
+      {children}
+    </a>
+  );
+}
+
 function When({ w }: { w: Workshop }) {
   return (
     <p className="wk-when">
@@ -101,6 +119,7 @@ export default function Home() {
   return (
     <div id="top" className={`wk ${serif.variable}`}>
       <JsonLd data={schema} />
+      <ScrollMotion />
       <FrontHeader at="/" />
 
       <main>
@@ -144,7 +163,7 @@ export default function Home() {
             <ul className="wk-skills">
               {SKILLS.map((s) => (
                 <li key={s.name}>
-                  <a href={s.href} className="wk-card">
+                  <SkillLink skill={s}>
                     {s.icon ? (
                       <Ico name={s.icon} />
                     ) : (
@@ -152,7 +171,7 @@ export default function Home() {
                       <img src="/dashboard/python.svg" alt="" width={44} height={44} loading="lazy" className="wk-ico" />
                     )}
                     {s.name}
-                  </a>
+                  </SkillLink>
                 </li>
               ))}
             </ul>
@@ -235,18 +254,18 @@ export default function Home() {
 
         <section className="wk-wrap" aria-labelledby="see-how">
           <div className="wk-card wk-see">
-            <Link href="/courses/python" className="wk-play" aria-label="Open the free Python lessons">
+            <CourseLink href="/courses" className="wk-play" label="Explore the courses">
               <span>
                 <Ico name="play" />
               </span>
-            </Link>
+            </CourseLink>
             <div>
-              <h2 id="see-how">See How Lernvo AI Teaches</h2>
-              <p>Watch short lessons from our Python course. The first three chapters are free, in English and Hindi.</p>
+              <h2 id="see-how">Explore Our Courses</h2>
+              <p>Log in to your student dashboard to see all the courses. Python is open now, in English and Hindi.</p>
             </div>
-            <Link href="/courses/python" className="wk-btn line">
-              Watch a Lesson <Ico name="arrow" />
-            </Link>
+            <CourseLink href="/courses" className="wk-btn line">
+              Explore Courses <Ico name="arrow" />
+            </CourseLink>
           </div>
         </section>
 
