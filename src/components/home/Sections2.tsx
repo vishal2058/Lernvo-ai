@@ -406,7 +406,7 @@ export function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Programs", [["All courses", "/courses"], ["Python", "/courses/python"], ["Machine Learning", "/courses/machine-learning"], ["Generative AI", "/courses/generative-ai"], ["Full Stack Web Development", "/courses/full-stack-web-development"]]],
     ["Platform", [["AI Workshops", "/workshops"], ["Free Python lessons", "/courses/python"], ["Arcade", "/play"], ["Dashboard", "/dashboard"]]],
-    ["Company", [["For Colleges", "/#colleges"], ["For Companies", "/#companies"], ["FAQ", "/#faq"]]],
+    ["Company", [["For Colleges", "/#colleges"], ["For Companies", "/#companies"], ["FAQ", "/#questions"]]],
   ];
   return (
     <footer className="border-t border-[#e7edf8] bg-white pb-24 lg:pb-0">

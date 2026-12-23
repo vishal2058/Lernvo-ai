@@ -17,7 +17,7 @@ const NAV: [string, string, Ico][] = [
   ["Courses", "/courses", Icon.book],
   ["For Colleges", "#colleges", Icon.users],
   ["For Companies", "#companies", Icon.building],
-  ["FAQ", "#faq", Icon.clipboard],
+  ["FAQ", "#questions", Icon.clipboard],
 ];
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };

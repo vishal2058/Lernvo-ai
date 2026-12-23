@@ -19,7 +19,7 @@ const ITEMS: { t: string; k: string; href: string; group: string }[] = [
   { t: "AI Workshops", k: "workshop agentic ai generative neural machine learning campus", href: "/workshops", group: "Platform" },
   { t: "For Colleges", k: "college campus partner workshop", href: "#colleges", group: "Platform" },
   { t: "For Companies", k: "business corporate training team", href: "#companies", group: "Platform" },
-  { t: "FAQ", k: "questions help", href: "#faq", group: "Platform" },
+  { t: "FAQ", k: "questions help", href: "#questions", group: "Platform" },
   { t: "Python practice", k: "quiz question solve", href: "/courses/python", group: "Platform" },
   { t: "Take a break (games)", k: "game play sniper racer arcade", href: "/play", group: "Platform" },
   { t: "Log in / Sign up", k: "login signup account", href: "/login", group: "Account" },

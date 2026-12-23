@@ -75,14 +75,14 @@ export default function SiteHeader({ home = true }: { home?: boolean }) {
       }`}
     >
       {/* Desktop */}
-      <div className="mx-auto hidden h-[76px] max-w-[1280px] items-center justify-between gap-4 px-6 lg:flex xl:px-10">
+      <div className="mx-auto hidden h-[76px] max-w-[1280px] items-center justify-between gap-2 px-5 lg:flex xl:px-10">
         <Logo />
         <nav className="flex items-center gap-0.5 xl:gap-1.5" aria-label="Main">
           {NAV.map((n) => (
             <Link
               key={n.label}
               href={!home && n.href.startsWith("#") ? "/" + n.href : n.href}
-              className={`whitespace-nowrap rounded-xl px-3 py-2 text-[15px] font-medium transition xl:px-4 xl:text-[16px] ${
+              className={`whitespace-nowrap rounded-xl px-2 py-2 text-[14.5px] font-medium transition xl:px-4 xl:text-[16px] ${
                 active === n.href ? "bg-[#3a8cf6] text-white shadow-[0_6px_14px_-6px_rgba(22,115,255,0.7)]" : "text-[#0b1437] hover:bg-[#eaf2ff] hover:text-[#1673ff]"
               }`}
             >
