@@ -9,7 +9,8 @@ import { breadcrumbs, courseDescription, faqPage, OG_IMAGE, ORG_ID, organization
 import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
-  return COURSES.map((c) => ({ id: c.id }));
+  // Python has its own pages in ../python
+  return COURSES.filter((c) => c.id !== "python").map((c) => ({ id: c.id }));
 }
 
 function titleFor(c: Course) {
@@ -42,7 +43,7 @@ function faqsFor(c: Course): string[][] {
     ],
     [`What will I learn in the ${c.name} course?`, `You will learn ${c.topics.map((t) => t.toLowerCase()).join(", ")}, and practise each topic with hands-on exercises and projects.`],
     [`Do I need to install anything to learn ${c.name}?`, "No. You can learn and practise in your browser on a laptop or phone, and install Lernvo AI as an app if you like."],
-    [`When does the ${c.name} course open?`, c.status === "first" ? `${c.name} is the first course opening on Lernvo AI. Log in to start and save your progress.` : `${c.name} is coming soon. Log in to save it to your list and be ready when it opens.`],
+    [`When does the ${c.name} course open?`, `${c.name} is coming soon. Log in to save it to your list and be ready when it opens.`],
   ];
 }
 
@@ -61,7 +62,6 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   if (!c) notFound();
   const faqs = faqsFor(c);
   const related = COURSES.filter((x) => x.group === c.group && x.id !== c.id).slice(0, 8);
-  const open = c.status === "first";
 
   return (
     <PageShell>
@@ -106,7 +106,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <div className="hp-rise flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[#e8f1ff] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1a7cf5]">{c.group}</span>
               <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0b1437] ring-1 ring-[#e3eaf7]">{c.level}</span>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${open ? "bg-[#e9f9ef] text-[#16a34a]" : "bg-[#fff4e5] text-[#d97706]"}`}>{statusText(c)}</span>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold bg-[#fff4e5] text-[#d97706]`}>{statusText(c)}</span>
             </div>
             <h1 className="hp-rise mt-3 text-[34px] font-extrabold leading-[1.1] tracking-[-0.02em] [animation-delay:0.1s] sm:text-[46px]">
               {c.name} course: <span className="text-[#1a7cf5]">learn {c.name} online</span>
@@ -119,7 +119,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         </p>
         <div className="hp-rise mt-6 flex flex-col gap-3 [animation-delay:0.3s] sm:flex-row">
           <Link href="/login" className="hp-shine hp-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white">
-            {open ? `Start learning ${c.name}` : `Save ${c.name} to my list`} <Icon.arrow className="h-5 w-5" />
+            {`Save ${c.name} to my list`} <Icon.arrow className="h-5 w-5" />
           </Link>
           <Link href="/courses" className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1a7cf5]/70 bg-white px-7 py-3 text-[17px] font-semibold text-[#0b1437] transition hover:text-[#1a7cf5]">
             Browse all courses

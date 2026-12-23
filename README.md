@@ -88,3 +88,11 @@ Mini-games for signed-in users, linked from the dashboard:
 ## Deploying
 
 Pushes to `main` deploy automatically once the repo is imported into Vercel.
+
+## Python course
+
+`/courses/python` (English) and `/hi/courses/python` (Hindi): 21 chapters, each with a 15-second video, a mind map, theory and 10 questions, then a final test and a certificate. Chapters 1 to 3 are open; the rest need an account.
+
+- Text and questions: `scripts/course/ch*.py`. After a change run `python3 scripts/course/build.py`. It runs every example and every "what does this print" question in real Python and stops if an answer is wrong.
+- Videos: `scripts/course/voice.py` speaks the text and `scripts/course/film.mjs` films `stage.html` into `public/course/python/video`.
+- Progress and the certificate are kept in the learner's browser, separately for each account (`src/lib/study.ts`).

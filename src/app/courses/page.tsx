@@ -27,7 +27,7 @@ export default function CoursesPage() {
         <p className="hp-rise mt-4 max-w-2xl text-[17px] leading-relaxed text-[#4a5578] [animation-delay:0.12s] sm:text-lg">
           {COURSES.length} job-ready courses in the newest technologies, from your first programming language to machine
           learning, generative AI, cloud and cybersecurity. Every course comes with practice, real projects and a personal AI
-          tutor. Python opens first.
+          tutor. Python is open now.
         </p>
         <div className="hp-rise mt-6 flex flex-wrap gap-2 [animation-delay:0.24s]">
           {COURSE_GROUPS.map((g) => (
@@ -56,7 +56,7 @@ export default function CoursesPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold group-hover:text-[#1a7cf5]">{c.name}</span>
                     <span className="mt-0.5 block text-[13px] text-[#4a5578]">{c.level} · {c.topics.length} modules</span>
-                    <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${c.status === "first" ? "bg-[#e9f9ef] text-[#16a34a]" : "bg-[#fff4e5] text-[#d97706]"}`}>
+                    <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${c.status === "open" ? "bg-[#e9f9ef] text-[#16a34a]" : "bg-[#fff4e5] text-[#d97706]"}`}>
                       {statusText(c)}
                     </span>
                   </span>

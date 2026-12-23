@@ -6,21 +6,29 @@ import { useSyncExternalStore } from "react";
 // It is kept in this browser, separately for each account.
 export type Task = { id: string; text: string; done: boolean };
 type Day = { q: number; focus: number; tasks: number };
+/** One chapter of the Python course: video seen, sections understood, and the quiz. */
+export type Lesson = { video?: boolean; clear?: number[]; best?: number; done?: boolean };
+export type Certificate = { name: string; date: string; score: number; id: string };
 export type Study = {
   saved: string[];
   solved: string[];
   /** Hackers Lobby levels cleared */
   cells: number[];
+  /** Python course chapters, by slug */
+  lessons: Record<string, Lesson>;
+  /** best result in the Python final test */
+  exam: number;
+  cert: Certificate | null;
   xp: number;
   log: Record<string, Day>;
   tasks: Task[];
   notes: string;
 };
 
-const EMPTY: Study = { saved: [], solved: [], cells: [], xp: 0, log: {}, tasks: [], notes: "" };
+const EMPTY: Study = { saved: [], solved: [], cells: [], lessons: {}, exam: 0, cert: null, xp: 0, log: {}, tasks: [], notes: "" };
 const NO_DAY: Day = { q: 0, focus: 0, tasks: 0 };
 export const GOALS = { q: 5, focus: 25, tasks: 1 };
-export const XP = { question: 10, cell: 25, minute: 1, perLevel: 100 };
+export const XP = { question: 10, cell: 25, chapter: 50, minute: 1, perLevel: 100 };
 
 const key = (uid?: string) => `lernvo-study-${uid ?? "guest"}`;
 const cache = new Map<string, Study>();
@@ -97,6 +105,22 @@ export function useStudy(uid?: string) {
     /** Counts a Hackers Lobby level the first time it is cleared: four tasks. */
     clearCell: (level: number) =>
       set((v) => (v.cells.includes(level) ? v : { ...v, cells: [...v.cells, level], xp: v.xp + XP.cell, log: bump(v, { q: 4 }) })),
+    /** The video was watched, or a section was marked as understood. */
+    learn: (slug: string, change: { video?: true; clear?: number }) =>
+      set((v) => {
+        const l = v.lessons[slug] ?? {};
+        const clear = l.clear ?? [];
+        const next = change.clear === undefined ? clear : clear.includes(change.clear) ? clear.filter((x) => x !== change.clear) : [...clear, change.clear];
+        return { ...v, lessons: { ...v.lessons, [slug]: { ...l, video: l.video || change.video, clear: next } } };
+      }),
+    /** All ten questions of a chapter are right. `best` is how many were right on the first try. */
+    finishChapter: (slug: string, first: number) =>
+      set((v) => {
+        const l = v.lessons[slug] ?? {};
+        return { ...v, lessons: { ...v.lessons, [slug]: { ...l, done: true, best: Math.max(l.best ?? 0, first) } }, xp: v.xp + (l.done ? 0 : XP.chapter), log: bump(v, { q: 10 }) };
+      }),
+    finishExam: (score: number) => set((v) => ({ ...v, exam: Math.max(v.exam, score) })),
+    saveCertificate: (cert: Certificate) => set((v) => ({ ...v, cert })),
     addFocus: (minutes: number) =>
       set((v) => ({ ...v, xp: v.xp + minutes * XP.minute, log: bump(v, { focus: minutes }) })),
     addTask: (text: string) =>
@@ -115,21 +139,30 @@ export type StudyApi = ReturnType<typeof useStudy>;
 /** Moves what a visitor did before logging in into their account. */
 export function adoptGuest(uid: string) {
   const g = read();
-  if (g === EMPTY || (!g.saved.length && !g.solved.length && !g.cells.length)) return;
+  if (g === EMPTY || (!g.saved.length && !g.solved.length && !g.cells.length && !Object.keys(g.lessons).length)) return;
   const u = read(uid);
   const fresh = g.solved.filter((id) => !u.solved.includes(id));
   const cells = g.cells.filter((n) => !u.cells.includes(n));
+  // Chapters studied before signing up move over too.
+  const lessons = { ...u.lessons };
+  let chapters = 0;
+  for (const [slug, l] of Object.entries(g.lessons)) {
+    const o = lessons[slug] ?? {};
+    if (l.done && !o.done) chapters++;
+    lessons[slug] = { video: o.video || l.video, clear: [...new Set([...(o.clear ?? []), ...(l.clear ?? [])])], done: o.done || l.done, best: Math.max(o.best ?? 0, l.best ?? 0) };
+  }
   const log = { ...u.log };
   for (const [d, v] of Object.entries(g.log)) {
     const o = log[d] ?? NO_DAY;
-    log[d] = { q: o.q + Math.min(v.q, fresh.length + cells.length * 4), focus: o.focus + v.focus, tasks: o.tasks + v.tasks };
+    log[d] = { q: o.q + Math.min(v.q, fresh.length + cells.length * 4 + chapters * 10), focus: o.focus + v.focus, tasks: o.tasks + v.tasks };
   }
   write(uid, {
     ...u,
+    lessons,
     saved: [...new Set([...u.saved, ...g.saved])],
     solved: [...u.solved, ...fresh],
     cells: [...u.cells, ...cells],
-    xp: u.xp + fresh.length * XP.question + cells.length * XP.cell,
+    xp: u.xp + fresh.length * XP.question + cells.length * XP.cell + chapters * XP.chapter,
     log,
   });
   write(undefined, EMPTY);
@@ -162,3 +195,7 @@ export function weekOf(log: Study["log"]) {
 export const todayOf = (log: Study["log"]) => log[dayKey()] ?? NO_DAY;
 export const focusTotal = (log: Study["log"]) => Object.values(log).reduce((n, d) => n + d.focus, 0);
 export const levelOf = (xp: number) => ({ level: Math.floor(xp / XP.perLevel) + 1, into: xp % XP.perLevel });
+
+/** How much of one chapter is finished: video 20, four sections 10 each, questions 40. */
+export const lessonPercent = (l?: Lesson) => (!l ? 0 : l.done ? 100 : (l.video ? 20 : 0) + Math.min(4, l.clear?.length ?? 0) * 10);
+export const chaptersDone = (lessons: Study["lessons"]) => Object.values(lessons).filter((l) => l.done).length;

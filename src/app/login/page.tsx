@@ -33,8 +33,16 @@ export default function LoginPage() {
 
   // Already signed in → go to the dashboard.
   useEffect(() => {
-    if (!loading && user) router.replace("/dashboard");
+    if (loading || !user) return;
+    // Go back to the page that asked for the login. Only addresses on this site are allowed.
+    const next = new URLSearchParams(location.search).get("next") ?? "";
+    router.replace(/^\/(?![\/\\])/.test(next) ? next : "/dashboard");
   }, [loading, user, router]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser
+    if (new URLSearchParams(location.search).get("mode") === "signup") setMode("signup");
+  }, []);
 
   function switchMode(next: Mode) {
     setMode(next);

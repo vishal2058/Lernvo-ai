@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
     "@mediapipe/tasks-vision": "^1.5.0",
     "firebase": "^13.5.1",
     "geist": "^1.10.0",

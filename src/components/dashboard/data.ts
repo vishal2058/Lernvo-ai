@@ -21,6 +21,7 @@ export const NAV: NavItem[] = [
   { label: "Dashboard", icon: "home", target: "top" },
   { label: "All Courses", icon: "cap", target: "catalog" },
   { label: "Learning Path", icon: "path", target: "path" },
+  { label: "Python Course", icon: "play", href: "/courses/python" },
   { label: "Python Practice", icon: "code", tool: "practice" },
   { label: "Hackers Lobby", icon: "terminal", tool: "lobby" },
   { label: "My Tasks", icon: "clipcheck", target: "tasks" },

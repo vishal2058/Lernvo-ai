@@ -2,13 +2,15 @@
 
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import CourseCatalog, { CourseMark, CourseSheet, SaveButton } from "@/components/courses/CourseCatalog";
 import { usePref } from "@/components/home/prefs";
 import Practice from "@/components/study/Practice";
 import Sheet from "@/components/study/Sheet";
 import { COURSES, courseById, statusText } from "@/lib/courses";
 import { QUESTIONS, TOPICS, type Topic } from "@/lib/pythonQuiz";
-import { GOALS, XP, adoptGuest, focusTotal, levelOf, streakOf, todayOf, useStudy, weekOf, type StudyApi } from "@/lib/study";
+import { CHAPTERS } from "@/lib/python-course/info";
+import { GOALS, XP, adoptGuest, chaptersDone, lessonPercent, focusTotal, levelOf, streakOf, todayOf, useStudy, weekOf, type StudyApi } from "@/lib/study";
 import { Icon } from "./icons";
 import { BRAND, FIRST_COURSES, LOBBY, NAV, PATH, PROJECT, TILES, TOOLS, TOOL_NAMES, type NavItem, type Tone, type Tool } from "./data";
 import { useFocusTimer, type FocusTimer } from "./useFocusTimer";
@@ -123,7 +125,10 @@ type Summary = ReturnType<typeof summary>;
 
 export default function StudentDashboard({ uid, name, email, photo, onLogout }: Props) {
   const study = useStudy(uid);
+  const router = useRouter();
   const sum = summary(study);
+  const chapters = chaptersDone(study.lessons);
+  const coursePct = Math.round(Object.values(study.lessons).reduce((n, l) => n + lessonPercent(l), 0) / CHAPTERS);
   const [dark, setDark] = usePref("dark");
   const [active, setActive] = useState("Dashboard");
   const [drawer, setDrawer] = useState(false);
@@ -230,6 +235,7 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
     else if (p.target) go(p.target);
   };
   const openNav = (item: NavItem) => {
+    if (item.href) return router.push(item.href);
     if (item.children) return setExpanded((v) => (v === item.label ? null : item.label));
     if (item.target) setActive(item.label);
     open(item);
@@ -412,10 +418,10 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
             </nav>
             <div className="sd-pro">
               <Art file="rocket.webp" />
-              <h2>Python opens first</h2>
-              <p>Get ready with {QUESTIONS.length} quick questions.</p>
-              <button onClick={() => openTool("practice")}>
-                Start now <Icon name="arrow" />
+              <h2>Python course</h2>
+              <p>21 short chapters in Hindi and English, with a certificate.</p>
+              <button onClick={() => router.push("/courses/python")}>
+                {chapters ? "Continue" : "Start now"} <Icon name="arrow" />
               </button>
             </div>
           </aside>
@@ -463,15 +469,15 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
                   <span className="sd-py"><Art file="python.svg" alt="Python" /></span>
                   <div>
                     <h3>Python</h3>
-                    <p>First course to open. Practise now.</p>
+                    <p>{chapters ? `${chapters} of ${CHAPTERS} chapters done` : "21 short chapters with a certificate"}</p>
                     <div className="sd-continue-foot">
                       <div>
-                        <small><b>{study.solved.length}</b> of {QUESTIONS.length} solved</small>
-                        <Bar value={sum.solved} label="Python questions solved" />
+                        <small><b>{coursePct}%</b> of the course</small>
+                        <Bar value={coursePct} label="Python course progress" />
                       </div>
-                      <button className="sd-primary" onClick={() => openTool("practice")}>
-                        <Icon name="play" /> Practise
-                      </button>
+                      <Link className="sd-primary" href="/courses/python">
+                        <Icon name="play" /> {chapters ? "Continue" : "Start"}
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -545,7 +551,7 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
                           <CourseMark course={c} />
                           <b>{c.name}</b>
                           <small>{c.level}</small>
-                          <span className={`cc-status ${c.status === "first" ? "is-first" : ""}`}>{statusText(c)}</span>
+                          <span className={`cc-status ${c.status === "open" ? "is-first" : ""}`}>{statusText(c)}</span>
                         </button>
                         <SaveButton course={c} study={study} />
                       </article>
@@ -573,7 +579,7 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
               </Card>
             </div>
 
-            <Card id="catalog" title="All Courses" className="sd-catalog" icon={<Icon name="cap" className="sd-hi" />} action={<span className="sd-count">Coming soon, languages first</span>}>
+            <Card id="catalog" title="All Courses" className="sd-catalog" icon={<Icon name="cap" className="sd-hi" />} action={<span className="sd-count">Python is open now</span>}>
               <CourseCatalog study={study} onPractice={() => openTool("practice")} />
             </Card>
 
@@ -602,15 +608,15 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
                   <div className="sd-paper">
                     <b><Art file="logo.webp" className="sd-logo" /> {BRAND.name}</b>
                     <span>Certificate of Completion</span>
-                    <strong>Your name here</strong>
+                    <strong>{study.cert?.name ?? "Your name here"}</strong>
                     <i />
                     <Icon name="award" />
                   </div>
                   <div>
-                    <p>Clear the Hackers Lobby to earn your first one.</p>
-                    <button onClick={() => openTool("lobby")}>
-                      <Icon name="terminal" /> See how
-                    </button>
+                    <p>{study.cert ? "Python course completed." : "Finish the Python course to earn your first one."}</p>
+                    <Link href={study.cert ? "/courses/python/certificate" : "/courses/python"}>
+                      <Icon name="award" /> {study.cert ? "Open it" : "See how"}
+                    </Link>
                   </div>
                 </div>
               </Card>

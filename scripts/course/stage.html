@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@import url(/node_modules/@fontsource/mukta/600.css); @import url(/node_modules/@fontsource/mukta/800.css);
+@font-face{font-family:Geist;src:url(/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2);font-weight:100 900}
+@font-face{font-family:GeistMono;src:url(/node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;font-family:Geist,Mukta,sans-serif;color:#0b1437;background:radial-gradient(900px 520px at 88% -8%,#cfe4ff,transparent 70%),radial-gradient(760px 520px at -6% 108%,#dff3ff,transparent 70%),#f7faff;position:relative}
+#top{position:absolute;left:44px;right:44px;top:26px;height:46px;display:flex;align-items:center;gap:14px;font-size:23px;font-weight:700}
+#top img{height:40px}#top b{color:#1a7cf5}#dots{margin-left:auto;display:flex;gap:9px}#dots i{width:46px;height:8px;border-radius:4px;background:#d6e2f6}#dots i.on{background:#1a7cf5}
+#code{position:absolute;left:44px;top:92px;width:600px;height:476px;border-radius:26px;background:#0a1230;box-shadow:0 30px 60px -28px #0a1f66aa;overflow:hidden;color:#e9f0ff}
+#bar{height:46px;display:flex;align-items:center;gap:8px;padding:0 20px;background:#121c45;font:500 17px GeistMono;color:#93a7dc}#bar i{width:13px;height:13px;border-radius:50%}
+#lines{padding:16px 0;font:500 23px/36px GeistMono,monospace}#lines p{padding:0 22px 0 60px;position:relative;white-space:pre;transition:none}#lines p u{position:absolute;left:20px;text-decoration:none;color:#46568f}
+#lines p.hl{background:#1a7cf53d;box-shadow:inset 5px 0 #38a1ff}#lines p.dim{opacity:.5}
+.kw{color:#ff8fc0}.st{color:#8df0b4}.nu{color:#ffce73}.fn{color:#6fc6ff}.cm{color:#7f8fc4}
+#cur{display:inline-block;width:12px;height:26px;background:#6fc6ff;vertical-align:-5px}
+#out{position:absolute;left:0;right:0;bottom:0;background:#060b20;border-top:2px solid #1d2a61;padding:11px 22px 14px;font:500 22px/30px GeistMono,monospace}#out span{display:block;font:600 15px/22px Geist,Mukta;color:#7f93cf}#out p{white-space:pre;color:#8df0b4}
+#vis{position:absolute;left:672px;top:92px;width:564px;height:476px;border-radius:26px;background:#fff;box-shadow:0 26px 54px -30px #1650c866;border:1px solid #e2ebfa;display:grid;place-items:center;overflow:hidden}
+#vis>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:26px}
+#cap{position:absolute;left:44px;right:44px;bottom:30px;min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;line-height:1.32;font-weight:600;text-wrap:balance}
+body.hi #cap{font-family:Geist,Mukta;font-size:31px}
+#intro{position:absolute;inset:0;background:linear-gradient(125deg,#0a4bff,#0a7bff 52%,#19b8ff);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 100px;gap:18px}
+#intro span{font-size:30px;font-weight:700;color:#cfe7ff}#intro h1{font-size:78px;line-height:1.12;font-weight:800;letter-spacing:-.02em;max-width:830px;text-wrap:balance}body.hi #intro h1{letter-spacing:0;line-height:1.25;font-size:70px}
+#intro img{position:absolute;right:88px;top:50%;width:230px;margin-top:-115px;padding:36px;border-radius:54px;background:#fff}
+/* pictures */
+.box{border:3px solid #1a7cf5;border-radius:18px;background:#eef5ff;font:600 27px GeistMono,Mukta,monospace;padding:14px 22px;text-align:center;white-space:pre}
+.lbl{font-size:22px;font-weight:700;color:#47527a}.row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.jar{display:grid;justify-items:center;gap:0;min-width:190px}.jar b{font:700 24px GeistMono;color:#fff;background:#1a7cf5;border-radius:14px 14px 0 0;padding:9px 26px;min-width:100%;text-align:center}.jar div{border:3px solid #1a7cf5;border-top:0;border-radius:0 0 22px 22px;background:#eef5ff;font:600 32px GeistMono;padding:26px 24px;min-width:100%;text-align:center}
+.cell{display:grid;justify-items:center;gap:8px}.cell div{min-width:70px;height:78px;padding:0 13px;border-radius:16px;border:3px solid #bdd4f8;background:#f5f9ff;display:grid;place-items:center;font:600 26px GeistMono}.cell.on div{border-color:#ff9f1c;background:#fff4df}.cell span{font:600 19px GeistMono;color:#7081ad}
+.pair{display:grid;grid-template-columns:auto 44px auto;align-items:center;width:100%;justify-content:center}.pair .k{border-color:#7c3aed;background:#f4eeff}.pair i{height:4px;background:#b7c6e6;border-radius:2px;margin:0 6px}
+.chain{gap:0}.chain .box{min-width:290px}.chain .on{background:#1a7cf5;color:#fff}.arr{width:4px;height:30px;background:#8db8f5;position:relative}.arr:after{content:"";position:absolute;left:-7px;bottom:-3px;border:9px solid transparent;border-top:12px solid #8db8f5;border-bottom:0}
+.mach{background:linear-gradient(#7c3aed,#5b21d6);color:#fff;border:0;font-size:31px;padding:34px 40px;border-radius:24px;min-width:270px;box-shadow:0 16px 30px -14px #5b21d6}.good{border-color:#16a34a;background:#e9fbf0;color:#0c6b34}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;width:100%}.flow .q{grid-column:1/3;border-color:#ff9f1c;background:#fff4df;border-radius:60px;padding:22px}.flow .way{display:grid;justify-items:center;gap:10px}.flow .way .box{min-width:200px;border-color:#cfdaf0;background:#f6f8fd;color:#8794b8}.flow .way.on .box{border-color:#16a34a;background:#e9fbf0;color:#0c6b34}.flow .way.on .lbl{color:#16a34a}
+.pill{width:92px;height:92px;border-radius:50%;border:4px solid #bdd4f8;display:grid;place-items:center;font:700 32px GeistMono;background:#f5f9ff}.pill.done{border-color:#16a34a;background:#e9fbf0;color:#0c6b34}.pill.now{border-color:#ff9f1c;background:#fff4df}
+.tree .box{min-width:250px}.kids{display:flex;gap:18px}.kids .box{min-width:0;border-color:#bdd4f8}.kids .on{border-color:#16a34a;background:#e9fbf0}
+</style>
+<div id="top"><img src="/public/logo-mark.png"><span id="ttl"></span><div id="dots"></div></div>
+<div id="code"><div id="bar"><i style="background:#ff6058"></i><i style="background:#ffbd2e"></i><i style="background:#29c940"></i>&nbsp; main.py</div><div id="lines"></div><div id="out"></div></div>
+<div id="vis"></div><div id="cap"></div>
+<div id="intro"><span id="chn"></span><h1 id="h1"></h1><img src="/public/courses/python.svg"></div>
+<script>
+const $=id=>document.getElementById(id), E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)}, lin=x=>Math.max(0,Math.min(1,x));
+const KW=/^(def|return|class|if|elif|else|for|while|in|and|or|not|import|from|as|with|try|except|yield|True|False|None|break|continue|lambda)$/;
+const FN=/^(print|input|int|float|str|type|len|range|open|next|list)$/;
+function paint(s){return s.replace(/(#.*$)|([fr]?"[^"]*"?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([^])/g,(m,c,q,n,w)=>c?`<span class=cm>${E(m)}</span>`:q?`<span class=st>${E(m)}</span>`:n?`<span class=nu>${m}</span>`:w&&KW.test(w)?`<span class=kw>${m}</span>`:w&&FN.test(w)?`<span class=fn>${m}</span>`:E(m))}
+let C,L,S,src,T;
+const NAME={en:['Chapter','Output','Yes','No','Finished'],hi:['Chapter','Output','हाँ','नहीं','पूरा हुआ']};
+window.setup=(c,lang,starts)=>{C=c;L=lang;S=[...starts,14.75];src=c.code.split('\n');T=NAME[lang];const i=lang=='hi'?1:0;document.body.className=lang;
+ $('ttl').innerHTML=`<b>Python</b> &nbsp;${E(c.title[i])}`;$('chn').textContent=`Python · ${T[0]} ${c.n}`;$('h1').textContent=c.title[i];
+ $('dots').innerHTML=c.steps.map(()=>'<i></i>').join('');
+ let top=0;C.show=c.steps.map((s,k)=>{top=Math.max(top,0,...s.lines);return k==c.steps.length-1?src.length:top});
+ // short programs get bigger letters, long ones smaller
+ const n=src.length,fs=n>11?18.5:n>7?21:24,lh=n>11?23.5:n>7?32:39;$('lines').style.font=`500 ${fs}px/${lh}px GeistMono,monospace`;$('lines').style.padding=n>11?'8px 0':'16px 0';
+ $('out').style.font=`500 ${n>7?17:21}px/${n>7?22:28}px GeistMono,monospace`;};
+const key=(v,x)=>v?JSON.stringify(v).includes(JSON.stringify(x)):false;
+function pic(k,t){const v=C.steps[k].vis,p=k?C.steps[k-1].vis:null,same=p&&p[0]==v[0];
+ let j=0;const pop=(x,h)=>{const a=same&&key(p,x)?1:ease((t-.1-.22*j++)/.42);return h.replace('<div',`<div style="opacity:${a.toFixed(3)};transform:scale(${(.72+.28*a).toFixed(3)})"`)};
+ const w=v[0],a=v.slice(1);
+ if(w=='vars')return `<div><div class=row style="gap:26px">${a[0].map(([n,x])=>pop([n,x],`<div class=jar><b>${E(n)}</b><div>${E(x)}</div></div>`)).join('')}</div></div>`;
+ if(w=='cells'){const big=a[1].length>5;return `<div><div class=lbl style="font-family:GeistMono">${E(a[0])}</div><div class=row style="gap:${big?7:12}px">${a[1].map((x,i)=>pop(x,`<div class="cell ${a[2].includes(i)&&t>.55?'on':''}"><div style="${big?'min-width:66px;':''}${a[1].join('').length>14?'font-size:21px':''}">${E(x)}</div><span>${i}</span></div>`)).join('')}</div></div>`}
+ if(w=='pairs')return `<div style="gap:16px">${a[0].map(([n,x])=>pop([n,x],`<div class=pair><div class="box k" style="${(n+x).length>26?'font-size:18px':(n+x).length>17?'font-size:23px':''}">${E(n)}</div><i></i><div class=box style="${(n+x).length>26?'font-size:18px':(n+x).length>17?'font-size:23px':''}">${E(x)}</div></div>`)).join('')}</div>`;
+ if(w=='chain')return `<div class=chain>${a[0].map((x,i)=>{const on=i<=Math.floor(ease((t-.7)/1.4)*(a[1]+.01))&&t>.7;return (i?'<div class=arr style="margin:5px 0"></div>':'')+pop(x,`<div class="box ${on?'on':''}">${E(x)}</div>`)}).join('')}</div>`;
+ if(w=='machine'){const s1=ease((t-.1)/.4),s2=ease((t-.45)/.4),s3=ease((t-1.25)/.45),q=lin((t-.85)/.4);return `<div style="gap:0"><div class=box style="opacity:${s1.toFixed(3)}">${E(a[0])}</div><div class=arr style="margin:7px 0 12px;opacity:${s2.toFixed(3)}"></div><div class="box mach" style="opacity:${s2.toFixed(3)};transform:scale(${(.8+.2*s2+.05*Math.sin(q*Math.PI)).toFixed(3)})">${E(a[1])}</div><div class=arr style="margin:7px 0 12px;opacity:${s3.toFixed(3)}"></div><div class="box good" style="opacity:${s3.toFixed(3)};transform:scale(${(.7+.3*s3).toFixed(3)});${a[2].length>18?'font-size:22px':''}">${E(a[2])}</div></div>`}
+ if(w=='flow'){const s1=ease((t-.1)/.4),s2=ease((t-.5)/.4),on=t>1.2;return `<div><div class=flow><div class="box q" style="opacity:${s1.toFixed(3)}">${E(a[0])}</div>${[0,1].map(i=>`<div class="way ${on&&a[3]==i?'on':''}" style="opacity:${s2.toFixed(3)}"><div class=arr></div><div class=lbl>${T[2+i]}</div><div class=box style="${a[1+i].length>10?'font-size:22px':''}">${E(a[1+i])}</div></div>`).join('')}</div></div>`}
+ if(w=='loop'){const from=same?p[3]:0,now=Math.min(a[2],from+Math.floor(lin((t-.5)/1.9)*(a[2]-from+.999)));return `<div>${pop(a[0],`<div class="box" style="border-color:#7c3aed;background:#f4eeff;border-radius:50px;padding:18px 34px">${E(a[0])}</div>`)}<div class=row style="gap:20px">${a[1].map((x,i)=>pop(x,`<div class="pill ${i<now?'done':i==now?'now':''}">${E(x)}</div>`)).join('')}</div></div>`}
+ if(w=='tree')return `<div class=tree style="gap:0">${pop(a[0],`<div class="box mach" style="padding:24px">${E(a[0])}</div>`)}<div class=arr style="margin:8px 0 12px"></div><div class=kids>${a[1].map((x,i)=>pop(x,`<div class="box ${i==a[2]?'on':''}">${E(x)}</div>`)).join('')}</div></div>`;
+ return ''}
+window.seek=t=>{
+ let k=0;for(let i=1;i<C.steps.length;i++)if(t>=S[i]-.12)k=i;const u=t-S[k]+.12,st=C.steps[k];
+ const io=ease((t-.72)/.42);$('intro').style.cssText=t>1.2?'display:none':`transform:translateY(${(-io*720).toFixed(1)}px)`;
+ $('h1').style.transform=`translateY(${((1-ease((t+.25)/.5))*24).toFixed(1)}px)`;
+ [...$('dots').children].forEach((d,i)=>d.className=i<=k?'on':'');
+ // typing: new lines of this step appear letter by letter
+ const had=k?C.show[k-1]:0,has=C.show[k],fresh=src.slice(had,has).join('\n'),type=Math.min(1.5,.35+fresh.length*.024),n=Math.floor(lin((u-.05)/type)*fresh.length);
+ const txt=src.slice(0,had).concat(fresh?fresh.slice(0,n).split('\n'):[]);const typing=n<fresh.length;
+ if(!has)$('lines').innerHTML='<p><u>1</u><i id=cur></i></p>';else $('lines').innerHTML=txt.map((s,i)=>{const no=i+1,hl=st.lines.includes(no)&&!typing,dim=st.lines.length&&!typing&&!hl;return `<p class="${hl?'hl':dim?'dim':''}"><u>${no}</u>${paint(s)||' '}${typing&&i==txt.length-1?'<i id=cur></i>':''}</p>`}).join('');
+ // output
+ const prev=k?C.steps[k-1].out:0,start=(typing?99:0)+type+.25,o=prev+Math.max(0,Math.min(st.out-prev,Math.floor((u-start)/.4)+1));
+ $('out').style.display=o?'':'none';$('out').innerHTML=`<span>${T[1]}</span>`+C.out.slice(0,o).map(x=>`<p>${E(x)||' '}</p>`).join('');
+ $('vis').innerHTML=pic(k,u);
+ const c=ease(u/.3);$('cap').textContent=st.say[L=='hi'?1:0];$('cap').style.opacity=c.toFixed(2);
+ return document.body.innerHTML.length+'|'+(document.body.innerHTML)};
+document.fonts.load('600 20px Mukta','हि').then(()=>Promise.all([document.fonts.load('800 20px Mukta','हि'),document.fonts.load('600 20px Geist'),document.fonts.load('500 20px GeistMono')])).then(()=>document.title='ready');
+</script>

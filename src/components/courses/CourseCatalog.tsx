@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import Sheet from "@/components/study/Sheet";
 import { COURSES, COURSE_GROUPS, courseById, statusText, type Course } from "@/lib/courses";
@@ -38,17 +39,18 @@ export function CourseSheet({ course, study, onClose, onPractice }: { course: Co
   return (
     <Sheet title={course.name} onClose={onClose} mark={<CourseMark course={course} />}>
       <p className="cc-line">
-        <span className={`cc-status ${course.status === "first" ? "is-first" : ""}`}>{statusText(course)}</span>
+        <span className={`cc-status ${course.status === "open" ? "is-first" : ""}`}>{statusText(course)}</span>
         {course.level} · {course.group}
       </p>
       <h3 className="cc-h3">What you will learn</h3>
       <ol className="cc-topics">
         {course.topics.map((t) => <li key={t}>{t}</li>)}
       </ol>
-      {course.status === "first" && onPractice && (
-        <button className="st-primary" onClick={onPractice}>Practise Python now</button>
+      {course.status === "open" && <Link className="st-primary" href={`/courses/${course.id}`}>Start the free course</Link>}
+      {course.status === "open" && onPractice && (
+        <button className="st-second" onClick={onPractice}>Practise one question</button>
       )}
-      <button className={course.status === "first" && onPractice ? "st-second" : "st-primary"} aria-pressed={on} onClick={() => study.toggleSaved(course.id)}>
+      <button className={course.status === "open" ? "st-second" : "st-primary"} aria-pressed={on} onClick={() => study.toggleSaved(course.id)}>
         {on ? "Saved to your list" : "Save to my list"}
       </button>
     </Sheet>
@@ -99,7 +101,7 @@ export default function CourseCatalog({ study, onPractice }: { study: StudyApi; 
             <button className="cc-card" onClick={() => setOpen(c.id)}>
               <CourseMark course={c} />
               <b>{c.name}</b>
-              <span className={`cc-status ${c.status === "first" ? "is-first" : ""}`}>{statusText(c)}</span>
+              <span className={`cc-status ${c.status === "open" ? "is-first" : ""}`}>{statusText(c)}</span>
             </button>
             <SaveButton course={c} study={study} />
           </li>

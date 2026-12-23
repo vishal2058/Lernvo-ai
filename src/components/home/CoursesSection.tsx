@@ -20,7 +20,7 @@ export default function CoursesSection() {
           <Heading
             eyebrow="All courses"
             title="Every technology, in one place"
-            sub={`${COURSES.length} courses are on the way. Languages come first, starting with Python. Tap a course to see what it covers.`}
+            sub={`Python is open now, in Hindi and English. ${COURSES.length - 1} more courses are on the way. Tap a course to see what it covers.`}
           />
           <div className="mt-10">
             <CourseCatalog study={study} onPractice={toPractice} />

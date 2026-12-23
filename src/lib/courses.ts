@@ -9,7 +9,7 @@ export type Course = {
   level: "Beginner" | "Intermediate" | "Advanced";
   topics: string[];
   group: string;
-  status: "first" | "soon";
+  status: "open" | "soon";
 };
 
 type Row = [name: string, iconOrShort: string, level: "B" | "I" | "A", topics: string];
@@ -173,10 +173,10 @@ export const COURSES: Course[] = GROUPS.flatMap((g) =>
       level: LEVELS[level],
       topics: topics.split("|"),
       group: g.name,
-      status: name === "Python" ? "first" : "soon",
+      status: name === "Python" ? "open" : "soon",
     };
   })
 );
 export const COURSE_GROUPS = GROUPS.map((g) => g.name);
 export const courseById = (id: string) => COURSES.find((c) => c.id === id);
-export const statusText = (c: Course) => (c.status === "first" ? "Opening first" : "Coming soon");
+export const statusText = (c: Course) => (c.status === "open" ? "Open now" : "Coming soon");
