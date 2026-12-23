@@ -12,12 +12,26 @@ const watchHash = (cb: () => void) => {
 export default function ConnectForm({ topics, email, phone, whatsapp, words }: { topics: string[]; email: string; phone: string; whatsapp: string; words: { college: string; company: string } }) {
   const hash = useSyncExternalStore(watchHash, () => window.location.hash, () => "");
   const company = hash === "#companies";
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<"" | "busy" | "saved" | "mail" | "error">("");
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const get = (k: string) => String(f.get(k) ?? "").trim();
+    setSent("busy");
+    try {
+      const r = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ company, ...Object.fromEntries(["name", "post", "place", "phone", "topic", "count", "website"].map((k) => [k, get(k)])) }) });
+      const j = await r.json();
+      if (j.ok) {
+        form.reset();
+        return setSent("saved");
+      }
+      if (!j.off) return setSent("error");
+    } catch {
+      return setSent("error");
+    }
+    // The private storage is not connected: write an email instead.
     const lines = [
       `Name: ${get("name")}`,
       `Post: ${get("post")}`,
@@ -28,7 +42,7 @@ export default function ConnectForm({ topics, email, phone, whatsapp, words }: {
     ];
     const subject = `Workshop request from ${get("place")}`;
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-    setSent(true);
+    setSent("mail");
   };
 
   return (
@@ -92,11 +106,14 @@ export default function ConnectForm({ topics, email, phone, whatsapp, words }: {
             <span data-wk="count">{company ? "Number of people" : "Number of students"}</span>
             <input name="count" type="number" min={1} inputMode="numeric" />
           </label>
-          <button className="wk-btn full">
+          <input name="website" className="wk-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <button className="wk-btn full" disabled={sent === "busy"}>
             Send Request <Ico name="arrow" />
           </button>
           <p role="status" data-wk="status">
-            {sent ? `Your email app should open with the request ready to send. If it does not, write to ${email}.` : ""}
+            {sent === "saved" ? "Thank you. We have your request and will call you soon."
+              : sent === "mail" ? `Your email app should open with the request ready to send. If it does not, write to ${email}.`
+              : sent === "error" ? `That did not work. Check the phone number and try again, or write to ${email}.` : ""}
           </p>
         </form>
       </div>

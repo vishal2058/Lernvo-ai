@@ -12,7 +12,7 @@ import { QUESTIONS, TOPICS, type Topic } from "@/lib/pythonQuiz";
 import { CHAPTERS } from "@/lib/python-course/info";
 import { GOALS, XP, adoptGuest, chaptersDone, lessonPercent, focusTotal, levelOf, streakOf, todayOf, useStudy, weekOf, type StudyApi } from "@/lib/study";
 import { Icon } from "./icons";
-import { BRAND, FIRST_COURSES, LOBBY, NAV, PATH, PROJECT, TILES, TOOLS, TOOL_NAMES, type NavItem, type Tone, type Tool } from "./data";
+import { BRAND, FIRST_COURSES, GAMES, LOBBY, NAV, PATH, PROJECT, TILES, TOOLS, TOOL_NAMES, type NavItem, type Tone, type Tool } from "./data";
 import { useFocusTimer, type FocusTimer } from "./useFocusTimer";
 import "./dashboard.css";
 
@@ -324,7 +324,7 @@ export default function StudentDashboard({ uid, name, email, photo, admin, onLog
           </form>
 
           <div className="sd-actions">
-            <button className="sd-ai" onClick={() => openTool("lobby")}>
+            <button className="sd-ai" hidden={!GAMES} onClick={() => openTool("lobby")}>
               <Icon name="terminal" /> <span>{LOBBY.name}</span>
             </button>
             <button
@@ -670,7 +670,7 @@ export default function StudentDashboard({ uid, name, email, photo, admin, onLog
         <nav className="sd-tabs" aria-label="Quick links">
           <button className={view === "home" ? "is-on" : ""} onClick={() => go("top")}><Icon name="home" /> Home</button>
           <button className={view === "catalog" ? "is-on" : ""} onClick={() => go("catalog")}><Icon name="cap" /> Courses</button>
-          <button className="sd-tab-lobby" onClick={() => openTool("lobby")}><i><Icon name="terminal" /></i> Lobby</button>
+          <button className="sd-tab-lobby" hidden={!GAMES} onClick={() => openTool("lobby")}><i><Icon name="terminal" /></i> Lobby</button>
           <button className={view === "tasks" ? "is-on" : ""} onClick={() => go("tasks")}><Icon name="clipcheck" /> Tasks</button>
           <button onClick={() => setDrawer(true)} aria-expanded={drawer}><Icon name="menu" /> Menu</button>
         </nav>
@@ -783,7 +783,7 @@ function Focus({ timer }: { timer: FocusTimer }) {
       {state === "done" ? (
         <>
           <p>{minutes} minutes done. +{minutes * XP.minute} XP. Time for a short break.</p>
-          <Link href="/play" className="st-primary">Play a quick game</Link>
+          {GAMES && <Link href="/play" className="st-primary">Play a quick game</Link>}
           <button className="st-second" onClick={timer.start}>Start again</button>
         </>
       ) : (
@@ -837,7 +837,7 @@ function PhoneHome({ name, sum, timer, onOpen }: { name: string; sum: Summary; t
         <i><Icon name="play" /></i>
       </button>
 
-      <button className="sd-ph-lobby" onClick={() => onOpen({ tool: "lobby" })}>
+      <button className="sd-ph-lobby" hidden={!GAMES} onClick={() => onOpen({ tool: "lobby" })}>
         <span className="sd-lobby-icon"><Icon name="terminal" /></span>
         <span>
           <b>{LOBBY.name}</b>

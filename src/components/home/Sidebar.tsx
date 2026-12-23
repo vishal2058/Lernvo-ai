@@ -5,13 +5,14 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { isOpen } from "@/lib/content/open";
 import { useAuth } from "@/components/AuthProvider";
 import { Icon } from "./Icons";
 import { usePref } from "./prefs";
 
 type Ico = (p: { className?: string }) => React.ReactNode;
 
-const NAV: [string, string, Ico][] = [
+const ALL: [string, string, Ico][] = [
   ["Home", "#top", Icon.home],
   ["AI Workshops", "/workshops", Icon.layers],
   ["Courses", "/courses", Icon.book],
@@ -19,6 +20,7 @@ const NAV: [string, string, Ico][] = [
   ["For Companies", "#companies", Icon.building],
   ["FAQ", "#questions", Icon.clipboard],
 ];
+const NAV = ALL.filter(([, href]) => isOpen(href));
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -219,7 +221,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             <button
               onClick={() => go("/play")}
               style={{ transitionDelay: open ? `${80 + NAV.length * 35}ms` : "0ms" }}
-              className={`sb-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15.5px] font-medium transition hover:bg-white/15 ${open ? "on" : ""}`}
+              className={`sb-item group ${isOpen("/play") ? "flex" : "hidden"} w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15.5px] font-medium transition hover:bg-white/15 ${open ? "on" : ""}`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/12 ring-1 ring-white/15 transition group-hover:scale-110">
                 <Icon.gamepad className="h-[18px] w-[18px]" />

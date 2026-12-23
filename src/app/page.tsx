@@ -9,7 +9,7 @@ import { Ico } from "@/components/front/Icons";
 import { Colleges, Companies, LatestPosts, Team, Testimonials } from "@/components/front/Proof";
 import { faqPage, ORG_ID, organization, website } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { longDate, SITE, WORKSHOPS, type FrontIcon, type Workshop } from "@/lib/content";
+import { CONTROL, longDate, SITE, WORKSHOPS, type FrontIcon, type Workshop } from "@/lib/content";
 
 const { title: TITLE, description: DESCRIPTION } = SITE.seo;
 
@@ -59,7 +59,7 @@ const schema = [
       areaServed: { "@type": "City", name: "Pune" },
       audience: { "@type": "EducationalAudience", educationalRole: "student" },
     })),
-  ...(SITE.faq.length ? [faqPage(SITE.faq.map((f) => [f.question, f.answer]))] : []),
+  ...(CONTROL.front.faq && SITE.faq.length ? [faqPage(SITE.faq.map((f) => [f.question, f.answer]))] : []),
 ];
 
 /** Workshops are on this page. Python needs a student account. */
@@ -95,6 +95,7 @@ function When({ w }: { w: Workshop }) {
 export default function Home() {
   const [lead, ...rest] = WORKSHOPS;
   const { hero, why, proof } = SITE;
+  const on = CONTROL.front;
   return (
     <FrontPage at="/" form schema={schema}>
         <section className="wk-hero">
@@ -127,6 +128,7 @@ export default function Home() {
           </div>
         </section>
 
+        {on.promises && (
         <ul className="wk-wrap wk-strip">
           {SITE.promises.map(({ icon, label }) => (
             <li key={label}>
@@ -134,7 +136,9 @@ export default function Home() {
             </li>
           ))}
         </ul>
+        )}
 
+        {on.skills && (
         <section id="skills" className="wk-sec first">
           <div className="wk-wrap">
             <h2 className="wk-h2 mid">
@@ -152,7 +156,9 @@ export default function Home() {
             </ul>
           </div>
         </section>
+        )}
 
+        {on.workshops && (
         <section id="workshops" className="wk-sec">
           <div className="wk-wrap">
             <h2 className="wk-h2 mid">
@@ -210,7 +216,9 @@ export default function Home() {
             </p>
           </div>
         </section>
+        )}
 
+        {on.proof && (
         <section className="wk-sec near">
           <div className="wk-wrap wk-proof">
             <div>
@@ -230,11 +238,13 @@ export default function Home() {
             </ul>
           </div>
         </section>
+        )}
 
         <Colleges />
         <Testimonials />
         <Companies />
 
+        {on.courses && (
         <section className="wk-wrap" aria-labelledby="see-how">
           <div className="wk-card wk-see">
             <CourseLink href="/courses" className="wk-play" label="Explore the courses">
@@ -251,12 +261,13 @@ export default function Home() {
             </CourseLink>
           </div>
         </section>
+        )}
 
         <Connect />
         <Team />
         <LatestPosts />
 
-        {SITE.faq.length > 0 && (
+        {on.faq && SITE.faq.length > 0 && (
         <section id="questions" className="wk-sec last">
           <div className="wk-wrap wk-faq">
             <h2 className="wk-h2">

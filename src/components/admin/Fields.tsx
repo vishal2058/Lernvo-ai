@@ -126,7 +126,7 @@ function One({ f, value, onChange }: { f: Field; value: unknown; onChange: (v: u
   if (f.t === "keep") return null;
   if (f.t === "group")
     return (
-      <details className="ad-group">
+      <details className="ad-group" open={f.open}>
         <summary>{f.label}</summary>
         <Form fields={f.fields!} value={(value ?? {}) as Data} onChange={onChange} />
       </details>

@@ -19,7 +19,9 @@ async function googleKeys() {
 
 const part = (s: string) => JSON.parse(Buffer.from(s, "base64url").toString("utf8"));
 
-async function readToken(token: string): Promise<{ email?: string; email_verified?: boolean } | null> {
+export type Who = { sub: string; name?: string; email?: string; email_verified?: boolean };
+
+async function readToken(token: string): Promise<Who | null> {
   const bits = token.split(".");
   if (bits.length !== 3) return null;
   try {
@@ -38,13 +40,30 @@ async function readToken(token: string): Promise<{ email?: string; email_verifie
   }
 }
 
+/** The logged-in student behind a request, or null. */
+export async function whoIs(request: Request): Promise<Who | null> {
+  const token = /^Bearer (\S+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
+  return token ? readToken(token) : null;
+}
+
+export const isAdminEmail = (email?: string) => createHash("sha256").update((email ?? "").trim().toLowerCase()).digest("hex") === ADMIN;
+
+/** Forms and counters are only for pages of this website. */
+export function fromElsewhere(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try {
+    return new URL(origin).host !== request.headers.get("host");
+  } catch {
+    return true;
+  }
+}
+
 /** null when the request comes from the admin, otherwise the answer to send back. */
 export async function notAdmin(request: Request): Promise<Response | null> {
-  const token = /^Bearer (\S+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
-  const who = token ? await readToken(token) : null;
+  const who = await whoIs(request);
   if (!who) return answer({ error: "login", text: "Please log in again." }, 401);
-  const mark = createHash("sha256").update((who.email ?? "").trim().toLowerCase()).digest("hex");
-  if (mark !== ADMIN) return answer({ error: "not-admin", text: "This account is not the admin." }, 403);
+  if (!isAdminEmail(who.email)) return answer({ error: "not-admin", text: "This account is not the admin." }, 403);
   // Anyone can type an address when making a password account, so it only counts after it is proven.
   if (who.email_verified !== true) return answer({ error: "not-verified", text: "Log in with “Continue with Google” to open the admin panel." }, 403);
   return null;

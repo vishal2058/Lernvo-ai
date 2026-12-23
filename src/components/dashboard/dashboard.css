@@ -646,3 +646,5 @@ html.dark .sd .sd-level .sd-bar { background: rgba(255, 255, 255, .25); --fill: 
 @media (prefers-reduced-motion: reduce) {
   .sd *, .sd { animation: none !important; transition: none !important; }
 }
+
+.sd [hidden] { display: none !important; }

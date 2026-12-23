@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
+import { isOpen } from "@/lib/content/open";
 import { COURSES } from "@/lib/courses";
 import { Icon } from "./Icons";
 
@@ -24,7 +25,7 @@ const ITEMS: { t: string; k: string; href: string; group: string }[] = [
   { t: "Take a break (games)", k: "game play sniper racer arcade", href: "/play", group: "Platform" },
   { t: "Log in / Sign up", k: "login signup account", href: "/login", group: "Account" },
   ...COURSES.map((c) => ({ t: c.name, k: c.group, href: `/courses/${c.id}`, group: "Course" })),
-];
+].filter((x) => isOpen(x.href));
 
 export default function SearchDialog({ className, iconClass }: { className: string; iconClass: string }) {
   const [open, setOpen] = useState(false);

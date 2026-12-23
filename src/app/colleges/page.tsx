@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
 import { CollegeCard } from "@/components/front/Proof";
-import { COLLEGES, SITE } from "@/lib/content";
+import { CONTROL, COLLEGES, SITE } from "@/lib/content";
 import { breadcrumbs, OG_IMAGE, organization } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
 export default function CollegesPage() {
+  if (!CONTROL.pages.colleges) notFound();
   const schema = [
     organization,
     breadcrumbs([["Home", "/"], ["Colleges", "/colleges"]]),

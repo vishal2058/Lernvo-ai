@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { COLLEGES, COMPANIES, longDate, POSTS, TEAM, TESTIMONIALS, type College, type Post } from "@/lib/content";
+import { COLLEGES, COMPANIES, CONTROL, longDate, POSTS, TEAM, TESTIMONIALS, type College, type Post } from "@/lib/content";
 import { Ico } from "./Icons";
 
 // The parts that come only from the admin panel. Each one stays off the page until it has something in it.
@@ -14,7 +14,7 @@ function Logo({ src, name }: { src: string; name: string }) {
 }
 
 export function Testimonials() {
-  if (!TESTIMONIALS.length) return null;
+  if (!CONTROL.front.testimonials || !TESTIMONIALS.length) return null;
   return (
     <section id="testimonials" className="wk-sec near">
       <div className="wk-wrap">
@@ -53,7 +53,7 @@ export function CollegeCard({ c }: { c: College }) {
 }
 
 export function Colleges() {
-  if (!COLLEGES.length) return null;
+  if (!CONTROL.front.colleges || !COLLEGES.length) return null;
   return (
     <section id="visited" className="wk-sec near">
       <div className="wk-wrap">
@@ -78,7 +78,7 @@ export function Colleges() {
 }
 
 export function Companies() {
-  if (!COMPANIES.length) return null;
+  if (!CONTROL.front.companies || !COMPANIES.length) return null;
   return (
     <section id="partners" className="wk-sec near">
       <div className="wk-wrap">
@@ -100,7 +100,7 @@ export function Companies() {
 }
 
 export function Team() {
-  if (!TEAM.length) return null;
+  if (!CONTROL.front.team || !TEAM.length) return null;
   return (
     <section id="team" className="wk-sec near">
       <div className="wk-wrap">
@@ -141,7 +141,7 @@ export function PostCard({ p }: { p: Post }) {
 }
 
 export function LatestPosts() {
-  if (!POSTS.length) return null;
+  if (!CONTROL.front.blog || !POSTS.length) return null;
   return (
     <section id="blog" className="wk-sec near">
       <div className="wk-wrap">

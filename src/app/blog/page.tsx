@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
 import FrontPage from "@/components/front/FrontPage";
 import { PostCard } from "@/components/front/Proof";
-import { POSTS } from "@/lib/content";
+import { CONTROL, POSTS } from "@/lib/content";
 import { breadcrumbs, OG_IMAGE, organization } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
 export default function BlogPage() {
+  if (!CONTROL.pages.blog) notFound();
   const schema = [
     organization,
     breadcrumbs([["Home", "/"], ["Blog", "/blog"]]),

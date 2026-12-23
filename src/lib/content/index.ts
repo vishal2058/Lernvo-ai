@@ -1,5 +1,6 @@
 // Everything the admin panel saves, read once when the website is built.
 // Use this in server components only: it holds all lessons and articles.
+import controlJson from "../../../content/control.json";
 import collegesJson from "../../../content/colleges.json";
 import companiesJson from "../../../content/companies.json";
 import coursesJson from "../../../content/courses.json";
@@ -26,13 +27,16 @@ type Icons<T> = { [K in keyof T]: K extends "icon" ? FrontIcon : T[K] extends (i
 
 export const SITE = siteJson as unknown as Icons<typeof siteJson>;
 export const WORKSHOPS = workshopsJson as unknown as Workshop[];
-export const COLLEGES = collegesJson as unknown as College[];
+export const CONTROL = controlJson;
+const { pages } = CONTROL;
+// A page that is switched off is empty everywhere: no links, no address, not in Google.
+export const COLLEGES = pages.colleges ? (collegesJson as unknown as College[]) : [];
 export const COMPANIES = companiesJson as unknown as Company[];
 export const TESTIMONIALS = testimonialsJson as unknown as Testimonial[];
-export const PHOTOS = photosJson as unknown as Photo[];
+export const PHOTOS = pages.photos ? (photosJson as unknown as Photo[]) : [];
 export const TEAM = teamJson as unknown as Person[];
 /** Only the posts that are switched on, newest first. */
-export const POSTS = (postsJson as unknown as Post[]).filter((p) => p.show).sort((a, b) => b.date.localeCompare(a.date));
+export const POSTS = (pages.blog ? (postsJson as unknown as Post[]) : []).filter((p) => p.show).sort((a, b) => b.date.localeCompare(a.date));
 export const courseBody = (id: string) => (coursesJson as unknown as CourseBody[]).find((c) => c.id === id);
 
 export const longDate = (d: string) => (d ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`)) : "");

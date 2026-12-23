@@ -11,6 +11,8 @@ import Quiz from "./Quiz";
 import { useLearner } from "./useLearner";
 import { WORDS } from "./words";
 
+type Given = Certificate & { status: "waiting" | "approved" | "rejected" | "cancelled"; note: string };
+
 /** The last step: 21 questions, then a certificate with the learner's name. */
 export default function FinalTest({ items, lang }: { items: Item[]; lang: Lang }) {
   const w = WORDS[lang];
@@ -19,6 +21,25 @@ export default function FinalTest({ items, lang }: { items: Item[]; lang: Lang }
   const [result, setResult] = useState<{ score: number; wrong: number[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [rename, setRename] = useState(false);
+  const [server, setServer] = useState<Given | null | undefined>(undefined);
+  useEffect(() => {
+    if (!user) return;
+    let on = true;
+    user.getIdToken().then((t) => fetch("/api/certificate", { headers: { Authorization: `Bearer ${t}` } })).then((r) => r.json()).then((r) => on && setServer(r.certificate ?? null)).catch(() => on && setServer(null));
+    return () => {
+      on = false;
+    };
+  }, [user]);
+  /** Asks for the certificate. null: this website has no private storage yet. */
+  const ask = async (name: string, score: number): Promise<Given | null | "error"> => {
+    try {
+      const r = await fetch("/api/certificate", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user!.getIdToken()}` }, body: JSON.stringify({ name, score }) });
+      const j = await r.json();
+      return j.off ? null : (j.certificate ?? "error");
+    } catch {
+      return "error";
+    }
+  };
   const left = items.filter((c) => !study.lessons[c.slug]?.done);
 
   const start = async () => {
@@ -40,11 +61,20 @@ export default function FinalTest({ items, lang }: { items: Item[]; lang: Lang }
         <Link className="lk-text" href={courseHref(lang)}>{w.all}</Link>
       </section>
     );
-  if (study.cert && !rename) return <Show cert={study.cert} lang={lang} onEdit={() => setRename(true)} />;
-  if (study.exam >= PASS && !paper)
-    return <Name lang={lang} start={study.cert?.name ?? user.displayName ?? ""} score={study.exam} onSave={(name) => {
-      study.saveCertificate({ name, score: study.exam, date: study.cert?.date ?? new Date().toISOString(), id: certificateId(user.uid) });
+  // The admin decides about certificates. Until the private storage answers "off", its word counts.
+  if (server === undefined) return <section className="lk-card lk-gate"><span className="lk-spin" /></section>;
+  if (server && !rename)
+    return server.status === "approved" ? <Show cert={server} lang={lang} /> : <Waiting cert={server} lang={lang} onEdit={server.status === "cancelled" ? undefined : () => setRename(true)} />;
+  if (server === null && study.cert && !rename) return <Show cert={study.cert} lang={lang} onEdit={() => setRename(true)} />;
+  if (study.exam >= PASS && !paper && (server === null || rename))
+    return <Name lang={lang} start={(server?.name || study.cert?.name) ?? user.displayName ?? ""} score={study.exam} onSave={async (name) => {
+      const c = await ask(name, study.exam);
+      if (c === "error") return false;
+      if (c) setServer(c);
+      // No private storage yet: the certificate is made on this device, as before.
+      else study.saveCertificate({ name, score: study.exam, date: study.cert?.date ?? new Date().toISOString(), id: certificateId(user.uid) });
       setRename(false);
+      return true;
     }} />;
   if (left.length)
     return (
@@ -79,21 +109,23 @@ export default function FinalTest({ items, lang }: { items: Item[]; lang: Lang }
   );
 }
 
-function Name({ lang, start, score, onSave }: { lang: Lang; start: string; score: number; onSave: (name: string) => void }) {
+function Name({ lang, start, score, onSave }: { lang: Lang; start: string; score: number; onSave: (name: string) => Promise<boolean> }) {
   const w = WORDS[lang];
   const [name, setName] = useState(start);
+  const [state, setState] = useState<"" | "busy" | "error">("");
   return (
-    <form className="lk-card lk-gate" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave(name.trim().replace(/\s+/g, " ")); }}>
+    <form className="lk-card lk-gate" onSubmit={async (e) => { e.preventDefault(); if (name.trim().length < 2) return; setState("busy"); if (!(await onSave(name.trim().replace(/\s+/g, " ")))) setState("error"); }}>
       <h2>{w.passed}</h2>
       <p><b>{w.score}: {score} / {CHAPTERS}</b></p>
       <label>{w.nameT}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoComplete="name" /></label>
       <p>{w.nameP}</p>
-      <button className="lk-btn is-big">{w.nameB}</button>
+      {state === "error" && <p role="alert">{w.offline}</p>}
+      <button className="lk-btn is-big" disabled={state === "busy"}>{w.nameB}</button>
     </form>
   );
 }
 
-function Show({ cert, lang, onEdit }: { cert: Certificate; lang: Lang; onEdit: () => void }) {
+function Show({ cert, lang, onEdit }: { cert: Certificate; lang: Lang; onEdit?: () => void }) {
   const w = WORDS[lang];
   const [src, setSrc] = useState("");
   useEffect(() => {
@@ -112,7 +144,22 @@ function Show({ cert, lang, onEdit }: { cert: Certificate; lang: Lang; onEdit: (
         <a className="lk-btn is-big" href={src || undefined} download={`Lernvo-AI-Python-Certificate-${cert.name.replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")}.png`}>{w.download}</a>
         <button className="lk-btn is-big is-soft" onClick={() => window.print()}>{w.print}</button>
       </div>
-      <button className="lk-text" onClick={onEdit}>{w.edit}</button>
+      {onEdit && <button className="lk-text" onClick={onEdit}>{w.edit}</button>}
+    </section>
+  );
+}
+
+/** The certificate is not given yet: Lernvo AI is checking it, or said no. */
+function Waiting({ cert, lang, onEdit }: { cert: Given; lang: Lang; onEdit?: () => void }) {
+  const w = WORDS[lang];
+  const wait = cert.status === "waiting";
+  return (
+    <section className="lk-card lk-gate">
+      <h2>{wait ? w.waitT : w.noT}</h2>
+      <p>{wait ? w.waitP : cert.status === "cancelled" ? w.goneP : w.noP}</p>
+      {cert.note && <p><b>{cert.note}</b></p>}
+      <p>{cert.name}, {w.score}: {cert.score} / {CHAPTERS}</p>
+      {onEdit && <button className="lk-btn is-big is-soft" onClick={onEdit}>{wait ? w.edit : w.askAgain}</button>}
     </section>
   );
 }

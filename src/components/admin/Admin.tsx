@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { User } from "firebase/auth";
@@ -8,11 +8,33 @@ import { useAuth } from "@/components/AuthProvider";
 import { blank, checkPart, PARTS, partById, slugOf, type Part, type Problem } from "@/lib/content/schema";
 import { ApiError, call, upload, type Content, type Item, type Upload } from "./api";
 import { Form, Photos, Thumb } from "./Fields";
+import { AIcon, useLoad, type AdminIcon } from "./parts";
+import { Home, Visitors, type Overview } from "./Visits";
+import { OneStudent, Requests, Students } from "./People";
+import { Certificates } from "./Certificates";
 import "./admin.css";
 
 const DRAFT = "lernvo-admin-draft";
 type Draft = { base: Record<string, string>; changes: Record<string, unknown>; images: Upload[] };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/* The open screen lives in the address (/admin#students), so the Back button of a phone works. */
+const go = (to: string) => {
+  location.hash = to;
+};
+const listen = (f: () => void) => {
+  addEventListener("hashchange", f);
+  return () => removeEventListener("hashchange", f);
+};
+const useHash = () => decodeURIComponent(useSyncExternalStore(listen, () => location.hash.slice(1), () => ""));
+
+const SCREENS: { id: string; label: string; icon: AdminIcon }[] = [
+  { id: "home", label: "Home", icon: "home" },
+  { id: "requests", label: "Requests", icon: "requests" },
+  { id: "students", label: "Students", icon: "students" },
+  { id: "certificates", label: "Certificates", icon: "certificates" },
+  { id: "visitors", label: "Visitors", icon: "visitors" },
+];
 
 function Top({ children }: { children?: React.ReactNode }) {
   return (
@@ -39,11 +61,12 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
-/** Shown once, until the GitHub key is in Vercel. */
+/** Shown in the website screens until the GitHub key is in Vercel. */
 function Setup() {
   return (
-    <Notice title="Connect your GitHub, one time">
-      <p>You are the admin. The panel now needs a key, so it can save your changes in your GitHub project. Never send this key to anyone or paste it in a chat.</p>
+    <section className="ad-card ad-setup">
+      <h2>Connect your GitHub, one time</h2>
+      <p>To change your website from here, the panel needs a key, so it can save your changes in your GitHub project. Never send this key to anyone or paste it in a chat.</p>
       <ol>
         <li>
           Open{" "}
@@ -57,7 +80,7 @@ function Setup() {
         <li>In Vercel, open your Lernvo project, then Settings, then Environment Variables. Add the name <code>GITHUB_CONTENT_TOKEN</code> and paste the key as the value. Save.</li>
         <li>In Vercel, open Deployments, press the three dots on the newest one and choose Redeploy. Then reload this page.</li>
       </ol>
-    </Notice>
+    </section>
   );
 }
 
@@ -84,7 +107,6 @@ export default function Admin() {
     };
   }, [user, loading, router, round]);
 
-  if (error?.code === "setup") return <Setup />;
   if (error?.code === "not-admin" || error?.code === "not-verified" || error?.code === "login")
     return (
       <Notice title={error.code === "not-admin" ? "This page is only for the admin" : "Please log in again"}>
@@ -100,22 +122,103 @@ export default function Admin() {
         </button>
       </Notice>
     );
-  if (error)
-    return (
-      <Notice title="The content could not be loaded">
-        <p>{error.message}</p>
-        <button className="ad-btn full" onClick={() => { setError(null); setRound(round + 1); }}>
-          Try again
-        </button>
-      </Notice>
-    );
-  if (!user || !content) return <div className="ad ad-wait" role="status">Loading your website…</div>;
-  return <Panel user={user} content={content} onLogout={logout} />;
+  if (!user || (!content && !error)) return <div className="ad ad-wait" role="status">Opening your panel…</div>;
+  return <Shell user={user} content={content} error={error} again={() => { setError(null); setRound(round + 1); }} onLogout={logout} />;
+}
+
+type Site = { changed: string[]; workshops: string[]; colleges: string[] };
+
+/** The frame around every screen: the side menu on a computer, the bottom menu on a phone. */
+function Shell({ user, content, error, again, onLogout }: { user: User; content: Content | null; error: ApiError | null; again: () => void; onLogout: () => Promise<void> }) {
+  const [screen, ...more] = (useHash() || "home").split("/");
+  const overview = useLoad<Overview>(user, "overview");
+  const [site, setSite] = useState<Site>({ changed: [], workshops: [], colleges: [] });
+  const main = useRef<HTMLElement>(null);
+  const inSite = screen === "website";
+  const part = inSite ? (more[0] ?? "") : "";
+  const place = [screen, ...more].join("/");
+
+  // Numbers in the menu are loaded again after each move between screens.
+  const { load } = overview;
+  const before = useRef(place);
+  useEffect(() => {
+    if (before.current === place) return;
+    before.current = place;
+    scrollTo(0, 0);
+    main.current?.focus({ preventScroll: true });
+    if (!inSite) void load();
+  }, [place, inSite, load]);
+
+  const count = (id: string) => (id === "requests" ? overview.data?.requests : id === "certificates" ? overview.data?.waiting : 0) || 0;
+  const name = (user.displayName || "Vishal").split(" ")[0];
+  return (
+    <div className="ad">
+      <Top>
+        <div className="ad-top-links">
+          <a href="/" target="_blank" rel="noopener">See website</a>
+          <button onClick={async () => { await onLogout(); location.assign("/"); }}>Log out</button>
+        </div>
+      </Top>
+      <div className="ad-body">
+        <nav className="ad-nav" aria-label="Admin">
+          {SCREENS.map((x) => (
+            <a key={x.id} href={`#${x.id}`} aria-current={x.id === screen ? "page" : undefined}>
+              <AIcon name={x.icon} />
+              {x.label}
+              {count(x.id) > 0 && <strong>{count(x.id)}</strong>}
+            </a>
+          ))}
+          <h2>Your website</h2>
+          {PARTS.map((x) => (
+            <a key={x.id} className="sub" href={`#website/${x.id}`} aria-current={x.id === part ? "page" : undefined}>
+              {x.label}
+              {site.changed.includes(x.id) && <i title="Not published yet" />}
+            </a>
+          ))}
+        </nav>
+        <main ref={main} tabIndex={-1} className="ad-main">
+          {screen === "requests" ? <Requests user={user} onChange={load} />
+            : screen === "students" ? (more[0] ? <OneStudent key={more[0]} user={user} id={more[0]} go={go} /> : <Students user={user} go={go} />)
+            : screen === "certificates" ? <Certificates user={user} onChange={load} go={go} workshops={site.workshops} colleges={site.colleges} />
+            : screen === "visitors" ? <Visitors from={overview} go={go} />
+            : !inSite ? <Home from={overview} name={name} go={go} /> : null}
+          {inSite && !part && (
+            <>
+              <div className="ad-title"><h1>Your website</h1><p>Choose what you want to change.</p></div>
+              <ul className="ad-hub">
+                {PARTS.map((x) => (
+                  <li key={x.id}><a href={`#website/${x.id}`}><b>{x.label}</b><small>{x.about}</small>{site.changed.includes(x.id) && <i title="Not published yet" />}</a></li>
+                ))}
+              </ul>
+            </>
+          )}
+          {content ? <Website user={user} content={content} part={part} entryId={more[1] ?? null} onState={setSite} />
+            : inSite && part && (error?.code === "setup" ? <Setup /> : (
+              <div className="ad-none">
+                <p>{error?.message}</p>
+                <button className="ad-btn line" onClick={again}>Try again</button>
+              </div>
+            ))}
+        </main>
+      </div>
+      <nav className="ad-tabbar" aria-label="Admin menu">
+        {[...SCREENS.slice(0, 4), { id: "website", label: "Website", icon: "website" as const }].map((x) => (
+          <a key={x.id} href={`#${x.id}`} aria-current={x.id === screen || (x.id === "home" && screen === "visitors") ? "page" : undefined}>
+            <AIcon name={x.icon} />
+            {x.label}
+            {count(x.id) > 0 && <strong>{count(x.id)}</strong>}
+            {x.id === "website" && site.changed.length > 0 && <i title="Not published yet" />}
+          </a>
+        ))}
+      </nav>
+    </div>
+  );
 }
 
 type Live = { state: "building" | "live" | "slow"; commit: string };
 
-function Panel({ user, content, onLogout }: { user: User; content: Content; onLogout: () => Promise<void> }) {
+/** Editing the website. It stays open behind the other screens, so changes that are not published are never lost. */
+function Website({ user, content, part, entryId, onState }: { user: User; content: Content; part: string; entryId: string | null; onState: (s: Site) => void }) {
   // Changes that were not published before the page was closed come back, unless the website changed since then.
   const [start] = useState(() => {
     let draft: Draft | null = null;
@@ -130,13 +233,10 @@ function Panel({ user, content, onLogout }: { user: User; content: Content; onLo
   const [data, setData] = useState<Record<string, unknown>>(start.data);
   const [images, setImages] = useState<Upload[]>(start.images);
   const [views, setViews] = useState<Record<string, string>>({});
-  const [part, setPart] = useState("site");
-  const [entry, setEntry] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState<(Problem & { part: string })[]>([]);
   const [message, setMessage] = useState(start.lost ? "Some older unpublished changes could not be brought back, because the website was changed since then." : start.back ? "Your unpublished changes are still here." : "");
   const [live, setLive] = useState<Live | null>(null);
-  const main = useRef<HTMLElement>(null);
 
   const changed = useMemo(() => PARTS.filter((p) => !same(data[p.id], saved[p.id])).map((p) => p.id), [data, saved]);
 
@@ -183,12 +283,12 @@ function Panel({ user, content, onLogout }: { user: User; content: Content; onLo
     [user, views]
   );
 
-  const show = useCallback((id: string, i: number | null = null) => {
-    setPart(id);
-    setEntry(i);
-    scrollTo(0, 0);
-    main.current?.focus({ preventScroll: true });
-  }, []);
+  const show = useCallback((id: string, i: number | null = null) => go(i === null ? `website/${id}` : `website/${id}/${i}`), []);
+  const entry = entryId === null || !/^\d+$/.test(entryId) ? null : Number(entryId);
+  useEffect(() => {
+    const names = (id: string) => ((data[id] as Item[]) ?? []).map((x) => String(x.name ?? "")).filter(Boolean);
+    onState({ changed, workshops: names("workshops"), colleges: names("colleges") });
+  }, [changed, data, onState]);
 
   const set = (id: string, value: unknown) => {
     setData((d) => ({ ...d, [id]: value }));
@@ -219,37 +319,18 @@ function Panel({ user, content, onLogout }: { user: User; content: Content; onLo
     setBusy(false);
   };
 
-  const p = partById(part)!;
+  const p = partById(part);
   return (
     <Photos.Provider value={photos}>
-      <div className="ad">
-        <Top>
-          <div className="ad-top-links">
-            <a href="/" target="_blank" rel="noopener">See website</a>
-            <button onClick={async () => { await onLogout(); location.assign("/"); }}>Log out</button>
-          </div>
-        </Top>
-        <div className="ad-body">
-          <nav className="ad-nav" aria-label="Admin">
-            {PARTS.map((x) => (
-              <button key={x.id} aria-current={x.id === part ? "page" : undefined} onClick={() => show(x.id)}>
-                {x.label}
-                {x.one && <small>{(data[x.id] as Item[]).length}</small>}
-                {changed.includes(x.id) && <i title="Not published yet" />}
-              </button>
-            ))}
-          </nav>
-          <main ref={main} tabIndex={-1} className="ad-main">
-            {p.one ? (
-              <List key={part} p={p} list={data[part] as Item[]} entry={entry} onEntry={(i) => show(part, i)} onChange={(v) => set(part, v)} />
-            ) : (
-              <>
-                <Title p={p} />
-                <Form fields={p.fields} value={data[part] as Item} onChange={(v) => set(part, v)} />
-              </>
-            )}
-          </main>
-        </div>
+      {p && (p.one ? (
+        <List key={part} p={p} list={data[part] as Item[]} entry={entry} onEntry={(i) => show(part, i)} onChange={(v) => set(part, v)} />
+      ) : (
+        <>
+          <a className="ad-back only-phone" href="#website">← Your website</a>
+          <Title p={p} />
+          <Form fields={p.fields} value={data[part] as Item} onChange={(v) => set(part, v)} />
+        </>
+      ))}
 
         <div className={`ad-bar ${changed.length || live || message || bad.length ? "on" : ""}`}>
           {bad.length > 0 && (
@@ -275,7 +356,7 @@ function Panel({ user, content, onLogout }: { user: User; content: Content; onLo
             </p>
             {changed.length > 0 && (
               <>
-                <button className="ad-btn plain" disabled={busy} onClick={() => { if (confirm("Throw away everything that is not published yet?")) { setData(saved); setEntry(null); setBad([]); setMessage(""); } }}>
+                <button className="ad-btn plain" disabled={busy} onClick={() => { if (confirm("Throw away everything that is not published yet?")) { setData(saved); if (entry !== null) show(part); setBad([]); setMessage(""); } }}>
                   Discard
                 </button>
                 <button className="ad-btn full" disabled={busy} onClick={publish}>
@@ -284,11 +365,10 @@ function Panel({ user, content, onLogout }: { user: User; content: Content; onLo
               </>
             )}
             {!changed.length && live?.state === "live" && (
-              <a className="ad-btn full" href={p.page ?? "/"} target="_blank" rel="noopener">See it</a>
+              <a className="ad-btn full" href={p?.page ?? "/"} target="_blank" rel="noopener">See it</a>
             )}
           </div>
         </div>
-      </div>
     </Photos.Provider>
   );
 }
@@ -364,6 +444,7 @@ function List({ p, list, entry, onEntry, onChange }: { p: Part; list: Item[]; en
   const rows = list.map((x, i) => ({ x, i })).filter(({ x }) => !q || `${x[p.name!]} ${x.group ?? ""} ${x.college ?? ""}`.toLowerCase().includes(q));
   return (
     <>
+      <a className="ad-back only-phone" href="#website">← Your website</a>
       <div className="ad-list-top">
         <Title p={p} />
         <button className="ad-btn full" onClick={add}>Add {p.one}</button>

@@ -1,6 +1,11 @@
 // Fixed content of the student dashboard: menus, shortcuts and the roadmap.
 // Course details are in src/lib/courses.ts and the learner's own numbers in src/lib/study.ts.
+import { isOpen } from "@/lib/content/open";
 import type { IconName } from "./icons";
+
+/** The games can be switched off in the admin panel. */
+export const GAMES = isOpen("/play");
+const open = (p: { href?: string; tool?: string }) => isOpen(p.href ?? "") && (GAMES || p.tool !== "lobby");
 
 export type Tone = "blue" | "purple" | "green" | "orange" | "teal";
 /** Things that open in a window instead of scrolling to a card. */
@@ -17,7 +22,7 @@ export const BRAND = { name: "Lernvo AI", tagline: "Learn • Build • Launch" 
 type Place = { label: string; icon: IconName; target?: string; tool?: Tool; href?: string };
 export type NavItem = Place & { children?: { label: string; href: string }[] };
 
-export const NAV: NavItem[] = [
+const ALL_NAV: NavItem[] = [
   { label: "Dashboard", icon: "home", target: "top" },
   { label: "All Courses", icon: "cap", target: "catalog" },
   { label: "Learning Path", icon: "path", target: "path" },
@@ -41,8 +46,9 @@ export const NAV: NavItem[] = [
   },
 ];
 
-/** Shortcuts on the phone home screen. */
-export const TILES: (Place & { tone: Tone })[] = [
+export const NAV = ALL_NAV.filter(open).map((n) => (n.children ? { ...n, children: n.children.filter(open) } : n));
+
+const ALL_TILES: (Place & { tone: Tone })[] = [
   { label: "Practice", icon: "code", tone: "blue", tool: "practice" },
   { label: "Focus", icon: "clock", tone: "teal", tool: "focus" },
   { label: "Notes", icon: "book", tone: "orange", tool: "notes" },
@@ -53,12 +59,17 @@ export const TILES: (Place & { tone: Tone })[] = [
   { label: "Games", icon: "gamepad", tone: "purple", href: "/play" },
 ];
 
-export const TOOLS: (Place & { tone: Tone })[] = [
+/** Shortcuts on the phone home screen. */
+export const TILES = ALL_TILES.filter(open);
+
+const ALL_TOOLS: (Place & { tone: Tone })[] = [
   { label: "Practice", icon: "code", tone: "blue", tool: "practice" },
   { label: "Focus Timer", icon: "clock", tone: "green", tool: "focus" },
   { label: "Notes", icon: "book", tone: "purple", tool: "notes" },
   { label: "Play a Game", icon: "gamepad", tone: "orange", href: "/play" },
 ];
+
+export const TOOLS = ALL_TOOLS.filter(open);
 
 /** Course ids shown in the "Start with a language" card. */
 export const FIRST_COURSES: { id: string; tone: Tone }[] = [

@@ -1,0 +1,29 @@
+{
+  "notice": {
+    "on": false,
+    "text": "",
+    "link": ""
+  },
+  "front": {
+    "promises": true,
+    "skills": true,
+    "workshops": true,
+    "proof": true,
+    "colleges": true,
+    "testimonials": true,
+    "companies": true,
+    "courses": true,
+    "team": true,
+    "blog": true,
+    "faq": true
+  },
+  "pages": {
+    "blog": true,
+    "colleges": true,
+    "photos": true,
+    "games": true
+  },
+  "certificates": {
+    "approval": true
+  }
+}

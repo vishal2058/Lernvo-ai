@@ -249,6 +249,9 @@ export default function LoginPage() {
               </button>
             )}
           </p>
+          <p className="mt-3 text-center text-sm text-(--lg-text)">
+            See what we save on our <Link href="/privacy" className="text-(--lg-blue) hover:underline">Privacy page</Link>.
+          </p>
         </div>
       </div>
     </main>

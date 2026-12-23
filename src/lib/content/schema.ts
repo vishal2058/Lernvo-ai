@@ -9,6 +9,8 @@ export type Field = {
   need?: boolean;
   help?: string;
   max?: number;
+  /** The box is open from the start. */
+  open?: boolean;
   options?: readonly (readonly [value: string, label: string])[];
   fields?: Field[];
   /** The field that names one entry in a list. */
@@ -19,7 +21,7 @@ export type Part = {
   id: string;
   label: string;
   about: string;
-  /** One entry, such as "college". Empty for the front page, which is one form. */
+  /** One entry, such as "college". Empty for a part that is one form. */
   one?: string;
   fields: Field[];
   name?: string;
@@ -36,6 +38,45 @@ const ICONS = [
 ] as const;
 
 export const PARTS: Part[] = [
+  {
+    id: "control",
+    label: "Show or hide",
+    about: "Switch parts of your website on or off. Nothing is deleted when you hide it.",
+    page: "/",
+    fields: [
+      {
+        k: "notice", label: "Message at the top of the website", t: "group", open: true, fields: [
+          { k: "on", label: "Show this message", t: "yes" },
+          { k: "text", label: "Message", t: "text", max: 120, help: "For example: Agentic AI workshop on 15 January. Seats are open." },
+          { k: "link", label: "Opens", t: "link", help: "Optional. For example /workshops" },
+        ],
+      },
+      {
+        k: "front", label: "Front page", t: "group", open: true, fields: [
+          { k: "promises", label: "Four facts", t: "yes" },
+          { k: "skills", label: "AI Skills", t: "yes" },
+          { k: "workshops", label: "Upcoming workshops", t: "yes" },
+          { k: "proof", label: "Colleges number", t: "yes" },
+          { k: "colleges", label: "Colleges visited", t: "yes" },
+          { k: "testimonials", label: "Testimonials", t: "yes" },
+          { k: "companies", label: "Companies", t: "yes" },
+          { k: "courses", label: "Courses box", t: "yes" },
+          { k: "team", label: "Team", t: "yes" },
+          { k: "blog", label: "Latest articles", t: "yes" },
+          { k: "faq", label: "Common questions", t: "yes" },
+        ],
+      },
+      {
+        k: "pages", label: "Pages", t: "group", open: true, fields: [
+          { k: "blog", label: "Blog", t: "yes" },
+          { k: "colleges", label: "Colleges pages", t: "yes" },
+          { k: "photos", label: "Workshop photos", t: "yes" },
+          { k: "games", label: "Games", t: "yes", help: "Off: students cannot open the games, and links to them are gone." },
+        ],
+      },
+      { k: "certificates", label: "Certificates", t: "group", open: true, fields: [{ k: "approval", label: "I approve every Python certificate myself", t: "yes", help: "Off: a student who passes gets the certificate at once." }] },
+    ],
+  },
   {
     id: "site",
     label: "Front page",

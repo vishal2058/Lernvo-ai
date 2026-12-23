@@ -19,6 +19,8 @@ export default function FrontFooter({ form }: { form: boolean }) {
           {COLLEGES.length > 0 && <Link href="/colleges">Our Colleges</Link>}
           <Link href="/courses">Courses</Link>
           {POSTS.length > 0 && <Link href="/blog">Blog</Link>}
+          <Link href="/verify">Check a Certificate</Link>
+          <Link href="/privacy">Privacy</Link>
           <Link href="/login">Login</Link>
           {[["LinkedIn", linkedin], ["Instagram", instagram], ["YouTube", youtube]].map(([name, link]) =>
             link ? (
