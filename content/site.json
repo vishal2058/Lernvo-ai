@@ -1,0 +1,135 @@
+{
+  "hero": {
+    "tag": "Learn • Build • Launch",
+    "title": "Practical AI Workshops for the",
+    "accent": "Next Generation.",
+    "text": "Live workshops on agentic AI, generative AI and machine learning, taught inside your college. Students learn by building real projects.",
+    "button": "Book a Workshop",
+    "button2": "Explore Workshops",
+    "photo": ""
+  },
+  "promises": [
+    {
+      "icon": "cap",
+      "label": "Live Workshops"
+    },
+    {
+      "icon": "layers",
+      "label": "Hands-on Projects"
+    },
+    {
+      "icon": "award",
+      "label": "Certifications"
+    },
+    {
+      "icon": "pin",
+      "label": "15+ Pune Colleges"
+    }
+  ],
+  "skills": [
+    {
+      "icon": "agent",
+      "name": "Agentic AI",
+      "link": "#agentic-ai"
+    },
+    {
+      "icon": "spark",
+      "name": "Generative AI",
+      "link": "#generative-ai"
+    },
+    {
+      "icon": "network",
+      "name": "Neural Networks",
+      "link": "#neural-networks"
+    },
+    {
+      "icon": "chip",
+      "name": "Machine Learning",
+      "link": "#machine-learning"
+    },
+    {
+      "icon": "prompt",
+      "name": "Prompt Engineering",
+      "link": "/courses/prompt-engineering"
+    },
+    {
+      "icon": "python",
+      "name": "Python for AI",
+      "link": "/courses/python"
+    }
+  ],
+  "why": {
+    "text": "Agentic AI was the most requested AI skill in job ads from India’s global tech centres in 2026.",
+    "source": "Analytics India Magazine",
+    "link": "https://analyticsindiamag.com/ai-features/ai-skills-gcc-job-ads-asked-for-in-2026"
+  },
+  "proof": {
+    "number": "15+",
+    "text": "colleges in Pune have hosted our workshops",
+    "steps": [
+      {
+        "icon": "pin",
+        "title": "We come to your campus",
+        "text": "The workshop happens in your own lab or seminar hall."
+      },
+      {
+        "icon": "prompt",
+        "title": "Students write the code",
+        "text": "They build along with the trainer, step by step."
+      },
+      {
+        "icon": "layers",
+        "title": "They finish with a project",
+        "text": "Each student or team leaves with something that works."
+      }
+    ]
+  },
+  "courses": {
+    "title": "Explore Our Courses",
+    "text": "Log in to your student dashboard to see all the courses. Python is open now, in English and Hindi."
+  },
+  "workshops": {
+    "title": "Explore AI Workshops for",
+    "accent": "Your Campus.",
+    "text": "Four hands-on workshops, taught inside your college. Students write the code and finish with a working project."
+  },
+  "connect": {
+    "college": "Tell us the topic and the number of students. We will reply to plan the workshop and the dates.",
+    "company": "Tell us about your team and the skills you need. We will plan a workshop around your work."
+  },
+  "contact": {
+    "email": "hello@lernvoai.com",
+    "phone": "",
+    "whatsapp": "",
+    "address": "Pune, India",
+    "linkedin": "",
+    "instagram": "",
+    "youtube": ""
+  },
+  "faq": [
+    {
+      "question": "Which AI workshops do you conduct in colleges?",
+      "answer": "We conduct workshops on agentic AI, generative AI, neural networks and machine learning. Agentic AI is our main workshop."
+    },
+    {
+      "question": "Do you come to our campus?",
+      "answer": "Yes. Our trainers come to your college and teach in your lab or seminar hall. We have been to more than 15 colleges in Pune."
+    },
+    {
+      "question": "Do students need to know coding?",
+      "answer": "Basic Python helps. Students who are new to it can start with the free chapters of our Python course before the workshop."
+    },
+    {
+      "question": "Can you train a company team?",
+      "answer": "Yes. Choose the company option in the form and tell us about your team. We will plan the topics around your work."
+    },
+    {
+      "question": "How can a college book a workshop?",
+      "answer": "Fill in the short form on this page or write to hello@lernvoai.com. We will reply to plan the topic, the dates and the number of students."
+    }
+  ],
+  "seo": {
+    "title": "AI Workshops for Colleges in Pune | Agentic AI & Generative AI | Lernvo AI",
+    "description": "Lernvo AI conducts hands-on AI workshops in colleges: agentic AI, generative AI, neural networks and machine learning. 15+ colleges in Pune. Book a workshop for your campus or company."
+  }
+}

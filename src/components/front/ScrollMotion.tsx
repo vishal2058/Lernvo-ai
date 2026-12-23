@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const PARTS =
-  ".wk-strip li, .wk-h2, .wk-skills li, .wk-first, .wk-three article, .wk-proof > div, .wk-proof li, .wk-see, .wk-say > p, .wk-mail, .wk-form, .wk-faq details, .wk-hall, .wk-jump a, .wk-shot, .wk-text, .wk-photos li";
+  ".wk-strip li, .wk-h2, .wk-skills li, .wk-first, .wk-three article, .wk-proof > div, .wk-proof li, .wk-see, .wk-say > p, .wk-mail, .wk-form, .wk-faq details, .wk-hall, .wk-jump a, .wk-shot, .wk-text, .wk-photos li, .wk-says figure, .wk-college, .wk-firms li, .wk-team li, .wk-post";
 const EASE = "cubic-bezier(0.2, 0.75, 0.25, 1)";
 
 /**

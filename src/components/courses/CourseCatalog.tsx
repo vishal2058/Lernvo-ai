@@ -11,7 +11,7 @@ export function CourseMark({ course }: { course: Course }) {
   return (
     <span className="cc-mark">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {course.icon ? <img src={`/courses/${course.icon}.svg`} alt="" loading="lazy" draggable={false} /> : <b>{course.short}</b>}
+      {course.icon ? <img src={`/courses/${course.icon}.svg`} alt="" loading="lazy" draggable={false} /> : course.image ? <img src={course.image} alt="" loading="lazy" draggable={false} className="cc-photo" /> : <b>{course.short}</b>}
     </span>
   );
 }

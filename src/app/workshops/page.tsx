@@ -1,17 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
-import JsonLd from "@/components/JsonLd";
 import BookButton from "@/components/front/BookButton";
 import Connect from "@/components/front/Connect";
-import FrontFooter from "@/components/front/FrontFooter";
-import FrontHeader from "@/components/front/FrontHeader";
-import ScrollMotion from "@/components/front/ScrollMotion";
+import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
-import { serif } from "@/components/front/font";
 import { breadcrumbs, ORG_ID, organization } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { CAMPUS_PHOTOS, WORKSHOPS } from "@/lib/workshops";
-import "@/components/front/front.css";
+import { longDate, PHOTOS, SITE, WORKSHOPS } from "@/lib/content";
 
 const TITLE = "AI Workshops: Agentic AI, Generative AI, Neural Networks & ML | Lernvo AI";
 const DESCRIPTION =
@@ -28,9 +23,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
-const schema = {
-  "@context": "https://schema.org",
-  "@graph": [
+const schema = [
     organization,
     breadcrumbs([
       ["Home", "/"],
@@ -47,15 +40,14 @@ const schema = {
           name: `${w.name} Workshop`,
           serviceType: "AI workshop",
           url: `${SITE_URL}/workshops#${w.id}`,
-          image: `${SITE_URL}/front/workshops/${w.pic}-night.webp`,
+          image: `${SITE_URL}${w.photo || `/front/workshops/${w.pic || "hall"}-night.webp`}`,
           description: w.summary,
           provider: { "@id": ORG_ID },
           areaServed: { "@type": "City", name: "Pune" },
         },
       })),
     },
-  ],
-};
+];
 
 /** One picture with a night and a day version. */
 function Pic({ name, alt, sizes, first = false }: { name: string; alt: string; sizes: string; first?: boolean }) {
@@ -67,12 +59,9 @@ function Pic({ name, alt, sizes, first = false }: { name: string; alt: string; s
   );
 }
 
-const SLOTS = ["Students at work", "Full hall", "Trainer teaching", "Group photo", "Certificates", "Student project"];
-
 function Campus() {
-  // The empty frames are only for the design preview, never on the live site.
-  const slots = process.env.NEXT_PUBLIC_PHOTO_SLOTS === "1" && !CAMPUS_PHOTOS.length;
-  if (!CAMPUS_PHOTOS.length && !slots) return null;
+  const photos = PHOTOS.filter((p) => p.where !== "courses");
+  if (!photos.length) return null;
   return (
     <section id="campus" className="wk-sec shots">
       <div className="wk-wrap">
@@ -80,19 +69,12 @@ function Campus() {
           From Our <em>Campus Visits</em>
         </h2>
         <ul className="wk-photos">
-          {slots
-            ? SLOTS.map((t) => (
-                <li key={t} className="empty">
-                  <Ico name="cap" />
-                  Your photo: {t}
-                </li>
-              ))
-            : CAMPUS_PHOTOS.map((p) => (
-                <li key={p.src}>
-                  <Image src={p.src} alt={p.alt} fill sizes="(max-width: 760px) 100vw, 50vw" />
-                  {p.college && <span>{p.college}</span>}
-                </li>
-              ))}
+          {photos.map((p) => (
+            <li key={p.id}>
+              <Image src={p.src} alt={p.alt} fill sizes="(max-width: 760px) 100vw, 50vw" />
+              {p.college && <span>{p.college}</span>}
+            </li>
+          ))}
         </ul>
       </div>
     </section>
@@ -100,18 +82,15 @@ function Campus() {
 }
 
 export default function WorkshopsPage() {
+  const top = SITE.workshops;
   return (
-    <div id="top" className={`wk ${serif.variable}`}>
-      <JsonLd data={schema} />
-      <ScrollMotion />
-      <FrontHeader at="/workshops" />
-      <main>
+    <FrontPage at="/workshops" form schema={schema}>
         <section className="wk-wrap wk-open">
           <h1>
-            Explore AI Workshops for <em>Your Campus.</em>
+            {top.title} {top.accent && <em>{top.accent}</em>}
           </h1>
           <div>
-            <p>Four hands-on workshops, taught inside your college. Students write the code and finish with a working project.</p>
+            <p>{top.text}</p>
             <a href="#colleges" className="wk-btn full">
               Book a Workshop <Ico name="arrow" />
             </a>
@@ -122,7 +101,7 @@ export default function WorkshopsPage() {
           <nav className="wk-jump" aria-label="Workshops on this page">
             {WORKSHOPS.map((w) => (
               <a key={w.id} href={`#${w.id}`} className="wk-card">
-                <Ico name={w.icon} /> {w.name}
+                {w.icon !== "python" && <Ico name={w.icon} />} {w.name}
               </a>
             ))}
           </nav>
@@ -132,7 +111,7 @@ export default function WorkshopsPage() {
           {WORKSHOPS.map((w) => (
             <article key={w.id} id={w.id}>
               <div className="wk-shot">
-                <Pic name={w.pic} alt={w.picAlt} sizes="(max-width: 1000px) 100vw, 660px" />
+                {w.photo ? <Image src={w.photo} alt={`${w.name} workshop`} fill sizes="(max-width: 1000px) 100vw, 660px" /> : <Pic name={w.pic || "hall"} alt={w.picAlt || `${w.name} workshop`} sizes="(max-width: 1000px) 100vw, 660px" />}
               </div>
               <div className="wk-text">
                 <h2>{w.name}</h2>
@@ -143,12 +122,10 @@ export default function WorkshopsPage() {
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
-                <h3>What they build</h3>
-                <p>{w.build}</p>
-                <h3>Good for</h3>
-                <p>{w.fit}</p>
+                {w.build && (<><h3>What they build</h3><p>{w.build}</p></>)}
+                {w.fit && (<><h3>Good for</h3><p>{w.fit}</p></>)}
                 <p className="wk-when">
-                  <Ico name="calendar" /> {w.date ? [w.date, w.venue].filter(Boolean).join(", ") : "Booking open for colleges"}
+                  <Ico name="calendar" /> {w.date ? [longDate(w.date), w.venue].filter(Boolean).join(", ") : w.venue || "Booking open for colleges"}
                 </p>
                 <BookButton topic={w.name} />
               </div>
@@ -158,8 +135,6 @@ export default function WorkshopsPage() {
 
         <Campus />
         <Connect />
-      </main>
-      <FrontFooter />
-    </div>
+    </FrontPage>
   );
 }

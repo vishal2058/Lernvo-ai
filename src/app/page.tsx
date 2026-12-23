@@ -2,22 +2,16 @@ import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import JsonLd from "@/components/JsonLd";
 import CourseLink from "@/components/front/CourseLink";
 import Connect from "@/components/front/Connect";
-import FrontFooter from "@/components/front/FrontFooter";
-import FrontHeader from "@/components/front/FrontHeader";
-import { serif } from "@/components/front/font";
-import ScrollMotion from "@/components/front/ScrollMotion";
-import { Ico, type IconName } from "@/components/front/Icons";
+import FrontPage from "@/components/front/FrontPage";
+import { Ico } from "@/components/front/Icons";
+import { Colleges, Companies, LatestPosts, Team, Testimonials } from "@/components/front/Proof";
 import { faqPage, ORG_ID, organization, website } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { CONTACT_EMAIL, FRONT_FAQ, WORKSHOPS, type Workshop } from "@/lib/workshops";
-import "@/components/front/front.css";
+import { longDate, SITE, WORKSHOPS, type FrontIcon, type Workshop } from "@/lib/content";
 
-const TITLE = "AI Workshops for Colleges in Pune | Agentic AI & Generative AI | Lernvo AI";
-const DESCRIPTION =
-  "Lernvo AI conducts hands-on AI workshops in colleges: agentic AI, generative AI, neural networks and machine learning. 15+ colleges in Pune. Book a workshop for your campus or company.";
+const { title: TITLE, description: DESCRIPTION } = SITE.seo;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -41,32 +35,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
-const PROMISES: [IconName, string][] = [
-  ["cap", "Live Workshops"],
-  ["layers", "Hands-on Projects"],
-  ["award", "Certifications"],
-  ["pin", "15+ Pune Colleges"],
-];
+const SOCIAL = [SITE.contact.linkedin, SITE.contact.instagram, SITE.contact.youtube].filter(Boolean);
 
-const SKILLS: { name: string; href: string; icon?: IconName }[] = [
-  { name: "Agentic AI", href: "#agentic-ai", icon: "agent" },
-  { name: "Generative AI", href: "#generative-ai", icon: "spark" },
-  { name: "Neural Networks", href: "#neural-networks", icon: "network" },
-  { name: "Machine Learning", href: "#machine-learning", icon: "chip" },
-  { name: "Prompt Engineering", href: "/courses/prompt-engineering", icon: "prompt" },
-  { name: "Python for AI", href: "/courses/python" },
-];
-
-const STEPS: [IconName, string, string][] = [
-  ["pin", "We come to your campus", "The workshop happens in your own lab or seminar hall."],
-  ["prompt", "Students write the code", "They build along with the trainer, step by step."],
-  ["layers", "They finish with a project", "Each student or team leaves with something that works."],
-];
-
-const schema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    { ...organization, areaServed: [{ "@type": "City", name: "Pune" }, { "@type": "Country", name: "India" }], email: CONTACT_EMAIL },
+const schema = [
+    { ...organization, areaServed: [{ "@type": "City", name: "Pune" }, { "@type": "Country", name: "India" }], email: SITE.contact.email, ...(SITE.contact.phone ? { telephone: SITE.contact.phone } : {}), ...(SOCIAL.length ? { sameAs: SOCIAL } : {}) },
     website,
     {
       "@type": "WebPage",
@@ -87,60 +59,68 @@ const schema = {
       areaServed: { "@type": "City", name: "Pune" },
       audience: { "@type": "EducationalAudience", educationalRole: "student" },
     })),
-    faqPage(FRONT_FAQ),
-  ],
-};
+  ...(SITE.faq.length ? [faqPage(SITE.faq.map((f) => [f.question, f.answer]))] : []),
+];
 
 /** Workshops are on this page. Python needs a student account. */
-function SkillLink({ skill, children }: { skill: { href: string }; children: ReactNode }) {
-  if (skill.href === "/courses/python")
+function SkillLink({ skill, children }: { skill: { link: string }; children: ReactNode }) {
+  if (skill.link === "/courses/python")
     return (
-      <CourseLink href={skill.href} className="wk-card">
+      <CourseLink href={skill.link} className="wk-card">
         {children}
       </CourseLink>
     );
   return (
-    <a href={skill.href} className="wk-card">
+    <a href={skill.link} className="wk-card">
       {children}
     </a>
   );
 }
 
+/** An icon chosen in the admin panel. */
+function Mark({ name, className }: { name: FrontIcon; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  if (name === "python") return <img src="/dashboard/python.svg" alt="" width={44} height={44} loading="lazy" className={`wk-ico ${className ?? ""}`} />;
+  return <Ico name={name} className={className} />;
+}
+
 function When({ w }: { w: Workshop }) {
   return (
     <p className="wk-when">
-      <Ico name="calendar" /> {w.date ? [w.date, w.venue].filter(Boolean).join(", ") : "Booking open for colleges"}
+      <Ico name="calendar" /> {w.date ? [longDate(w.date), w.venue].filter(Boolean).join(", ") : w.venue || "Booking open for colleges"}
     </p>
   );
 }
 
 export default function Home() {
   const [lead, ...rest] = WORKSHOPS;
+  const { hero, why, proof } = SITE;
   return (
-    <div id="top" className={`wk ${serif.variable}`}>
-      <JsonLd data={schema} />
-      <ScrollMotion />
-      <FrontHeader at="/" />
-
-      <main>
+    <FrontPage at="/" form schema={schema}>
         <section className="wk-hero">
           <div className="wk-pic" aria-hidden="true">
-            <Image src="/front/desk-night.webp" alt="" fill priority sizes="(max-width: 1060px) 100vw, 62vw" className="wk-night" />
-            <Image src="/front/desk-day.webp" alt="" fill sizes="(max-width: 1060px) 100vw, 62vw" className="wk-day" />
+            {hero.photo ? (
+              <Image src={hero.photo} alt="" fill priority sizes="(max-width: 1060px) 100vw, 62vw" />
+            ) : (
+              <>
+                <Image src="/front/desk-night.webp" alt="" fill priority sizes="(max-width: 1060px) 100vw, 62vw" className="wk-night" />
+                <Image src="/front/desk-day.webp" alt="" fill sizes="(max-width: 1060px) 100vw, 62vw" className="wk-day" />
+              </>
+            )}
           </div>
           <div className="wk-wrap">
             <div className="wk-lead">
-              <p className="wk-tag">Learn • Build • Launch</p>
+              <p className="wk-tag">{hero.tag}</p>
               <h1>
-                Practical AI Workshops for the <em>Next Generation.</em>
+                {hero.title} {hero.accent && <em>{hero.accent}</em>}
               </h1>
-              <p className="wk-sub">Live workshops on agentic AI, generative AI and machine learning, taught inside your college. Students learn by building real projects.</p>
+              <p className="wk-sub">{hero.text}</p>
               <div className="wk-row">
                 <a href="#colleges" className="wk-btn full">
-                  Book a Workshop <Ico name="arrow" />
+                  {hero.button} <Ico name="arrow" />
                 </a>
                 <Link href="/workshops" className="wk-btn line">
-                  <Ico name="play" /> Explore Workshops
+                  <Ico name="play" /> {hero.button2}
                 </Link>
               </div>
             </div>
@@ -148,9 +128,9 @@ export default function Home() {
         </section>
 
         <ul className="wk-wrap wk-strip">
-          {PROMISES.map(([icon, label]) => (
+          {SITE.promises.map(({ icon, label }) => (
             <li key={label}>
-              <Ico name={icon} /> {label}
+              <Mark name={icon} /> {label}
             </li>
           ))}
         </ul>
@@ -161,15 +141,10 @@ export default function Home() {
               Explore <em>AI Skills</em>
             </h2>
             <ul className="wk-skills">
-              {SKILLS.map((s) => (
+              {SITE.skills.map((s) => (
                 <li key={s.name}>
                   <SkillLink skill={s}>
-                    {s.icon ? (
-                      <Ico name={s.icon} />
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src="/dashboard/python.svg" alt="" width={44} height={44} loading="lazy" className="wk-ico" />
-                    )}
+                    <Mark name={s.icon} />
                     {s.name}
                   </SkillLink>
                 </li>
@@ -185,15 +160,19 @@ export default function Home() {
             </h2>
             <article id={lead.id} className="wk-card wk-first">
               <div>
-                <Ico name={lead.icon} className="big" />
+                <Mark name={lead.icon} className="big" />
                 <h3>{lead.name}</h3>
                 <p>{lead.summary}</p>
-                <p className="wk-why">
-                  Agentic AI was the most requested AI skill in job ads from India&rsquo;s global tech centres in 2026.{" "}
-                  <a href="https://analyticsindiamag.com/ai-features/ai-skills-gcc-job-ads-asked-for-in-2026" target="_blank" rel="noopener">
-                    Analytics India Magazine
-                  </a>
-                </p>
+                {why.text && (
+                  <p className="wk-why">
+                    {why.text}{" "}
+                    {why.link && (
+                      <a href={why.link} target="_blank" rel="noopener">
+                        {why.source || "Source"}
+                      </a>
+                    )}
+                  </p>
+                )}
               </div>
               <div>
                 <h4>What students learn</h4>
@@ -215,7 +194,7 @@ export default function Home() {
             <div className="wk-three">
               {rest.map((w) => (
                 <article key={w.id} id={w.id} className="wk-card">
-                  <Ico name={w.icon} className="big" />
+                  <Mark name={w.icon} className="big" />
                   <h3>{w.name}</h3>
                   <p>{w.summary}</p>
                   <h4>What they build</h4>
@@ -235,13 +214,13 @@ export default function Home() {
         <section className="wk-sec near">
           <div className="wk-wrap wk-proof">
             <div>
-              <p className="wk-big">15+</p>
-              <h2>colleges in Pune have hosted our workshops</h2>
+              <p className="wk-big">{proof.number}</p>
+              <h2>{proof.text}</h2>
             </div>
             <ul>
-              {STEPS.map(([icon, title, text]) => (
+              {proof.steps.map(({ icon, title, text }) => (
                 <li key={title}>
-                  <Ico name={icon} />
+                  <Mark name={icon} />
                   <div>
                     <h3>{title}</h3>
                     <p>{text}</p>
@@ -252,6 +231,10 @@ export default function Home() {
           </div>
         </section>
 
+        <Colleges />
+        <Testimonials />
+        <Companies />
+
         <section className="wk-wrap" aria-labelledby="see-how">
           <div className="wk-card wk-see">
             <CourseLink href="/courses" className="wk-play" label="Explore the courses">
@@ -260,8 +243,8 @@ export default function Home() {
               </span>
             </CourseLink>
             <div>
-              <h2 id="see-how">Explore Our Courses</h2>
-              <p>Log in to your student dashboard to see all the courses. Python is open now, in English and Hindi.</p>
+              <h2 id="see-how">{SITE.courses.title}</h2>
+              <p>{SITE.courses.text}</p>
             </div>
             <CourseLink href="/courses" className="wk-btn line">
               Explore Courses <Ico name="arrow" />
@@ -270,14 +253,17 @@ export default function Home() {
         </section>
 
         <Connect />
+        <Team />
+        <LatestPosts />
 
+        {SITE.faq.length > 0 && (
         <section id="questions" className="wk-sec last">
           <div className="wk-wrap wk-faq">
             <h2 className="wk-h2">
               Common <em>Questions</em>
             </h2>
             <div>
-              {FRONT_FAQ.map(([q, a], i) => (
+              {SITE.faq.map(({ question: q, answer: a }, i) => (
                 <details key={q} open={i === 0}>
                   <summary>{q}</summary>
                   <p>{a}</p>
@@ -286,9 +272,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
-
-      <FrontFooter />
-    </div>
+        )}
+    </FrontPage>
   );
 }

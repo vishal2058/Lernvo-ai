@@ -227,6 +227,64 @@ html[data-front="day"] .wk-glass { background: linear-gradient(115deg, rgba(255,
 .wk-photos .empty { display: grid; place-content: center; justify-items: center; gap: 10px; padding: 14px; text-align: center; color: var(--soft); border: 1.5px dashed color-mix(in srgb, var(--acc) 60%, transparent); }
 .wk-photos .empty .wk-ico { font-size: 28px; color: var(--acc); }
 
+/* parts from the admin panel */
+.wk-face, .wk-logo { position: relative; display: grid; place-items: center; flex: none; overflow: hidden; width: 54px; height: 54px; border-radius: 50%; background: color-mix(in srgb, var(--acc) 24%, transparent); }
+.wk-face img { object-fit: cover; }
+.wk-face b { font-size: 21px; }
+.wk-logo { width: 64px; height: 64px; border-radius: 14px; background: #fff; color: #1a62f0; font-size: 26px; }
+.wk-logo img { object-fit: contain; padding: 7px; }
+.wk-says { display: grid; gap: 16px; }
+.wk-says.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wk-says.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wk-says figure { display: flex; flex-direction: column; gap: 26px; margin: 0; padding: 28px; }
+.wk-says blockquote { flex: 1; font-size: 18px; white-space: pre-line; }
+.wk-says.n1 figure { padding: clamp(26px, 4vw, 54px); }
+.wk-says.n1 blockquote { font-family: var(--wk-serif), Georgia, serif; font-size: clamp(23px, 2.5vw, 34px); line-height: 1.32; }
+.wk-says figcaption { display: flex; align-items: center; gap: 14px; font-size: 15.5px; line-height: 1.4; color: var(--soft); }
+.wk-says strong { display: block; color: var(--ink); font-weight: 600; font-size: 16.5px; }
+.wk-colleges, .wk-firms, .wk-team, .wk-posts { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.wk-colleges > *, .wk-posts > * { flex: 0 1 373px; }
+.wk-firms > *, .wk-team > * { flex: 0 1 276px; }
+.wk-end-gap .wk-colleges, .wk-posts.wk-end-gap { justify-content: flex-start; }
+.wk-college { display: flex; align-items: center; gap: 18px; padding: 18px; line-height: 1.35; transition: border-color 0.2s, transform 0.2s; }
+.wk-college:hover, .wk-post:hover { border-color: var(--acc); transform: translateY(-3px); }
+.wk-college strong { display: block; font-weight: 600; }
+.wk-college small { font-size: 15px; color: var(--soft); }
+.wk-firms li, .wk-team li { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; }
+.wk-firms p, .wk-team p { font-size: 16px; color: var(--soft); }
+.wk-firms strong { font-weight: 600; font-size: 18px; }
+.wk-team .wk-face { width: 96px; height: 96px; }
+.wk-team h3 { margin-top: 6px; }
+.wk-team .post { margin-top: -8px; color: var(--accin); font-weight: 500; }
+.wk-team a, .wk-firms a { text-decoration: underline; text-underline-offset: 3px; }
+.wk-post { display: flex; flex-direction: column; overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
+.wk-cover { position: relative; display: grid; place-items: center; aspect-ratio: 1.7; background: var(--warm); font-size: 44px; color: var(--acc); }
+.wk-cover img { object-fit: cover; }
+.wk-post .in { display: grid; gap: 8px; padding: 22px; }
+.wk-post small { font-size: 14.5px; color: var(--soft); }
+.wk-post strong { font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.012em; }
+.wk-post .in > span { color: var(--soft); font-size: 16px; }
+
+/* blog, colleges */
+.wk-title { padding-block: clamp(36px, 5vw, 72px) clamp(28px, 4vw, 48px); }
+.wk-title h1 { margin: 0; max-width: 820px; }
+.wk-title h1 em { display: inline; }
+.wk-title p { margin-top: 16px; font-size: 18.5px; color: var(--soft); }
+.wk-end-gap { padding-bottom: clamp(56px, 8vw, 110px); }
+.wk-read { max-width: 948px; padding-block: 28px clamp(56px, 8vw, 100px); }
+.wk-read h1 { margin: 14px 0 16px; font-size: clamp(33px, 4.4vw, 56px); }
+.wk-back { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 500; color: var(--accin); }
+.wk-back .wk-ico { transform: rotate(180deg); }
+.wk-by { font-size: 17px; color: var(--soft); }
+.wk-lead-pic { position: relative; aspect-ratio: 1.78; margin-top: 28px; border-radius: 20px; overflow: hidden; border: 1px solid var(--edge); background: var(--bg2); }
+.wk-lead-pic img { object-fit: cover; }
+.wk-facts { display: flex; flex-wrap: wrap; gap: 14px 44px; }
+.wk-facts dt { font-size: 15px; color: var(--soft); }
+.wk-facts dd { font-size: 18px; font-weight: 600; }
+.wk-read .wk-photos { margin-top: 32px; }
+.wk-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 48px; padding: clamp(22px, 3vw, 34px); background: var(--warm); }
+.wk-ask h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+
 @media (max-width: 1320px) {
   .wk-pic { left: calc(50% - 95px); }
   .wk h1 { font-size: clamp(39px, 4.5vw, 58px); }
@@ -243,6 +301,7 @@ html[data-front="day"] .wk-glass { background: linear-gradient(115deg, rgba(255,
 }
 @media (max-width: 1000px) {
   .wk-skills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wk-says.n2, .wk-says.n3 { grid-template-columns: minmax(0, 1fr); }
   .wk-three, .wk-open, .wk-list article, .wk-list article:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
   .wk-list article:nth-child(even) .wk-shot { order: 0; }
   .wk-shot { aspect-ratio: 1.45; }
@@ -273,6 +332,7 @@ html[data-front="day"] .wk-glass { background: linear-gradient(115deg, rgba(255,
 @media (max-width: 560px) {
   .wk-open > div:not(.wk-hall) { display: contents; }
   .wk-open p { margin: 0; }
+  .wk-colleges > *, .wk-posts > *, .wk-firms > *, .wk-team > * { flex: 1 1 100%; }
   .wk-hall { aspect-ratio: 1.32; border-radius: 18px; margin: 0; }
   .wk-open > div > .wk-btn { order: 1; }
   .wk-open .wk-jump { order: 2; }

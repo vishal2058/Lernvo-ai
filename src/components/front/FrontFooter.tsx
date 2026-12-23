@@ -1,22 +1,34 @@
 import Link from "next/link";
-import { CONTACT_EMAIL } from "@/lib/workshops";
+import { COLLEGES, POSTS, SITE } from "@/lib/content";
 import { Brand } from "./FrontHeader";
 
-export default function FrontFooter() {
+export default function FrontFooter({ form }: { form: boolean }) {
+  const { email, phone, address, linkedin, instagram, youtube } = SITE.contact;
+  const here = form ? "" : "/";
   return (
     <footer className="wk-end">
       <div className="wk-wrap">
         <div>
           <Brand />
-          <p>AI workshops for colleges and companies. Pune, India.</p>
+          <p>AI workshops for colleges and companies.{address && ` ${address}.`}</p>
         </div>
         <nav aria-label="Footer">
           <Link href="/workshops">Workshops</Link>
-          <a href="#colleges">For Colleges</a>
-          <a href="#companies">For Companies</a>
+          <a href={`${here}#colleges`}>For Colleges</a>
+          <a href={`${here}#companies`}>For Companies</a>
+          {COLLEGES.length > 0 && <Link href="/colleges">Our Colleges</Link>}
           <Link href="/courses">Courses</Link>
+          {POSTS.length > 0 && <Link href="/blog">Blog</Link>}
           <Link href="/login">Login</Link>
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          {[["LinkedIn", linkedin], ["Instagram", instagram], ["YouTube", youtube]].map(([name, link]) =>
+            link ? (
+              <a key={name} href={link} target="_blank" rel="noopener">
+                {name}
+              </a>
+            ) : null
+          )}
+          {phone && <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
+          <a href={`mailto:${email}`}>{email}</a>
         </nav>
         <small>© 2026 Lernvo AI</small>
       </div>

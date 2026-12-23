@@ -16,7 +16,7 @@ import { BRAND, FIRST_COURSES, LOBBY, NAV, PATH, PROJECT, TILES, TOOLS, TOOL_NAM
 import { useFocusTimer, type FocusTimer } from "./useFocusTimer";
 import "./dashboard.css";
 
-type Props = { uid: string; name: string; email?: string; photo?: string | null; onLogout: () => void };
+type Props = { uid: string; name: string; email?: string; photo?: string | null; admin?: boolean; onLogout: () => void };
 
 const ART = "/dashboard/";
 
@@ -123,7 +123,7 @@ function summary(study: StudyApi) {
 }
 type Summary = ReturnType<typeof summary>;
 
-export default function StudentDashboard({ uid, name, email, photo, onLogout }: Props) {
+export default function StudentDashboard({ uid, name, email, photo, admin, onLogout }: Props) {
   const study = useStudy(uid);
   const router = useRouter();
   const sum = summary(study);
@@ -375,6 +375,11 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
                     {email && <small>{email}</small>}
                   </p>
                   {themeRow}
+                  {admin && (
+                    <button onClick={() => router.push("/admin")} className="sd-row-btn">
+                      <Icon name="grid" /> Admin panel
+                    </button>
+                  )}
                   <button onClick={onLogout} className="sd-row-btn">
                     <Icon name="logout" /> Log out
                   </button>
@@ -546,7 +551,8 @@ export default function StudentDashboard({ uid, name, email, photo, onLogout }: 
               >
                 <div className="sd-recs cc">
                   {FIRST_COURSES.map(({ id, tone }) => {
-                    const c = courseById(id)!;
+                    const c = courseById(id);
+                    if (!c) return null;
                     return (
                       <article key={id} className={`sd-rec sd-${tone}`}>
                         <button className="sd-rec-open" onClick={() => setCourse(id)}>

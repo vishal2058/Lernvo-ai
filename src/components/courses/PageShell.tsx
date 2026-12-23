@@ -16,7 +16,7 @@ export default function PageShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function CourseIcon({ icon, short, size = 56 }: { icon?: string; short: string; size?: number }) {
+export function CourseIcon({ icon, image, short, size = 56 }: { icon?: string; image?: string; short: string; size?: number }) {
   return (
     <span
       className="flex shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_10px_24px_-14px_rgba(22,90,200,0.6)] ring-1 ring-[#e7edf8]"
@@ -25,6 +25,9 @@ export function CourseIcon({ icon, short, size = 56 }: { icon?: string; short: s
       {icon ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={`/courses/${icon}.svg`} alt="" width={size * 0.56} height={size * 0.56} loading="lazy" />
+      ) : image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" width={size} height={size} loading="lazy" className="h-full w-full rounded-2xl object-cover" />
       ) : (
         <b className="text-[15px] font-extrabold text-[#1a7cf5]">{short}</b>
       )}

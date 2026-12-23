@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import CourseLink from "@/components/front/CourseLink";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
+import { PHOTOS } from "@/lib/content";
 import { COURSES, COURSE_GROUPS, statusText } from "@/lib/courses";
 import { breadcrumbs, courseList, OG_IMAGE } from "@/lib/schema";
 
@@ -18,6 +20,7 @@ const CARD =
   "hp-tile group flex items-start gap-4 rounded-[20px] bg-white p-5 ring-1 ring-[#e7edf8] shadow-[0_14px_30px_-24px_rgba(22,90,200,0.5)]";
 
 export default function CoursesPage() {
+  const photos = PHOTOS.filter((p) => p.where !== "workshops");
   return (
     <PageShell>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [courseList(), breadcrumbs([["Home", "/"], ["Courses", "/courses"]])] }} />
@@ -53,7 +56,7 @@ export default function CoursesPage() {
               {list.map((c) => {
                 const card = (
                   <>
-                    <CourseIcon icon={c.icon} short={c.short} size={48} />
+                    <CourseIcon icon={c.icon} image={c.image} short={c.short} size={48} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-bold group-hover:text-[#1a7cf5]">{c.name}</span>
                       <span className="mt-0.5 block text-[13px] text-[#4a5578]">{c.level} · {c.topics.length} modules</span>
@@ -78,6 +81,18 @@ export default function CoursesPage() {
           </section>
         );
       })}
+      {photos.length > 0 && (
+        <section className="mx-auto max-w-[1280px] px-5 py-8 sm:px-10">
+          <h2 className="text-2xl font-extrabold sm:text-[28px]">From our classrooms</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {photos.map((p) => (
+              <figure key={p.id} className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#e8f1ff]">
+                <Image src={p.src} alt={p.alt} fill sizes="(max-width: 640px) 100vw, 400px" className="object-cover" />
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="h-12" />
     </PageShell>
   );

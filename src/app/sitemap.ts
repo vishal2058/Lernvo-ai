@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { COLLEGES, POSTS } from "@/lib/content";
 import { COURSES } from "@/lib/courses";
 import { chapters, type Lang } from "@/lib/python-course";
 import { courseHref, FREE_CHAPTERS, posterOf, videoOf } from "@/lib/python-course/info";
@@ -28,6 +29,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/workshops`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${SITE_URL}/courses`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     ...python(),
+    ...(POSTS.length ? [{ url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
+    ...POSTS.map((p) => ({ url: `${SITE_URL}/blog/${p.id}`, lastModified: new Date(p.date), changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...(COLLEGES.length ? [{ url: `${SITE_URL}/colleges`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 }] : []),
+    ...COLLEGES.map((c) => ({ url: `${SITE_URL}/colleges/${c.id}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...COURSES.filter((c) => c.id !== "python").map((c) => ({
       url: `${SITE_URL}/courses/${c.id}`,
       lastModified: now,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import StudentDashboard from "./StudentDashboard";
@@ -9,6 +9,21 @@ import StudentDashboard from "./StudentDashboard";
 export default function DashboardGate() {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
+  const [admin, setAdmin] = useState(false);
+
+  // Only decides whether the link is shown. The panel itself checks the login on the server every time.
+  useEffect(() => {
+    if (!user) return;
+    let on = true;
+    user
+      .getIdToken()
+      .then((t) => fetch("/api/admin/me", { headers: { Authorization: `Bearer ${t}` } }))
+      .then((r) => r.json())
+      .then((r) => on && setAdmin(r.admin === true), () => {});
+    return () => {
+      on = false;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -30,6 +45,7 @@ export default function DashboardGate() {
       name={first.charAt(0).toUpperCase() + first.slice(1)}
       email={user.email ?? undefined}
       photo={user.photoURL}
+      admin={admin}
       onLogout={async () => {
         await logout();
         router.replace("/");

@@ -1,5 +1,5 @@
 // One place for the site's name, address and search keywords.
-export const SITE_URL = "https://lernvoai.com";
+export const SITE_URL = "https://www.lernvoai.com";
 export const SITE_NAME = "Lernvo AI";
 export const TAGLINE = "Learn All Development with AI";
 

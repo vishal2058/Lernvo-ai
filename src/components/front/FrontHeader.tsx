@@ -44,8 +44,10 @@ function ThemeButton() {
   );
 }
 
-/** `at` is the page the header sits on. */
-export default function FrontHeader({ at }: { at: "/" | "/workshops" }) {
+/** `at` is the page the header sits on. `form` means the enquiry form is on this page, so its links stay here. */
+export default function FrontHeader({ at, form, blog }: { at: string; form: boolean; blog: boolean }) {
+  const links: typeof NAV = [...NAV, ...(blog ? [["Blog", "/blog", "prompt"] as (typeof NAV)[number]] : [])].map(([label, href, icon]) => [label, href.startsWith("#") && !form ? `/${href}` : href, icon]);
+  const connect = form ? "#colleges" : "/#colleges";
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
@@ -82,7 +84,7 @@ export default function FrontHeader({ at }: { at: "/" | "/workshops" }) {
             <Brand />
           </div>
           <nav className="wk-nav" aria-label="Main">
-            {NAV.map(([label, href]) => (
+            {links.map(([label, href]) => (
               <a key={href} href={href} className={href === at ? "on" : ""} aria-current={href === at ? "page" : undefined}>
                 {label}
               </a>
@@ -93,7 +95,7 @@ export default function FrontHeader({ at }: { at: "/" | "/workshops" }) {
             <Link href={account.href} className="wk-btn line sm wk-wide">
               {account.label}
             </Link>
-            <a href="#colleges" className="wk-btn full sm wk-wide">
+            <a href={connect} className="wk-btn full sm wk-wide">
               Connect With Us <Ico name="arrow" />
             </a>
           </div>
@@ -107,7 +109,7 @@ export default function FrontHeader({ at }: { at: "/" | "/workshops" }) {
             <Ico name="close" />
           </button>
           <nav aria-label="Menu" onClick={() => setOpen(false)}>
-            {NAV.map(([label, href, icon]) => (
+            {links.map(([label, href, icon]) => (
               <a key={href} href={href} className={href === at ? "on" : ""} aria-current={href === at ? "page" : undefined}>
                 <Ico name={icon} /> {label}
               </a>
@@ -118,7 +120,7 @@ export default function FrontHeader({ at }: { at: "/" | "/workshops" }) {
             <Link href={account.href} className="wk-btn line sm">
               {account.label}
             </Link>
-            <a href="#colleges" className="wk-btn full sm">
+            <a href={connect} className="wk-btn full sm">
               Connect
             </a>
           </nav>

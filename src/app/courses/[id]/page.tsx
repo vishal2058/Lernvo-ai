@@ -5,12 +5,22 @@ import JsonLd from "@/components/JsonLd";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
 import { Icon } from "@/components/home/Icons";
 import { COURSES, courseById, statusText, type Course } from "@/lib/courses";
-import { breadcrumbs, courseDescription, faqPage, OG_IMAGE, ORG_ID, organization } from "@/lib/schema";
+import { courseBody } from "@/lib/content";
+import Rich from "@/components/Rich";
+import { breadcrumbs, courseDescription as autoText, faqPage, OG_IMAGE, ORG_ID, organization } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
   // Python has its own pages in ../python
   return COURSES.filter((c) => c.id !== "python").map((c) => ({ id: c.id }));
+}
+
+const courseDescription = (c: Course) => courseBody(c.id)?.summary || autoText(c);
+
+/** The player address for a YouTube link. */
+function player(link: string) {
+  const id = /(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/.exec(link)?.[1];
+  return id ? `https://www.youtube-nocookie.com/embed/${id}` : undefined;
 }
 
 function titleFor(c: Course) {
@@ -43,7 +53,9 @@ function faqsFor(c: Course): string[][] {
     ],
     [`What will I learn in the ${c.name} course?`, `You will learn ${c.topics.map((t) => t.toLowerCase()).join(", ")}, and practise each topic with hands-on exercises and projects.`],
     [`Do I need to install anything to learn ${c.name}?`, "No. You can learn and practise in your browser on a laptop or phone, and install Lernvo AI as an app if you like."],
-    [`When does the ${c.name} course open?`, `${c.name} is coming soon. Log in to save it to your list and be ready when it opens.`],
+    c.status === "open"
+      ? [`Is the ${c.name} course open now?`, `Yes. The ${c.name} course is open now.`]
+      : [`When does the ${c.name} course open?`, `${c.name} is coming soon. Log in to save it to your list and be ready when it opens.`],
   ];
 }
 
@@ -61,6 +73,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   const c = courseById(id);
   if (!c) notFound();
   const faqs = faqsFor(c);
+  const modules = courseBody(c.id)?.modules ?? [];
   const related = COURSES.filter((x) => x.group === c.group && x.id !== c.id).slice(0, 8);
 
   return (
@@ -100,13 +113,13 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
 
         <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
           <div className="hp-pop">
-            <CourseIcon icon={c.icon} short={c.short} size={88} />
+            <CourseIcon icon={c.icon} image={c.image} short={c.short} size={88} />
           </div>
           <div>
             <div className="hp-rise flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[#e8f1ff] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1a7cf5]">{c.group}</span>
               <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0b1437] ring-1 ring-[#e3eaf7]">{c.level}</span>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold bg-[#fff4e5] text-[#d97706]`}>{statusText(c)}</span>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${c.status === "open" ? "bg-[#e9f9ef] text-[#16a34a]" : "bg-[#fff4e5] text-[#d97706]"}`}>{statusText(c)}</span>
             </div>
             <h1 className="hp-rise mt-3 text-[34px] font-extrabold leading-[1.1] tracking-[-0.02em] [animation-delay:0.1s] sm:text-[46px]">
               {c.name} course: <span className="text-[#1a7cf5]">learn {c.name} online</span>
@@ -118,6 +131,11 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           {c.group === "Languages" ? "programming" : c.group} skills.
         </p>
         <div className="hp-rise mt-6 flex flex-col gap-3 [animation-delay:0.3s] sm:flex-row">
+          {modules.length > 0 && (
+            <a href="#modules" className="hp-shine hp-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white">
+              Start learning <Icon.arrow className="h-5 w-5" />
+            </a>
+          )}
           <Link href="/login" className="hp-shine hp-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a7cf5] px-7 py-3.5 text-[17px] font-semibold text-white">
             {`Save ${c.name} to my list`} <Icon.arrow className="h-5 w-5" />
           </Link>
@@ -153,6 +171,33 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           </ul>
         </div>
       </section>
+
+      {modules.length > 0 && (
+        <section id="modules" className="mx-auto max-w-[1100px] scroll-mt-24 px-5 py-8 sm:px-10">
+          <h2 className="text-2xl font-extrabold">{c.name} modules</h2>
+          <div className="mt-5 space-y-3">
+            {modules.map((m, i) => {
+              const video = player(m.video);
+              return (
+                <details key={`${i}-${m.title}`} open={i === 0} className="group rounded-[20px] bg-white px-5 py-5 ring-1 ring-[#e7edf8] sm:px-7 [&_summary::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-4 text-[17px] font-bold">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1a7cf5] text-sm font-extrabold text-white">{i + 1}</span>
+                    <span className="min-w-0 flex-1">{m.title}</span>
+                    <Icon.plus className="h-4 w-4 shrink-0 text-[#1a7cf5] transition group-open:rotate-45" />
+                  </summary>
+                  <div className="mt-5 space-y-5">
+                    {video && <iframe src={video} title={m.title} loading="lazy" allowFullScreen allow="encrypted-media; picture-in-picture" className="aspect-video w-full rounded-2xl" />}
+                    {m.video && !video && <a href={m.video} target="_blank" rel="noopener" className="font-semibold text-[#1a7cf5] underline">Open the video</a>}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {m.image && <img src={m.image} alt={m.title} loading="lazy" className="w-full rounded-2xl" />}
+                    {m.text && <Rich text={m.text} />}
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="mx-auto max-w-[1100px] px-5 py-8 sm:px-10">
         <h2 className="text-2xl font-extrabold">How you learn {c.name} on Lernvo AI</h2>
@@ -192,7 +237,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((r) => (
               <Link key={r.id} href={`/courses/${r.id}`} className="hp-tile flex items-center gap-3 rounded-[18px] bg-white p-4 ring-1 ring-[#e7edf8]">
-                <CourseIcon icon={r.icon} short={r.short} size={40} />
+                <CourseIcon icon={r.icon} image={r.image} short={r.short} size={40} />
                 <span>
                   <span className="block text-[15px] font-bold">{r.name}</span>
                   <span className="block text-xs text-[#4a5578]">{r.level}</span>
