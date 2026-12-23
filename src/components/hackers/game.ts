@@ -1,10 +1,15 @@
 import { LEVELS, missing, timeFor, type CodeTask } from "./levels";
 import { loadProgress, saveProgress, type Progress } from "./progress";
+import { isBoss } from "./worlds";
 import { PythonRunner, type PyStatus, type Result } from "./python";
 import type { JailScene, Region } from "./scene";
 import { Sound } from "./sound";
 
 export const GUEST_LEVELS = 3;
+export const HEARTS = 3;
+export const PRICE = { hint: 20, freeze: 30, heart: 40 };
+export type Power = keyof typeof PRICE;
+const ICE = 20;
 export type Line = { t: string; c?: "ok" | "bad" | "dim" | "warn" };
 export type Phase = "lobby" | "play" | "paused" | "leaving" | "won" | "falling" | "caught";
 export type State = {
@@ -27,6 +32,12 @@ export type State = {
   py: PyStatus;
   progress: Progress;
   touch: boolean;
+  hearts: number;
+  /** seconds the zombies stay frozen */
+  ice: number;
+  /** coins won on the last escape, and whether it was the first time */
+  won: { coins: number; first: boolean };
+  outOf: "time" | "hearts";
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -51,7 +62,7 @@ export class HackersGame {
     this.sound.muted = progress.mute;
     this.state = {
       phase: "lobby", level: Math.min(progress.open, 100), at: 0, solved: 0, left: 1, total: 1, busy: false, tried: [], picked: false,
-      code: "", log: [], mistakes: 0, showAnswer: false, stars: 0, stamp: "", py: "loading", progress, touch,
+      code: "", log: [], mistakes: 0, showAnswer: false, stars: 0, stamp: "", py: "loading", progress, touch, hearts: HEARTS, ice: 0, won: { coins: 0, first: false }, outOf: "time",
     };
   }
   subscribe = (f: () => void) => {
@@ -68,7 +79,9 @@ export class HackersGame {
 
   attach(scene: JailScene | null) {
     this.scene = scene;
+    scene?.reset();
     scene?.setSolved(this.state.solved);
+    void scene?.setLevel(this.state.level);
   }
   fit(w: number, h: number, region: Region) {
     this.scene?.setSize(w, h, region);
@@ -112,9 +125,10 @@ export class HackersGame {
     this.sound.danger(near, dt);
     // The clock stops while code is being checked, and in practice mode.
     if (s.busy || s.progress.practice) return;
+    if (s.ice > 0) return this.set({ ice: Math.max(0, s.ice - dt) });
     const left = Math.max(0, s.left - dt);
     this.set({ left });
-    if (left <= 0) this.fall();
+    if (left <= 0) this.fall("time");
   };
 
   // ---------------------------------------------------------------- moving between screens
@@ -128,7 +142,9 @@ export class HackersGame {
     return level > this.state.progress.open || (!this.uid && level > GUEST_LEVELS);
   }
   choose(level: number) {
-    if (!this.locked(level)) this.set({ level });
+    if (this.locked(level)) return;
+    this.set({ level });
+    void this.scene?.setLevel(level);
   }
   enter(level = this.state.level) {
     if (this.locked(level)) return;
@@ -136,8 +152,9 @@ export class HackersGame {
     this.run++;
     this.drafts.clear();
     const total = timeFor(level, LEVELS[level - 1].tasks, this.state.touch);
+    void this.scene?.setLevel(level);
     this.scene?.reset();
-    this.set({ phase: "play", level, solved: 0, left: total, total, mistakes: 0 });
+    this.set({ phase: "play", level, solved: 0, left: total, total, mistakes: 0, hearts: HEARTS, ice: 0 });
     this.openTask(0);
   }
   private openTask(at: number) {
@@ -153,7 +170,7 @@ export class HackersGame {
     const total = timeFor(level, LEVELS[level - 1].tasks.slice(at), this.state.touch);
     this.scene?.reset();
     this.scene?.setSolved(solved);
-    this.set({ phase: "play", left: total, total });
+    this.set({ phase: "play", left: total, total, hearts: HEARTS, ice: 0 });
     this.openTask(at);
   }
   next() {
@@ -209,7 +226,11 @@ export class HackersGame {
       this.miss();
     }
   }
-  async submit() {
+  /** Tries the code without any risk: no heart is lost and no lock opens. */
+  trial() {
+    return this.submit(true);
+  }
+  async submit(trial = false) {
     const s = this.state;
     const t = this.task;
     if (t.k !== "code" || s.phase !== "play" || s.busy) return;
@@ -220,7 +241,7 @@ export class HackersGame {
     if (lack) return this.set({ log: [{ t: `Your code must use ${lack} in this task.`, c: "warn" }] });
 
     const id = this.run;
-    this.set({ busy: true, stamp: "scan", log: [{ t: "$ run hack.py", c: "dim" }] });
+    this.set({ busy: true, stamp: "scan", log: [{ t: trial ? "$ python main.py" : "$ submit main.py", c: "dim" }] });
     this.scene?.scanning(true);
     const [res] = await Promise.all([this.py.check(code, t), wait(360)]);
     if (id !== this.run) return;
@@ -232,7 +253,10 @@ export class HackersGame {
       if (id !== this.run) return;
     }
     this.scene?.scanning(false);
-    if (res.ok) this.unlockOne();
+    if (trial) {
+      if (res.ok) this.set({ log: [...this.state.log, { t: "It works. Press Submit to open the lock.", c: "ok" }] });
+      this.set({ busy: false, stamp: "" });
+    } else if (res.ok) this.unlockOne();
     else if (res.error?.kind === "Offline") this.set({ busy: false, stamp: "" });
     else this.miss();
   }
@@ -240,6 +264,7 @@ export class HackersGame {
     const id = this.run;
     const solved = this.state.solved + 1;
     this.sound.right();
+    this.sound.weapon(solved - 1);
     this.scene?.setSolved(solved);
     this.scene?.good();
     navigator.vibrate?.(35);
@@ -258,11 +283,43 @@ export class HackersGame {
     this.sound.wrong();
     this.scene?.bad();
     navigator.vibrate?.([60, 40, 90]);
-    // A mistake lets the zombies rush forward, but never ends the level by itself.
-    const left = s.progress.practice ? s.left : Math.max(Math.min(s.left, 8), s.left - s.total * 0.07);
-    this.set({ mistakes: s.mistakes + 1, left, stamp: "bad", busy: false });
+    const hearts = s.progress.practice ? s.hearts : s.hearts - 1;
+    this.set({ mistakes: s.mistakes + 1, hearts, stamp: "bad", busy: hearts < 1 });
+    if (hearts < 1) return void setTimeout(() => id === this.run && this.fall("hearts"), 800);
     setTimeout(() => id === this.run && this.state.stamp === "bad" && this.set({ stamp: "" }), 900);
     if (this.wrongHere === 2) this.set({ log: [...this.state.log, { t: `Hint: ${LEVELS[s.level - 1].lesson}`, c: "warn" }] });
+  }
+  // ---------------------------------------------------------------- power-ups
+  canUse(p: Power) {
+    const s = this.state;
+    if (s.phase !== "play" || s.busy || s.progress.coins < PRICE[p]) return false;
+    if (p === "heart") return s.hearts < HEARTS && !s.progress.practice;
+    if (p === "freeze") return s.ice <= 0 && !s.progress.practice;
+    const t = this.task;
+    return t.k === "code" ? !!this.nextLine(t) : !s.picked && t.options.length - s.tried.length > 2;
+  }
+  private nextLine(t: CodeTask) {
+    const mine = new Set(this.state.code.split("\n").map((l) => l.replace(/\s/g, "")));
+    return t.sol.split("\n").find((l) => l.trim() && !mine.has(l.replace(/\s/g, "")));
+  }
+  use(p: Power) {
+    if (!this.canUse(p)) return;
+    const s = this.state;
+    const progress = { ...s.progress, coins: s.progress.coins - PRICE[p] };
+    saveProgress(progress, this.uid);
+    this.sound.power();
+    if (p === "heart") this.set({ progress, hearts: s.hearts + 1 });
+    else if (p === "freeze") {
+      this.scene?.freeze(ICE);
+      this.set({ progress, ice: ICE });
+    } else {
+      const t = this.task;
+      if (t.k === "code") this.set({ progress, log: [{ t: `One line you need:\n${this.nextLine(t)}`, c: "warn" }] });
+      else {
+        const wrong = t.options.map((_, i) => i).filter((i) => i !== t.a && !s.tried.includes(i));
+        this.set({ progress, tried: [...s.tried, wrong[Math.floor(Math.random() * wrong.length)]] });
+      }
+    }
   }
   reveal() {
     this.set({ showAnswer: true });
@@ -273,19 +330,21 @@ export class HackersGame {
     const id = this.run;
     const stars = s.mistakes === 0 && (s.progress.practice || s.left > s.total * 0.3) ? 3 : s.mistakes <= 2 ? 2 : 1;
     const old = s.progress;
-    const progress = { ...old, open: Math.max(old.open, Math.min(100, s.level + 1)), stars: { ...old.stars, [s.level]: Math.max(old.stars[s.level] ?? 0, stars) } };
+    const first = !old.stars[s.level];
+    const coins = first ? (isBoss(s.level) ? 150 : 50) : 10;
+    const progress = { ...old, coins: old.coins + coins, open: Math.max(old.open, Math.min(100, s.level + 1)), stars: { ...old.stars, [s.level]: Math.max(old.stars[s.level] ?? 0, stars) } };
     saveProgress(progress, this.uid);
     this.onCleared?.(s.level);
-    this.set({ phase: "leaving", stars, progress, stamp: "" });
+    this.set({ phase: "leaving", stars, progress, stamp: "", won: { coins, first } });
     this.sound.door();
     this.sound.win();
     const done = () => id === this.run && this.set({ phase: "won" });
     if (this.scene) this.scene.win(done);
     else setTimeout(done, 400);
   }
-  private fall() {
+  private fall(outOf: State["outOf"]) {
     const id = this.run;
-    this.set({ phase: "falling", stamp: "" });
+    this.set({ phase: "falling", stamp: "", busy: false, ice: 0, outOf });
     this.sound.caught();
     navigator.vibrate?.([120, 60, 220]);
     const done = () => id === this.run && this.set({ phase: "caught" });

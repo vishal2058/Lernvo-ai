@@ -77,6 +77,9 @@ Mini-games for signed-in users, linked from the dashboard:
 
 - Questions: `scripts/hackers/levels_*.py`. After a change run `python3 scripts/hackers/build.py`. It runs every
   question to work out the answers and writes `src/components/hackers/levels.json`.
+- Characters are sculpted in code: `scripts/hackers/models/sculpt.py` writes `public/hackers/models/*.bin`
+  (needs `pip install numpy scikit-image fast-simplification`). The ten places are in `worlds.ts`, giant creatures in
+  `creatures.ts`, weapons in `effects.ts`.
 - Learners' code runs as real Python (Pyodide) in a web worker, `public/hackers/worker.js`. `npm run build` copies the
   runtime from `node_modules` into `public/python`.
 - `game.ts` holds the rules, `scene.ts` and `characters.ts` the 3D world, `sound.ts` the sound effects.

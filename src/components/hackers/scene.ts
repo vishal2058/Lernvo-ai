@@ -3,422 +3,329 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { Boy, Zombie } from "./characters";
+import { Person, Zombie, type Kind } from "./characters";
+import { Weapons, type Target } from "./effects";
+import { glowMat, halo, lerp, mat, smoothstep, text } from "./kit";
+import { loadModel, RIM, type Model, type ModelName } from "./model";
+import { buildWorld, DOOR_Z, isBoss, NEEDS, placeOf, type World } from "./worlds";
 
 export type Region = { x: number; y: number; w: number; h: number };
-const rand = (() => {
-  let s = 7;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-})();
-const lerp = THREE.MathUtils.lerp;
-const MINT = new THREE.Color(0x4dffb8);
+const CYAN = new THREE.Color(0x39d7ff);
 const RED = new THREE.Color(0xff3b2f);
-const DOOR_Z = -0.75;
+const SEAT = new THREE.Vector3(0.25, 0, 0);
+const POST = new THREE.Vector3(-2.3, 0, -2.45);
+const LAPTOP = new THREE.Vector3(0.25, 0.98, 0.5);
+const CORE: ModelName[] = ["hero", "victim", "zombie", "brute"];
 
-function stoneTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#b8b6b4";
-  g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 2600; i++) {
-    const v = 120 + rand() * 120;
-    g.fillStyle = `rgba(${v},${v - 4},${v + 6},${0.1 + rand() * 0.25})`;
-    const r = rand() * rand() * 11 + 0.6;
-    g.beginPath();
-    g.ellipse(rand() * 256, rand() * 256, r, r * (0.5 + rand() * 0.6), rand() * 3, 0, 7);
-    g.fill();
-  }
-  g.strokeStyle = "rgba(40,34,52,.5)";
-  for (let i = 0; i < 7; i++) {
-    g.lineWidth = 0.6 + rand() * 1.4;
-    g.beginPath();
-    let x = rand() * 256, y = rand() * 256;
-    g.moveTo(x, y);
-    for (let k = 0; k < 6; k++) g.lineTo((x += (rand() - 0.5) * 50), (y += (rand() - 0.4) * 42));
-    g.stroke();
-  }
-  // darker edges make each block look worn
-  const e = g.createRadialGradient(128, 128, 70, 128, 128, 185);
-  e.addColorStop(0, "rgba(20,14,30,0)");
-  e.addColorStop(1, "rgba(20,14,30,.6)");
-  g.fillStyle = e;
-  g.fillRect(0, 0, 256, 256);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
+export async function loadCast() {
+  const got = await Promise.all(CORE.map(loadModel));
+  return Object.fromEntries(CORE.map((n, i) => [n, got[i]])) as Partial<Record<ModelName, Model>>;
 }
-function glowTexture(stops: [number, string][]) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const g = c.getContext("2d")!;
-  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  for (const [o, col] of stops) r.addColorStop(o, col);
-  g.fillStyle = r;
-  g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
-}
-function flameTexture() {
-  const c = document.createElement("canvas");
-  c.width = 64;
-  c.height = 128;
-  const g = c.getContext("2d")!;
-  for (const [w, h, col] of [[26, 112, "rgba(255,80,20,.6)"], [19, 86, "rgba(255,150,40,.85)"], [11, 56, "rgba(255,238,160,1)"]] as const) {
-    g.filter = "blur(4px)";
-    g.fillStyle = col;
-    g.beginPath();
-    g.moveTo(32, 122 - h);
-    g.bezierCurveTo(32 + w * 0.4, 122 - h * 0.6, 32 + w, 122 - h * 0.45, 32 + w * 0.7, 112);
-    g.quadraticCurveTo(32, 128, 32 - w * 0.7, 112);
-    g.bezierCurveTo(32 - w, 122 - h * 0.45, 32 - w * 0.4, 122 - h * 0.6, 32, 122 - h);
-    g.fill();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+
 function glyphTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d")!;
-  g.font = "bold 44px monospace";
-  g.fillStyle = "#fff";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  "01{}()[]=:def+*%".split("").forEach((ch, i) => g.fillText(ch, (i % 4) * 64 + 32, Math.floor(i / 4) * 64 + 34));
-  return new THREE.CanvasTexture(c);
+  return text(256, 256, (g) => {
+    g.font = "bold 44px monospace";
+    g.fillStyle = "#fff";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    "01{}()[]=:def+*%".split("").forEach((ch, i) => g.fillText(ch, (i % 4) * 64 + 32, Math.floor(i / 4) * 64 + 34));
+  });
+}
+/** Glass screen of code that opens around him while he hacks. */
+function panelTexture(lines: string[]) {
+  return text(512, 320, (g) => {
+    g.fillStyle = "rgba(4,26,44,.72)";
+    g.fillRect(0, 0, 512, 320);
+    g.strokeStyle = "#4fe0ff";
+    g.lineWidth = 5;
+    g.strokeRect(4, 4, 504, 312);
+    g.fillStyle = "#4fe0ff";
+    g.fillRect(4, 4, 504, 34);
+    g.font = "600 26px monospace";
+    lines.forEach((l, i) => {
+      g.fillStyle = ["#c9f6ff", "#7dffc9", "#ffd479", "#ff9ac0"][i % 4];
+      g.fillText(l, 24, 82 + i * 38);
+    });
+  });
 }
 
 type Beat = "idle" | "win" | "caught" | "enter";
-
 export class JailScene {
   private r: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private cam = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+  private cam = new THREE.PerspectiveCamera(40, 1, 0.1, 90);
   private composer: EffectComposer | null = null;
-  private bloom: UnrealBloomPass | null = null;
-  private boy = new Boy();
+  private boy: Person;
+  private victim: Person;
+  private ropes: THREE.Mesh[] = [];
+  private post = new THREE.Group();
   private zombies: Zombie[] = [];
-  private door = new THREE.Group();
-  private lamps: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>[] = [];
-  private bolts: THREE.Mesh[] = [];
-  private portal!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private beam!: THREE.Sprite;
-  private flames: THREE.Sprite[] = [];
-  private torchA = new THREE.PointLight(0xffa054, 22, 13, 1.7);
-  private torchB = new THREE.PointLight(0xff7a2c, 30, 14, 1.7);
-  private laptopLight = new THREE.PointLight(0x5dffc0, 0.7, 4.5, 1.6);
+  private world: World | null = null;
+  private level = 0;
+  private want = 0;
+  private hemi = new THREE.HemisphereLight();
+  private key = new THREE.DirectionalLight();
+  private lampA = new THREE.PointLight(0xffffff, 1, 13, 1.7);
+  private lampB = new THREE.PointLight(0xffffff, 1, 15, 1.7);
+  private laptopLight = new THREE.PointLight(0x5de0ff, 0.7, 5, 1.6);
   private doorLight = new THREE.PointLight(0x9fe8ff, 0, 10, 1.6);
-  private screenGlow!: THREE.MeshBasicMaterial;
+  private dome: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  private fx: Weapons;
+  private screenGlow = glowMat(0x4fdcff, 1.5);
   private rings: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
-  private wave!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  private panels: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
   private glyphs!: THREE.InstancedMesh;
   private glyphData: { x: number; y: number; z: number; v: number; s: number }[] = [];
-  private embers!: THREE.Points;
   private raf = 0;
   private last = 0;
   private t = 0;
   private region: Region = { x: 0, y: 0, w: 1, h: 1 };
+  private goal: Region = { x: 0, y: 0, w: 1, h: 1 };
   private size = { w: 1, h: 1 };
   private threat = 0;
   private threatNow = 0;
   private opened = 0;
+  private blown = false;
   private scan = 0;
   private scanOn = false;
   private shake = 0;
   private flash = 0;
-  private flashColor = MINT;
-  private waveT = 9;
+  private flashColor = CYAN;
   private beat: Beat = "idle";
   private beatT = 0;
+  private aimT = 0;
+  private frozen = 0;
   private done: (() => void) | null = null;
+  private solved = 0;
+  private shot = 0;
   private slow = 0;
   private frames = 0;
   private ratio: number;
-  private calm: boolean;
+  private gone = false;
 
-  constructor(private canvas: HTMLCanvasElement, private lite: boolean, calm: boolean) {
-    this.calm = calm;
+  constructor(private canvas: HTMLCanvasElement, private models: Partial<Record<ModelName, Model>>, private lite: boolean, private calm: boolean) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: "high-performance" });
     this.ratio = Math.min(devicePixelRatio, lite ? 1.6 : 1.75);
     this.r.setPixelRatio(this.ratio);
     this.r.toneMapping = THREE.ACESFilmicToneMapping;
-    this.r.toneMappingExposure = 1.25;
+    this.r.toneMappingExposure = 1.2;
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = THREE.PCFShadowMap;
-    this.scene.background = new THREE.Color(0x0b0814);
-    this.scene.fog = new THREE.FogExp2(0x100d18, 0.06);
-    this.build();
+    const S = this.scene;
+    S.fog = new THREE.FogExp2(0x100d18, 0.05);
+    this.dome = new THREE.Mesh(
+      new THREE.SphereGeometry(70, 32, 20),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } },
+        vertexShader: "varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+        fragmentShader: "uniform vec3 a, b; varying vec3 d; void main(){ float y = normalize(d).y; gl_FragColor = vec4(mix(b, a, smoothstep(-.02, .5, y)), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}",
+      })
+    );
+    this.dome.renderOrder = -2;
+    this.key.castShadow = true;
+    this.key.shadow.mapSize.setScalar(lite ? 1024 : 2048);
+    this.key.shadow.bias = -0.0008;
+    this.key.shadow.normalBias = 0.025;
+    Object.assign(this.key.shadow.camera, { left: -5.5, right: 5.5, top: 6, bottom: -6, near: 1, far: 26 });
+    this.key.target.position.set(-0.4, 0, -1.6);
+    this.laptopLight.position.set(0.25, 1.05, 0.34);
+    this.doorLight.position.set(-2.8, 1.6, DOOR_Z);
+    S.add(this.dome, this.hemi, this.key, this.key.target, this.lampA, this.lampB, this.laptopLight, this.doorLight);
+
+    this.fx = new Weapons(lite);
+    S.add(this.fx.root);
+    this.boy = new Person(models.hero!, 0xc88860, 1.2);
+    this.victim = new Person(models.victim!, 0xb0744e, 1.24);
+    if (lite) this.victim.rig.mesh.castShadow = false;
+    S.add(this.boy.root, this.victim.root);
+    this.desk();
+    this.stake();
+    this.hackEffects();
     if (!lite) {
       this.composer = new EffectComposer(this.r);
-      this.composer.addPass(new RenderPass(this.scene, this.cam));
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.45, 0.95);
-      this.composer.addPass(this.bloom);
+      this.composer.addPass(new RenderPass(S, this.cam));
+      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.5, 0.98));
       this.composer.addPass(new OutputPass());
     }
   }
 
-  // ------------------------------------------------------------ building the jail
-  private build() {
-    const S = this.scene;
-    const tex = stoneTexture();
-    const stone = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 2.2, roughness: 0.95 });
-    const iron = new THREE.MeshStandardMaterial({ color: 0x4a4c5c, metalness: 0.75, roughness: 0.45 });
-    const wood = new THREE.MeshStandardMaterial({ color: 0x6e4527, roughness: 0.9, map: tex });
-
-    S.add(new THREE.HemisphereLight(0xa9b0cc, 0x2b2424, 0.95));
-    const moon = new THREE.DirectionalLight(0xc3cfee, 1.55);
-    moon.position.set(5, 7, 5);
-    moon.target.position.set(-0.5, 0, -2);
-    moon.castShadow = true;
-    moon.shadow.mapSize.setScalar(this.lite ? 1024 : 2048);
-    moon.shadow.bias = -0.0012;
-    moon.shadow.normalBias = 0.03;
-    Object.assign(moon.shadow.camera, { left: -6, right: 6, top: 7, bottom: -7, near: 1, far: 26 });
-    S.add(moon, moon.target);
-
-    // walls and floor are hundreds of separate, slightly uneven blocks
-    const blocks: { p: THREE.Vector3; s: THREE.Vector3; r: number; c: THREE.Color }[] = [];
-    const tint = () => new THREE.Color().setHSL(0.62 + rand() * 0.12, 0.02 + rand() * 0.05, 0.33 + rand() * 0.24);
-    for (const side of [-1, 1]) {
-      for (let row = 0; row < 9; row++) {
-        let z = -23 + (row % 2) * -0.6;
-        while (z < 5) {
-          const len = 0.95 + rand() * 0.55;
-          const mid = z + len / 2;
-          const y = row * 0.6 + 0.3;
-          const inDoor = side < 0 && Math.abs(mid - DOOR_Z) < 1.02 + len / 2 - 0.35 && y < 2.9;
-          if (!inDoor) blocks.push({ p: new THREE.Vector3(side * (3.75 + rand() * 0.13), y, mid), s: new THREE.Vector3(0.7, 0.575, len - 0.035), r: (rand() - 0.5) * 0.03, c: tint() });
-          z += len;
-        }
-      }
-    }
-    for (let x = -3; x <= 3; x++)
-      for (let z = -22; z < 5; z++)
-        blocks.push({ p: new THREE.Vector3(x * 1.1, -0.15 - rand() * 0.035, z + (x % 2 ? 0.5 : 0)), s: new THREE.Vector3(1.07, 0.3, 0.97), r: 0, c: tint().multiplyScalar(0.72) });
-    const box = new THREE.BoxGeometry(1, 1, 1);
-    const wall = new THREE.InstancedMesh(box, stone, blocks.length);
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    blocks.forEach((b, i) => {
-      q.setFromEuler(new THREE.Euler(b.r, b.r * 1.5, b.r));
-      wall.setMatrixAt(i, m.compose(b.p, q, b.s));
-      wall.setColorAt(i, b.c);
-    });
-    wall.receiveShadow = true;
-    S.add(wall);
-    // arches
-    const archBits: THREE.Matrix4[] = [];
-    for (const z of [-3.6, -8.6, -13.6, -18.6])
-      for (let i = 0; i <= 14; i++) {
-        const a = (i / 14) * Math.PI;
-        q.setFromEuler(new THREE.Euler(0, 0, a));
-        archBits.push(new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * 3.35, 2.5 + Math.sin(a) * 2.1, z), q, new THREE.Vector3(0.75, 0.62, 0.95)));
-      }
-    for (const z of [-3.6, -8.6, -13.6, -18.6])
-      for (const s of [-1, 1]) for (let y = 0; y < 5; y++) archBits.push(new THREE.Matrix4().compose(new THREE.Vector3(s * 3.35, y * 0.52 + 0.26, z), new THREE.Quaternion(), new THREE.Vector3(0.72, 0.5, 0.95)));
-    const arch = new THREE.InstancedMesh(box, stone, archBits.length);
-    archBits.forEach((x, i) => {
-      arch.setMatrixAt(i, x);
-      arch.setColorAt(i, tint().multiplyScalar(1.15));
-    });
-    S.add(arch);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(9, 0.4, 30), new THREE.MeshStandardMaterial({ color: 0x3a3346, roughness: 1 }));
-    roof.position.set(0, 5.5, -9);
-    S.add(roof);
-
-    // hanging chains and cell bars along the right wall
-    const link = new THREE.TorusGeometry(0.06, 0.017, 6, 12);
-    for (const [x, z, n] of [[-2.2, -3.4, 11], [2.3, -5.6, 16], [-1.4, -8.4, 13], [1.8, -2.2, 7]] as const) {
-      const chain = new THREE.InstancedMesh(link, iron, n);
-      for (let i = 0; i < n; i++) {
-        q.setFromEuler(new THREE.Euler(0, (i % 2) * 1.57, 0));
-        chain.setMatrixAt(i, m.compose(new THREE.Vector3(x, 5.1 - i * 0.095, z), q, new THREE.Vector3(0.8, 1.15, 1)));
-      }
-      S.add(chain);
-    }
-    const bar = new THREE.CylinderGeometry(0.045, 0.045, 3, 8);
-    for (const z0 of [-6.2, -11.2, -16.2]) {
-      const cell = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3), new THREE.MeshBasicMaterial({ color: 0x050309 }));
-      cell.position.set(3.36, 1.5, z0);
-      cell.rotation.y = -Math.PI / 2;
-      S.add(cell);
-      for (let i = 0; i < 7; i++) {
-        const b = new THREE.Mesh(bar, iron);
-        b.position.set(3.28, 1.5, z0 - 1.1 + i * 0.37);
-        S.add(b);
-      }
-    }
-
-    // desk, crate seat and laptop
-    const desk = new THREE.Group();
-    desk.position.set(0.25, 0, 0.98);
-    const part = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material, ry = 0) => {
-      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  // ------------------------------------------------------------ things that stay in every place
+  private desk() {
+    const d = new THREE.Group();
+    d.position.set(0.25, 0, 0);
+    const wood = mat(0x8a6240, "planks"), dark = mat(0x8a94aa, undefined, { metalness: 0.55, roughness: 0.42 });
+    const part = (w: number, h: number, l: number, m: THREE.Material, x: number, y: number, z: number, rx = 0, ry = 0) => {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), m);
       o.position.set(x, y, z);
-      o.rotation.y = ry;
+      o.rotation.set(rx, ry, 0);
       o.castShadow = o.receiveShadow = true;
-      desk.add(o);
+      d.add(o);
       return o;
     };
-    part(1.9, 0.13, 0.85, 0, 0.8, 0, stone);
-    part(0.32, 0.75, 0.6, -0.72, 0.37, 0, stone, 0.06);
-    part(0.32, 0.75, 0.6, 0.72, 0.37, 0, stone, -0.04);
-    part(0.62, 0.46, 0.55, -0.02, 0.23, -0.98, new THREE.MeshStandardMaterial({ color: 0xb87a45, roughness: 0.9, map: tex }), 0.08);
-    part(0.62, 0.025, 0.4, 0, 0.88, -0.12, iron);
-    const lid = part(0.66, 0.42, 0.022, 0, 1.08, 0.13, new THREE.MeshStandardMaterial({ color: 0x23263a, metalness: 0.5, roughness: 0.4 }));
-    lid.rotation.x = 0.28;
-    this.screenGlow = new THREE.MeshBasicMaterial({ color: 0x5dffc0, toneMapped: false });
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.37), this.screenGlow);
-    scr.position.z = -0.013;
+    // crate to sit on, crate for the laptop
+    part(0.52, 0.42, 0.44, wood, 0, 0.21, -0.12, 0, 0.12);
+    part(0.78, 0.045, 0.46, wood, 0, 0.66, 0.5);
+    for (const x of [-0.33, 0.33]) for (const z of [0.32, 0.68]) part(0.055, 0.64, 0.055, wood, x, 0.32, z);
+    part(0.42, 0.018, 0.29, dark, 0, 0.695, 0.44);
+    const keys = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.15), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2fbfe8).multiplyScalar(0.9), map: text(128, 64, (g) => {
+      g.fillStyle = "#123";
+      g.fillRect(0, 0, 128, 64);
+      g.fillStyle = "#dff";
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 12; x++) g.fillRect(3 + x * 10.4, 4 + y * 15, 7.5, 10);
+    }), toneMapped: false }));
+    keys.rotation.set(-Math.PI / 2, 0, Math.PI);
+    keys.position.set(0, 0.7055, 0.42);
+    d.add(keys);
+    const lid = part(0.42, 0.28, 0.014, dark, 0, 0.825, 0.622, 0.32);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.39, 0.25), this.screenGlow);
+    scr.position.z = -0.0085;
     scr.rotation.y = Math.PI;
     lid.add(scr);
-    const mark = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 8, 24), this.screenGlow);
-    mark.position.z = 0.014;
+    // the Lernvo mark on the back of the screen
+    const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.13), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, color: new THREE.Color(1.7, 1.7, 1.7), map: text(128, 128, (g) => {
+      g.fillStyle = "#5fe4ff";
+      g.font = "800 84px sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("LA", 64, 70);
+    }) }));
+    mark.position.z = 0.0085;
     lid.add(mark);
-    // a mug and a stack of books
-    const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.15, 16), new THREE.MeshStandardMaterial({ color: 0xffc629, roughness: 0.5 }));
-    mug.position.set(0.62, 0.94, 0.12);
-    desk.add(mug);
-    part(0.34, 0.06, 0.25, -0.65, 0.9, 0.08, new THREE.MeshStandardMaterial({ color: 0xc23b4e }), 0.25);
-    part(0.3, 0.05, 0.22, -0.64, 0.955, 0.08, new THREE.MeshStandardMaterial({ color: 0x2f7fbf }), -0.1);
-    S.add(desk);
-    this.laptopLight.position.set(0.25, 1.2, 0.95);
-    S.add(this.laptopLight);
-
-    // iron door
-    this.door.position.set(-3.52, 0, DOOR_Z);
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.9, 1.9), new THREE.MeshStandardMaterial({ color: 0x565a70, metalness: 0.6, roughness: 0.5, bumpMap: tex, bumpScale: 1 }));
-    slab.position.y = 1.45;
-    slab.castShadow = true;
-    this.door.add(slab);
-    for (const y of [0.4, 1.45, 2.5]) {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 1.94), iron);
-      band.position.y = y;
-      this.door.add(band);
-      for (let i = 0; i < 6; i++) {
-        const rv = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), iron);
-        rv.position.set(0.12, y, -0.8 + i * 0.32);
-        this.door.add(rv);
-      }
-    }
+    const glow = halo(0x4fdcff, 1.25, 0.4);
+    glow.position.set(0, 0.86, 0.45);
+    d.add(glow);
+    this.scene.add(d);
+  }
+  /** The post a prisoner is tied to. Every open lock drops one rope. */
+  private stake() {
+    const wood = mat(0x7a5638, "planks"), rope = mat(0xd8b878, "rock", { bump: 4 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 2.3, 12), wood);
+    pole.position.set(0, 1.15, -0.2);
+    pole.castShadow = true;
+    this.post.add(pole);
     for (let i = 0; i < 4; i++) {
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), new THREE.MeshBasicMaterial({ color: RED, toneMapped: false }));
-      lamp.position.set(0.17, 1.95, -0.54 + i * 0.36);
-      this.door.add(lamp);
-      this.lamps.push(lamp);
-      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.8, 12), new THREE.MeshStandardMaterial({ color: 0xb9bfd6, metalness: 0.9, roughness: 0.25 }));
-      bolt.rotation.x = Math.PI / 2;
-      bolt.position.set(0.16, 0.72 + (i % 2) * 0.42, i < 2 ? -0.7 : 0.7);
-      this.door.add(bolt);
-      this.bolts.push(bolt);
+      const c = new THREE.Group();
+      for (let j = 0; j < 3; j++) {
+        const pts = Array.from({ length: 40 }, (_, q) => {
+          const a = (q / 40) * Math.PI * 2;
+          return new THREE.Vector3(Math.sin(a) * [0.3, 0.27, 0.225, 0.2][i], Math.sin(a * 2 + j) * 0.007, Math.cos(a) * [0.19, 0.18, 0.17, 0.17][i] - 0.055);
+        });
+        const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 60, 0.0135, 7, true), rope);
+        o.position.y = j * 0.026;
+        o.castShadow = true;
+        c.add(o);
+      }
+      c.position.y = [1.2, 1.04, 0.72, 0.3][i];
+      this.post.add(c);
+      this.ropes.push(c as unknown as THREE.Mesh);
     }
-    S.add(this.door);
-    // frame around the door
-    for (const [y, z, h, d] of [[1.5, DOOR_Z - 1.14, 3.1, 0.34], [1.5, DOOR_Z + 1.14, 3.1, 0.34], [3.12, DOOR_Z, 0.36, 2.62]]) {
-      const f = new THREE.Mesh(new THREE.BoxGeometry(0.5, h, d), iron);
-      f.position.set(-3.42, y, z);
-      S.add(f);
-    }
-    this.portal = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 2.95), new THREE.MeshBasicMaterial({ color: 0xd4f7ff, toneMapped: false }));
-    this.portal.position.set(-4.0, 1.47, DOOR_Z);
-    this.portal.rotation.y = Math.PI / 2;
-    S.add(this.portal);
-    this.beam = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: glowTexture([[0, "rgba(200,240,255,.9)"], [0.35, "rgba(130,205,255,.3)"], [1, "rgba(90,160,255,0)"]]), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
-    );
-    this.beam.position.set(-3.1, 1.5, DOOR_Z);
-    this.beam.scale.set(5.5, 5.5, 1);
-    S.add(this.beam);
-    this.doorLight.position.set(-2.9, 1.6, DOOR_Z);
-    S.add(this.doorLight);
-
-    // torches
-    const flame = flameTexture();
-    const halo = glowTexture([[0, "rgba(255,170,80,.55)"], [0.4, "rgba(255,110,40,.16)"], [1, "rgba(255,80,20,0)"]]);
-    for (const [x, y, z] of [[3.05, 2.6, -1.7], [-3.0, 2.7, -4.9], [3.05, 2.7, -8.8], [-3.05, 2.7, -12.6]]) {
-      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.035, 0.6, 8), wood);
-      stick.position.set(x, y - 0.35, z);
-      stick.rotation.z = x > 0 ? 0.3 : -0.3;
-      S.add(stick);
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.07, 0.14, 10), iron);
-      cup.position.set(x - Math.sign(x) * 0.09, y - 0.06, z);
-      S.add(cup);
-      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: flame, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
-      f.center.set(0.5, 0.08);
-      f.position.set(x - Math.sign(x) * 0.09, y - 0.03, z);
-      S.add(f);
-      this.flames.push(f);
-      const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, blending: THREE.AdditiveBlending, depthWrite: false }));
-      h.position.set(x - Math.sign(x) * 0.1, y + 0.25, z);
-      h.scale.setScalar(3.4);
-      S.add(h);
-    }
-    this.torchA.position.set(2.7, 2.8, -1.6);
-    this.torchB.position.set(-2.4, 2.9, -5.4);
-    S.add(this.torchA, this.torchB);
-    if (!this.lite) {
-      const far = new THREE.PointLight(0xff6a24, 26, 13, 1.7);
-      far.position.set(2.3, 2.8, -9);
-      S.add(far);
-    }
-
-    // mist near the floor
-    const mist = glowTexture([[0, "rgba(150,140,210,.22)"], [1, "rgba(120,110,190,0)"]]);
-    for (let i = 0; i < 9; i++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: mist, depthWrite: false, opacity: 0.8 }));
-      s.position.set((rand() - 0.5) * 6, 0.35, -3 - i * 1.7);
-      s.scale.set(5.5, 1.7, 1);
-      S.add(s);
-    }
-    // embers
-    const n = this.lite ? 50 : 110;
-    const pos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) pos.set([(rand() - 0.5) * 6.5, rand() * 4.5, 3 - rand() * 14], i * 3);
-    const eg = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    this.embers = new THREE.Points(eg, new THREE.PointsMaterial({ color: 0xffa04d, size: 0.035, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-    S.add(this.embers);
-
-    // hacking effects around the boy
+    this.post.position.copy(POST);
+    this.post.rotation.y = 0.55;
+    this.scene.add(this.post);
+  }
+  private hackEffects() {
+    const S = this.scene;
+    const soft = { transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false } as const;
     for (let i = 0; i < 3; i++) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.95 + i * 0.24, 0.012, 6, 72, Math.PI * (1.2 + i * 0.25)),
-        new THREE.MeshBasicMaterial({ color: MINT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
-      );
-      ring.position.set(0.25, 1.25, 0.1);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.72 + i * 0.2, 0.009, 6, 72, Math.PI * (1.2 + i * 0.25)), new THREE.MeshBasicMaterial({ ...soft, color: CYAN }));
+      ring.position.set(0.25, 0.95, 0.15);
       S.add(ring);
       this.rings.push(ring);
     }
-    this.wave = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 8, 80), new THREE.MeshBasicMaterial({ color: MINT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    this.wave.rotation.x = Math.PI / 2;
-    this.wave.position.set(0.25, 0.7, 0.1);
-    S.add(this.wave);
-
-    const count = this.lite ? 44 : 90;
-    const gm = new THREE.MeshBasicMaterial({ map: glyphTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: MINT, toneMapped: false, side: THREE.DoubleSide });
+    const code = [["import door", "for lock in door:", "  crack(lock)", "  print('open')", ">>> 0x7F 0x3A"], ["def escape():", "  if zombies:", "    run(fast)", "  return True", ">>> trace ok"], ["keys = [3, 1, 4]", "keys.sort()", "while locked:", "  try_next(keys)", ">>> bypass 97%"]];
+    [[-0.72, 1.42, 0.12, 0.62], [1.18, 1.62, -0.05, -0.5], [1.12, 1.05, 0.35, -0.72]].forEach(([x, y, z, r], i) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.46), new THREE.MeshBasicMaterial({ map: panelTexture(code[i]), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, color: new THREE.Color(1.25, 1.25, 1.25) }));
+      m.position.set(x, y, z);
+      m.rotation.y = r;
+      S.add(m);
+      this.panels.push(m);
+    });
+    const count = this.lite ? 60 : 130;
+    const gm = new THREE.MeshBasicMaterial({ ...soft, map: glyphTexture(), color: CYAN, side: THREE.DoubleSide });
     gm.onBeforeCompile = (sh) => {
       sh.vertexShader = "attribute float cell;\n" + sh.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\n vMapUv = (vMapUv + vec2(mod(cell,4.), floor(cell/4.))) / 4.;");
     };
-    const pg = new THREE.PlaneGeometry(0.15, 0.15);
-    pg.setAttribute("cell", new THREE.InstancedBufferAttribute(Float32Array.from({ length: count }, () => Math.floor(rand() * 16)), 1));
+    const pg = new THREE.PlaneGeometry(0.13, 0.13);
+    pg.setAttribute("cell", new THREE.InstancedBufferAttribute(Float32Array.from({ length: count }, () => Math.floor(Math.random() * 16)), 1));
     this.glyphs = new THREE.InstancedMesh(pg, gm, count);
     this.glyphs.frustumCulled = false;
+    // code falls in columns all around him
     for (let i = 0; i < count; i++) {
-      const a = rand() * Math.PI * 2;
-      const d = 0.75 + rand() * 1.0;
-      this.glyphData.push({ x: 0.25 + Math.cos(a) * d, y: rand() * 3.4, z: 0.1 + Math.sin(a) * d, v: 0.7 + rand() * 1.8, s: 0.6 + rand() });
+      const col = Math.floor(i / 6);
+      const a = col * 2.399;
+      const d = 0.95 + (col % 4) * 0.42;
+      this.glyphData.push({ x: 0.25 + Math.cos(a) * d, y: (i % 6) * 0.17 + (col % 5) * 0.55, z: Math.sin(a) * d - 0.2, v: 0.8 + (col % 3) * 0.45, s: 0.75 + (i % 6) * 0.09 });
     }
     S.add(this.glyphs);
+  }
 
-    this.boy.root.position.set(0.25, 0, 0.02);
-    S.add(this.boy.root);
-    for (let i = 0; i < (this.lite ? 5 : 8); i++) {
-      const z = new Zombie(i, !this.lite || i < 3);
-      this.zombies.push(z);
-      S.add(z.root);
+  // ------------------------------------------------------------ places
+  /** Builds the place for a level. The old one stays until the new one is ready. */
+  async setLevel(level: number) {
+    if (level === this.want) return;
+    this.want = level;
+    if (this.world && placeOf(level) === placeOf(this.level) && isBoss(level) === isBoss(this.level) && level === this.level) return;
+    const need = NEEDS[placeOf(level)];
+    try {
+      const got = await Promise.all(need.map(loadModel));
+      need.forEach((n, i) => (this.models[n] = got[i]));
+    } catch (e) {
+      console.warn("Could not load this place:", e);
+      if (this.want === level) this.want = this.level;
+      if (!this.world && !this.gone) this.show(1);
+      return;
     }
+    if (this.gone || this.want !== level) return;
+    this.show(level);
+  }
+  private show(level: number) {
+    this.drop();
+    this.level = level;
+    const w = (this.world = buildWorld(level, this.lite, this.models));
+    this.scene.add(w.kit.root);
+    this.dome.material.uniforms.a.value.set(w.sky[0]);
+    this.dome.material.uniforms.b.value.set(w.sky[1]);
+    (this.scene.fog as THREE.FogExp2).color.set(w.fog[0]);
+    (this.scene.fog as THREE.FogExp2).density = w.fog[1];
+    this.hemi.color.set(w.hemi[0]);
+    this.hemi.groundColor.set(w.hemi[1]);
+    this.hemi.intensity = w.hemi[2];
+    this.key.color.set(w.key.c);
+    this.key.intensity = w.key.i;
+    this.key.position.set(...w.key.p);
+    for (const [l, s] of [[this.lampA, w.a], [this.lampB, w.b]] as const) {
+      l.color.set(s.c);
+      l.position.set(...s.p);
+    }
+    this.doorLight.color.copy(w.exit.color);
+    RIM.cool.value.set(w.rim[0]);
+    RIM.warm.value.set(w.rim[1]);
+    // who is hunting him here
+    const big = w.boss;
+    const list: Kind[] = [];
+    if (big) list.push(big);
+    const crowd = (this.lite ? 3 : 5) + (level > 40 ? 1 : 0) - (big ? 1 : 0);
+    for (let i = 0; i < crowd; i++) list.push(!big && i === 2 ? "brute" : "walker");
+    list.forEach((kind, i) => {
+      const m = kind === "walker" ? this.models.zombie! : kind === "yeti" ? this.models.yeti! : this.models.brute!;
+      const z = new Zombie(m, kind, i + level * 3, !this.lite);
+      this.zombies.push(z);
+      this.scene.add(z.root);
+    });
+    w.exit.update(0, this.solved, 0);
     this.placeZombies(true);
+  }
+  private drop() {
+    if (this.world) {
+      this.scene.remove(this.world.kit.root);
+      free(this.world.kit.root);
+    }
+    for (const z of this.zombies) {
+      this.scene.remove(z.root);
+      free(z.root, true);
+    }
+    this.zombies = [];
+    this.world = null;
   }
 
   // ------------------------------------------------------------ controls used by the game
@@ -431,7 +338,6 @@ export class JailScene {
       this.resize();
     }
   }
-  private goal: Region = { x: 0, y: 0, w: 1, h: 1 };
   private resize() {
     const { w, h } = this.size;
     this.r.setPixelRatio(this.ratio);
@@ -450,15 +356,13 @@ export class JailScene {
     this.cam.setViewOffset(g.w, g.h, -g.x, -g.y, this.size.w, this.size.h);
     this.cam.updateProjectionMatrix();
   }
-  /** 0 = far down the corridor, 1 = right behind him */
+  /** 0 = far away, 1 = right behind him */
   setThreat(v: number) {
     this.threat = v;
   }
   setSolved(n: number) {
-    this.lamps.forEach((l, i) => l.material.color.copy(i < n ? MINT : RED));
     this.solved = n;
   }
-  private solved = 0;
   type() {
     this.boy.energy = Math.min(1.4, this.boy.energy + 0.5);
   }
@@ -466,27 +370,45 @@ export class JailScene {
     this.scanOn = on;
     if (this.beat === "idle") this.boy.mood = on ? "scan" : "type";
   }
+  /** Zombies stand still for this many seconds. */
+  freeze(seconds: number) {
+    this.frozen = seconds;
+    this.fx.wave(LAPTOP, new THREE.Color(0x9fe8ff), 10, 1.1);
+    this.fx.sparks.burst(LAPTOP, this.calm ? 40 : 140, new THREE.Color(0xbfeaff), 6, 0.09, 0.5);
+  }
+  /** A right answer: the laptop fires. */
   good() {
     this.flash = 1;
-    this.flashColor = MINT;
-    this.waveT = 0;
-    this.kick(0.12);
-    for (const z of this.zombies) z.stun = 0.9;
+    this.flashColor = CYAN;
+    this.aimT = 1.15;
+    if (this.beat === "idle") this.boy.mood = "aim";
+    this.kick(0.14);
+    const targets: Target[] = this.zombies.map((z) => ({ at: z.root.position.clone().setY(1.2 * z.root.scale.x), hit: (p: number) => (z.hit(p), this.kick(0.12)) }));
+    const m = this.world?.monster;
+    if (m) targets.splice(1, 0, { at: m.aim.clone(), hit: (p) => m.hit(p * 0.8) });
+    targets.sort((a, b) => b.at.z - a.at.z);
+    this.fx.fire((this.solved + 3) % 4, LAPTOP, targets, this.calm);
+    this.shot++;
+    const rope = this.ropes[this.solved - 1];
+    if (rope) this.fx.sparks.burst(rope.getWorldPosition(new THREE.Vector3()), 24, new THREE.Color(0xffd27a), 2.4, 0.06);
   }
   bad() {
     this.flash = 1;
     this.flashColor = RED;
     this.kick(0.3);
     this.boy.mood = "scared";
+    for (let i = 0; i < 3; i++) this.fx.arc(LAPTOP, new THREE.Vector3(0.25 + (i - 1) * 0.9, 1.5, 0.3 - i * 0.3), RED, 0.4, 0.014, 0.16);
+    this.fx.sparks.burst(LAPTOP, this.calm ? 14 : 50, RED, 3.4, 0.07);
     setTimeout(() => this.beat === "idle" && this.boy.mood === "scared" && (this.boy.mood = "type"), 900);
   }
   private kick(n: number) {
     if (!this.calm) this.shake = Math.max(this.shake, n);
   }
-  /** Door opens and the boy runs out. */
+  /** The gate opens, the prisoner is free and they run (or jump) out. */
   win(done: () => void) {
     this.beat = "win";
     this.beatT = 0;
+    this.blown = false;
     this.done = done;
     this.boy.mood = "cheer";
   }
@@ -495,39 +417,48 @@ export class JailScene {
     this.beatT = 0;
     this.done = done;
     this.threat = 1.02;
+    this.frozen = 0;
+    for (const z of this.zombies) z.push = 0;
     this.boy.mood = "scared";
     this.kick(0.3);
   }
-  /** Back at the desk of a fresh cell. */
+  /** Back at the laptop of a fresh place. */
   reset() {
     this.beat = "enter";
     this.beatT = 0;
     this.done = null;
     this.threat = this.threatNow = 0;
-    this.opened = 0;
-    this.setSolved(0);
+    this.opened = this.frozen = this.aimT = 0;
+    this.solved = 0;
     this.scanOn = false;
     this.boy.mood = "type";
-    this.boy.root.position.set(0.25, 0, 0.02);
-    this.boy.root.rotation.y = 0;
+    this.boy.root.position.copy(SEAT);
+    this.boy.root.rotation.set(0, 0, 0);
     this.boy.root.visible = true;
+    this.victim.mood = "tied";
+    this.victim.root.position.copy(POST);
+    this.victim.root.rotation.set(0, 0.55, 0);
+    this.victim.root.visible = true;
+    for (const z of this.zombies) z.push = 0;
     this.placeZombies(true);
   }
 
-  private placeZombies(snap = false) {
-    const lead = lerp(-15.5, -0.95, Math.min(1.12, this.threatNow));
+  private placeZombies(snap = false, dt = 0.016) {
+    const lead = lerp(-13.5, -1.15, Math.min(1.12, this.threatNow));
+    const boss = this.world?.boss;
     this.zombies.forEach((z, i) => {
-      const lane = [-0.55, 0.75, -1.5, 1.75, 0.1, -2.1, 1.1, -0.9][i];
-      const back = [0, 0.7, 1.4, 2.0, 2.9, 3.4, 4.1, 4.8][i] * (1 - Math.max(0, this.threatNow - 0.85) * 1.7);
-      const tz = lead - back;
-      const near = THREE.MathUtils.smoothstep(this.threatNow, 0.6, 1.05);
-      const tx = lerp(lane, 0.25 + lane * 0.62, near);
-      if (snap) z.root.position.set(tx, 0, tz);
+      const lane = boss ? [0.7, -0.75, 1.5, -1.35, 0.05, 1.1][i] : [-0.45, 0.62, 1.35, -1.15, 0.1, 1.0, -0.6][i];
+      const back = (boss ? [0.35, 0.8, 1.7, 2.4, 3.1, 3.8][i] : [0, 0.75, 1.6, 2.1, 2.9, 3.5, 4.1][i]) * (1 - Math.max(0, this.threatNow - 0.85) * 1.5);
+      const tz = lead - back - z.push;
+      const near = smoothstep(this.threatNow, 0.6, 1.05);
+      const tx = lerp(lane, 0.3 + lane * 0.72, near);
+      const p = z.root.position;
+      if (snap) p.set(tx, 0, tz);
       else {
-        z.root.position.x += (tx - z.root.position.x) * 0.06;
-        z.root.position.z += (tz - z.root.position.z) * 0.08;
+        p.x += (tx - p.x) * (1 - Math.exp(-dt * 4));
+        p.z += (tz - p.z) * (1 - Math.exp(-dt * (z.push > 0.2 ? 9 : 5)));
       }
-      z.root.rotation.y = Math.atan2(0.25 - z.root.position.x, Math.max(0.4, 0.4 - z.root.position.z)) * 0.7;
+      z.root.rotation.y = Math.atan2(0.25 - p.x, Math.max(0.4, 0.4 - p.z)) * 0.7;
     });
   }
 
@@ -557,151 +488,191 @@ export class JailScene {
       else if (this.composer) {
         this.composer.dispose();
         this.composer = null;
-      } else if (this.ratio > 0.65) this.ratio = 0.65;
+      } else if (this.key.castShadow) this.key.castShadow = false;
+      else if (this.ratio > 0.65) this.ratio = 0.65;
       else return;
       this.resize();
     }
   }
 
-  private step(dt: number) {
+  step(real: number) {
+    const w = this.world;
+    const jump = !!w?.jump;
+    // slow motion at the moment he leaps
+    const leapAt = 2.05;
+    const slowmo = this.beat === "win" && jump && this.beatT > leapAt && this.beatT < leapAt + 0.7 && !this.calm ? 0.34 : 1;
+    const dt = real * slowmo;
     const t = (this.t += dt);
     this.beatT += dt;
+    this.frozen = Math.max(0, this.frozen - real);
     this.threatNow += (this.threat - this.threatNow) * (1 - Math.exp(-dt * (this.beat === "caught" ? 5 : 2)));
-    this.placeZombies();
+    if (this.frozen <= 0 || this.beat === "caught") this.placeZombies(false, dt);
     const g = this.region;
     const goal = this.goal;
     if (Math.abs(g.x - goal.x) + Math.abs(g.y - goal.y) + Math.abs(g.w - goal.w) + Math.abs(g.h - goal.h) > 0.5) {
-      const k = 1 - Math.exp(-dt * 6);
+      const k = 1 - Math.exp(-real * 6);
       for (const key of ["x", "y", "w", "h"] as const) g[key] += (goal[key] - g[key]) * k;
       this.frame();
     }
-    this.boy.fear = THREE.MathUtils.smoothstep(this.threatNow, 0.45, 0.95);
+    this.boy.fear = smoothstep(this.threatNow, 0.45, 0.95);
+    if (this.aimT > 0) {
+      this.aimT -= dt;
+      if (this.aimT <= 0 && this.beat === "idle" && this.boy.mood === "aim") this.boy.mood = "type";
+    }
 
     // story beats
-    const b = this.boy.root;
+    const b = this.boy.root, v = this.victim.root;
     if (this.beat === "win") {
-      this.opened = THREE.MathUtils.smoothstep(this.beatT, 0.45, 1.5);
-      if (this.beatT > 1.45) {
-        this.boy.mood = "run";
-        const u = THREE.MathUtils.smoothstep(this.beatT, 1.45, 2.75);
-        // around the desk and out of the door
-        b.position.x = lerp(0.25, -4.4, u);
-        b.position.z = 0.02 + Math.sin(Math.min(1, u * 1.3) * Math.PI) * -0.1 + (DOOR_Z - 0.02) * u;
-        b.rotation.y = lerp(b.rotation.y, -Math.PI / 2 - 0.15, 0.2);
+      const T = this.beatT;
+      this.opened = smoothstep(T, 0.45, 1.15);
+      if (T > 0.42 && !this.blown && w) {
+        this.blown = true;
+        this.fx.blast(new THREE.Vector3(-3.1, 1.5, DOOR_Z), w.exit.color, this.calm);
+        this.kick(0.35);
       }
-      if (this.beatT > 2.75) {
+      this.victim.mood = T < 0.9 ? "cheer" : "run";
+      // the prisoner goes first
+      const q = smoothstep(T, 0.95, 1.85);
+      v.position.set(lerp(POST.x, -5.4, q), 0, lerp(POST.z, DOOR_Z, Math.min(1, q * 1.8)));
+      if (T > 0.95) v.rotation.y = lerp(v.rotation.y, -Math.PI / 2, 0.2);
+      if (jump) this.arcOut(v, this.victim);
+      v.visible = v.position.x > -5.3;
+      if (T > 1.35) {
+        this.boy.mood = "run";
+        const u = smoothstep(T, 1.35, jump ? 3.0 : 2.75);
+        b.position.set(lerp(SEAT.x, jump ? -7.6 : -4.6, u), 0, lerp(0, DOOR_Z, Math.min(1, u * 1.7)) - Math.sin(Math.min(1, u * 2) * Math.PI) * 0.12);
+        b.rotation.y = lerp(b.rotation.y, -Math.PI / 2, 0.2);
+        if (jump) this.arcOut(b, this.boy);
+      }
+      if (T > (jump ? 3.0 : 2.75)) {
         b.visible = false;
         this.finish();
       }
-    } else if (this.beat === "caught") {
-      if (this.beatT > 0.5) this.boy.mood = "caught";
-      if (this.beatT > 1.5) this.finish();
-    } else if (this.beat === "enter" && this.beatT > 0.9) this.beat = "idle";
+    } else {
+      this.victim.mood = "tied";
+      if (this.beat === "caught") {
+        if (this.beatT > 0.5) this.boy.mood = "caught";
+        if (this.beatT > 1.5) this.finish();
+      } else if (this.beat === "enter" && this.beatT > 0.9) this.beat = "idle";
+    }
+    this.ropes.forEach((r, i) => {
+      const cut = i < this.solved;
+      const y = [1.2, 1.04, 0.72, 0.3][i];
+      r.position.y += ((cut ? 0.03 : y) - r.position.y) * Math.min(1, dt * (cut ? 7 : 20));
+      r.scale.setScalar(lerp(r.scale.x, cut ? 1.5 : 1, 0.12));
+    });
 
     this.boy.update(t, dt);
-    this.zombies.forEach((z) => z.update(t, dt, this.beat === "caught" ? 1.7 : 1));
+    if (v.visible) this.victim.update(t, dt);
+    const zdt = this.frozen > 0 ? 0 : dt;
+    for (const z of this.zombies) z.update(this.frozen > 0 ? t - (t % 4) : t, zdt, this.beat === "caught" ? 1.7 : 1);
+    w?.update(t, dt, this.beat === "caught" ? 1.05 : this.threatNow);
+    w?.exit.update(t, this.solved, this.opened);
+    this.doorLight.intensity = this.opened * (jump ? 7 : 17);
 
-    // door
-    this.door.position.y = this.opened * 2.85;
-    this.bolts.forEach((o, i) => {
-      const out = i < this.solved ? 0.34 : 0;
-      const z = (i < 2 ? -0.7 : 0.7) * (1 - out);
-      o.position.z += (z - o.position.z) * 0.14;
-    });
-    this.lamps.forEach((l, i) => l.scale.setScalar(i < this.solved ? 1.15 : 0.9 + Math.sin(t * 5 + i) * 0.12));
-    this.portal.visible = this.opened > 0.01;
-    this.beam.material.opacity = this.opened * 0.55;
-    this.doorLight.intensity = this.opened * 17;
-
-    // fire
-    this.flames.forEach((f, i) => {
-      const k = 1 + Math.sin(t * 13 + i * 3) * 0.09 + Math.sin(t * 23 + i) * 0.07;
-      f.scale.set(0.46 * (2 - k), 0.92 * k, 1);
-      f.material.rotation = Math.sin(t * 7 + i * 2) * 0.07;
-    });
-    this.torchA.intensity = 21 + Math.sin(t * 11) * 2.4 + Math.sin(t * 27) * 1.8;
-    this.torchB.intensity = 29 + Math.sin(t * 9 + 1) * 3 + Math.sin(t * 31) * 2;
-    const ep = this.embers.geometry.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < ep.count; i++) {
-      let y = ep.getY(i) + dt * (0.18 + (i % 5) * 0.06);
-      if (y > 4.8) y = 0;
-      ep.setXYZ(i, ep.getX(i) + Math.sin(t + i) * dt * 0.12, y, ep.getZ(i));
-    }
-    ep.needsUpdate = true;
+    if (w) for (const [l, s] of [[this.lampA, w.a], [this.lampB, w.b]] as const) l.intensity = s.i * (1 + (s.f ?? 0) * (Math.sin(t * 11) * 0.08 + Math.sin(t * 27) * 0.06));
 
     // hacking effects
     this.scan += ((this.scanOn ? 1 : 0) - this.scan) * (1 - Math.exp(-dt * 9));
-    this.flash = Math.max(0, this.flash - dt * 1.9);
+    this.flash = Math.max(0, this.flash - dt * 1.6);
+    const col = this.flash > 0.03 ? this.flashColor : CYAN;
     this.rings.forEach((r, i) => {
       r.material.opacity = this.scan * 0.9;
-      r.material.color.copy(this.flash > 0.05 ? this.flashColor : MINT);
+      r.material.color.copy(col);
       r.rotation.set(Math.PI / 2 + Math.sin(t * 1.4 + i * 2) * 0.5, Math.cos(t * 1.1 + i) * 0.4, t * (2.6 - i * 1.9));
-      r.scale.setScalar(0.7 + this.scan * 0.35);
+      r.scale.setScalar(0.7 + this.scan * 0.4);
     });
-    const show = Math.max(this.scan, this.boy.energy * 0.28, this.flash * 0.7);
+    this.panels.forEach((p, i) => {
+      const o = Math.max(this.scan, this.flash * 0.9);
+      p.visible = o > 0.02;
+      p.material.opacity = o * (0.85 + Math.sin(t * 40 + i) * 0.08);
+      p.scale.set(0.4 + o * 0.6, Math.min(1, o * 1.6), 1);
+      p.position.y = [1.42, 1.62, 1.05][i] + Math.sin(t * 1.5 + i) * 0.03;
+    });
+    const show = Math.max(this.scan, this.boy.energy * 0.32, this.flash * 0.85);
     this.glyphs.visible = show > 0.02;
     if (this.glyphs.visible) {
       const m = new THREE.Matrix4();
       const gm = this.glyphs.material as THREE.MeshBasicMaterial;
       gm.opacity = Math.min(1, show);
-      gm.color.copy(this.flash > 0.05 ? this.flashColor : MINT);
-      this.glyphData.forEach((g, i) => {
-        g.y += dt * g.v * (0.6 + this.scan * 2.4);
-        if (g.y > 3.4) g.y = 0.1;
-        const s = g.s * Math.min(1, (3.4 - g.y) * 1.5, g.y * 3);
-        m.compose(new THREE.Vector3(g.x, g.y, g.z), this.cam.quaternion, new THREE.Vector3(s, s, s));
+      gm.color.copy(col).multiplyScalar(1.3);
+      this.glyphData.forEach((q, i) => {
+        q.y -= dt * q.v * (0.6 + this.scan * 2.2);
+        if (q.y < 0.05) q.y += 3.4;
+        const s = q.s * Math.min(1, (3.45 - q.y) * 1.5, q.y * 3);
+        m.compose(new THREE.Vector3(q.x, q.y, q.z), this.cam.quaternion, new THREE.Vector3(s, s, s));
         this.glyphs.setMatrixAt(i, m);
       });
       this.glyphs.instanceMatrix.needsUpdate = true;
     }
-    this.waveT += dt;
-    const wv = this.waveT / 0.75;
-    this.wave.visible = wv < 1;
-    this.wave.scale.set(0.5 + wv * 7, 0.5 + wv * 7, 1 + wv);
-    this.wave.material.opacity = Math.max(0, 1 - wv);
-    const col = this.flash > 0.02 ? this.flashColor : MINT;
     this.laptopLight.color.copy(col);
-    this.laptopLight.intensity = 0.75 + this.scan * 1.1 + this.flash * 5 + this.boy.energy * 0.35;
-    this.screenGlow.color.copy(col);
+    this.laptopLight.intensity = 0.42 + this.scan * 0.9 + this.flash * 2 + this.boy.energy * 0.4;
+    this.screenGlow.color.copy(col).multiplyScalar(1.5);
+    this.fx.update(dt, this.cam.position);
 
-    // camera: slow drift, closer when it gets tense, a push toward the door on a win
+    // camera: slow drift, closer when it gets tense, then it follows them to the way out
     const calm = this.calm ? 0 : 1;
     const tense = this.boy.fear;
-    const w = this.beat === "win" ? THREE.MathUtils.smoothstep(this.beatT, 0.2, 1.3) : 0;
-    const enter = this.beat === "enter" ? 1 - THREE.MathUtils.smoothstep(this.beatT, 0, 0.9) : 0;
-    this.shake = Math.max(0, this.shake - dt * 0.55);
+    const wn = this.beat === "win" ? smoothstep(this.beatT, 0.2, 1.3) : 0;
+    const wj = this.beat === "win" && jump ? smoothstep(this.beatT, 1.7, 2.6) : 0;
+    const enter = this.beat === "enter" ? 1 - smoothstep(this.beatT, 0, 0.9) : 0;
+    this.shake = Math.max(0, this.shake - real * 0.55);
     const sx = (Math.random() - 0.5) * this.shake;
     const sy = (Math.random() - 0.5) * this.shake;
+    const roll = (w?.sway ?? 0) * calm;
     this.cam.position.set(
-      1.95 + Math.sin(t * 0.25) * 0.16 * calm - tense * 0.3 + w * 0.6 + sx,
-      2.05 + Math.sin(t * 0.33) * 0.07 * calm - tense * 0.12 + enter * 0.5 + sy,
-      5.0 - tense * 0.35 + w * 0.7 + enter * 1.6
+      1.35 + Math.sin(t * 0.25) * 0.12 * calm - tense * 0.2 + wn * 0.9 - wj * 1.7 + sx,
+      1.72 + Math.sin(t * 0.33) * 0.05 * calm + Math.sin(t * 0.7) * roll * 0.06 + enter * 0.5 + wn * 0.25 - wj * 0.2 + sy,
+      3.8 - tense * 0.25 + wn * 0.7 - wj * 2.9 + enter * 1.6
     );
-    this.cam.lookAt(-0.62 - w * 0.9, 1.28, -0.9);
-    this.cam.rotateZ(Math.sin(t * 0.4) * 0.006 * calm + sx * 0.08);
+    this.cam.lookAt(-0.4 - wn * 1.1 - wj * 2.3, 1.3 - wj * 0.1, -0.7);
+    this.cam.rotateZ(Math.sin(t * 0.4) * 0.006 * calm + sx * 0.08 + Math.sin(t * 0.62) * 0.035 * roll);
+  }
+  /** Past the door sill they are in the air. */
+  private arcOut(o: THREE.Object3D, who: Person) {
+    const d = -3.35 - o.position.x;
+    if (d <= 0) return;
+    who.mood = "leap";
+    o.position.y = d * 0.75 - d * d * 0.42;
   }
   private finish() {
     const d = this.done;
     this.done = null;
     d?.();
   }
-  private render() {
+  render() {
     if (this.composer) this.composer.render();
     else this.r.render(this.scene, this.cam);
   }
+  /** For tests: draw one picture without the loop. */
+  still(dt: number, steps = 1) {
+    this.stop();
+    for (let i = 0; i < steps; i++) this.step(dt);
+    this.render();
+  }
 
   dispose() {
+    this.gone = true;
     this.stop();
-    this.scene.traverse((o) => {
-      const m = o as THREE.Mesh;
-      m.geometry?.dispose?.();
-      const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
-      for (const x of mats) {
-        (x as THREE.MeshBasicMaterial).map?.dispose();
-        x.dispose();
-      }
-    });
+    this.drop();
+    free(this.scene);
+    for (const m of Object.values(this.models)) m?.geo.dispose();
     this.composer?.dispose();
     this.r.dispose();
   }
+}
+
+/** Gives memory back to the graphics card. */
+function free(root: THREE.Object3D, keepShape = false) {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!keepShape || !(o as THREE.SkinnedMesh).isSkinnedMesh) m.geometry?.dispose?.();
+    (o as THREE.SkinnedMesh).skeleton?.dispose();
+    if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
+    const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+    for (const x of mats) {
+      (x as THREE.MeshBasicMaterial).map?.dispose();
+      x.dispose();
+    }
+  });
 }
