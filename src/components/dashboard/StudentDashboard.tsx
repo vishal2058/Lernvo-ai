@@ -775,7 +775,7 @@ function Focus({ timer }: { timer: FocusTimer }) {
       {state === "done" ? (
         <>
           <p>{minutes} minutes done. +{minutes * XP.minute} XP. Time for a short break.</p>
-          <Link href="/#break" className="st-primary">Play a quick game</Link>
+          <Link href="/play" className="st-primary">Play a quick game</Link>
           <button className="st-second" onClick={timer.start}>Start again</button>
         </>
       ) : (
