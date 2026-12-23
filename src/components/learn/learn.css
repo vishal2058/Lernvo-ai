@@ -117,6 +117,10 @@
 .lk-watch em { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-size: 15.5px; font-weight: 600; color: var(--green); }
 .lk-watch em svg { width: 18px; }
 .lk-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 14px; border-radius: 16px; background: #0a4bff; overflow: hidden; }
+.lk-player { position: relative; }
+.lk-play { position: absolute; left: 7%; bottom: 8%; display: grid; place-items: center; width: clamp(56px, 11%, 80px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: #1264f0; cursor: pointer; box-shadow: 0 12px 26px -8px rgb(0 20 90 / .6); transition: transform .15s; }
+.lk-play:hover { transform: scale(1.07); }
+.lk-play svg { width: 54%; margin-left: 4px; }
 .lk-video.is-locked { position: relative; }
 .lk-video.is-locked img { width: 100%; height: 100%; object-fit: cover; }
 .lk-video.is-locked span { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); padding: 12px 22px; border-radius: 12px; background: #fff; color: #0a4fd0; font-weight: 700; white-space: nowrap; }
@@ -240,6 +244,7 @@
   .lk-hero > a > i { width: 46px; height: 46px; bottom: 7%; }
   .lk-hero > a svg { width: 24px; }
   .lk-hero .lk-btn, .lk-check > .lk-btn, .lk-quiz > .lk-btn, .lk-gate > .lk-btn, .lk-end > .lk-btn { width: 100%; }
+  .lk-play { bottom: 5%; width: 48px; }
   .lk-steps { top: 66px; flex-wrap: wrap; gap: 6px 12px; padding: 8px 14px 12px; }
   .lk-steps ol { width: 100%; justify-content: space-between; }
   .lk-steps a { padding: 0 4px; font-size: 15px; gap: 6px; }

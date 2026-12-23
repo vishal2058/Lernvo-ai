@@ -161,16 +161,21 @@ export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang
 
 function Video({ c, lang, onSeen }: { c: Chapter; lang: Lang; onSeen: () => void }) {
   const seen = useRef(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const [fresh, setFresh] = useState(true);
   return (
+    <div className="lk-player">
     <video
+      ref={video}
+      onPlay={() => setFresh(false)}
       className="lk-video"
       src={videoOf(c.slug, lang)}
       poster={posterOf(c.slug, lang)}
       width={1280}
       height={720}
-      controls
+      controls={!fresh}
       playsInline
-      preload="none"
+      preload="metadata"
       aria-label={c.title}
       onTimeUpdate={(e) => {
         if (!seen.current && e.currentTarget.currentTime > 11) {
@@ -179,6 +184,12 @@ function Video({ c, lang, onSeen }: { c: Chapter; lang: Lang; onSeen: () => void
         }
       }}
     />
+    {fresh && (
+      <button className="lk-play" aria-label={WORDS[lang].video} onClick={() => void video.current?.play()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+      </button>
+    )}
+    </div>
   );
 }
 
