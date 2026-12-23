@@ -10,11 +10,10 @@ import Sidebar from "./Sidebar";
 
 const NAV = [
   { href: "/", label: "Home" },
-  { href: "#courses", label: "Courses" },
-  { href: "#projects", label: "Projects" },
-  { href: "#ai-tutor", label: "AI Tutor" },
-  { href: "#community", label: "Community" },
-  { href: "#business", label: "For Business" },
+  { href: "/courses", label: "Courses" },
+  { href: "/#workshops", label: "AI Workshops" },
+  { href: "/#colleges", label: "For Colleges" },
+  { href: "/#companies", label: "For Companies" },
 ];
 
 export function Logo({ size = "lg" }: { size?: "lg" | "sm" }) {
@@ -39,7 +38,7 @@ export default function SiteHeader({ home = true }: { home?: boolean }) {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState(home ? "/" : "#courses");
+  const [active, setActive] = useState(home ? "/" : "/courses");
 
   // Highlight the menu item for the section on screen
   useEffect(() => {

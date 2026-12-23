@@ -6,7 +6,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 import { KEYWORDS, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
-const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem("lernvo-theme");if(t==="dark")d.classList.add("dark");if(localStorage.getItem("lernvo-calm")==="1")d.classList.add("calm")}catch(e){}})()`;
+const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem("lernvo-theme");if(t==="dark")d.classList.add("dark");if(t==="light")d.dataset.front="day";if(localStorage.getItem("lernvo-calm")==="1")d.classList.add("calm")}catch(e){}})()`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

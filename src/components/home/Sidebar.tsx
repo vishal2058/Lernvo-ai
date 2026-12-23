@@ -13,12 +13,10 @@ type Ico = (p: { className?: string }) => React.ReactNode;
 
 const NAV: [string, string, Ico][] = [
   ["Home", "#top", Icon.home],
-  ["Courses", "#courses", Icon.book],
-  ["Projects", "#projects", Icon.layers],
-  ["AI Tutor", "#ai-tutor", Icon.chat],
-  ["Careers", "#careers", Icon.briefcase],
-  ["Community", "#community", Icon.users],
-  ["For Business", "#business", Icon.building],
+  ["AI Workshops", "#workshops", Icon.layers],
+  ["Courses", "/courses", Icon.book],
+  ["For Colleges", "#colleges", Icon.users],
+  ["For Companies", "#companies", Icon.building],
   ["FAQ", "#faq", Icon.clipboard],
 ];
 
@@ -219,7 +217,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
               </button>
             ))}
             <button
-              onClick={() => go("#break")}
+              onClick={() => go("/play")}
               style={{ transitionDelay: open ? `${80 + NAV.length * 35}ms` : "0ms" }}
               className={`sb-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15.5px] font-medium transition hover:bg-white/15 ${open ? "on" : ""}`}
             >
