@@ -3,7 +3,7 @@
 // Students, visits, certificates and requests live here and never in GitHub, because that project is public.
 // The browser cannot read any of it: the database rules can stay fully closed.
 import { createSign } from "node:crypto";
-import { DriveError, driveData, driveReady, explainDrive, type DriveOp } from "./drive";
+import { DriveError, driveData, explainDrive, needsSetup, type DriveOp } from "./drive";
 
 type Key = { project_id: string; client_email: string; private_key: string };
 let key: Key | null | undefined;
@@ -20,7 +20,8 @@ function serviceKey(): Key | null {
 }
 /** Only the Firebase key can list, block and delete logins. */
 export const hasLogins = () => Boolean(serviceKey());
-export const hasStorage = () => hasLogins() || driveReady();
+/** Always true now: Google Drive needs no settings here. A problem with it shows up when it is used. */
+export const hasStorage = () => true;
 
 async function drive(op: DriveOp) {
   try {
@@ -183,7 +184,7 @@ export const deleteAccount = (id: string) => google(`${ids()}:delete`, { localId
 
 /** What to tell the admin when Firebase says no. */
 export function explainStorage(e: unknown): { text: string; code: string } {
-  if (e instanceof DriveError) return { code: "drive", text: explainDrive(e) };
+  if (e instanceof DriveError) return { code: needsSetup(e) ? "storage" : "drive", text: explainDrive(e) };
   if (e instanceof StorageError) {
     if (/database.*does not exist|has not been used|is disabled/i.test(e.message)) return { code: "database", text: "The Firebase database is not created yet." };
     if (e.status === 401) return { code: "key", text: "Firebase did not accept the key. Make a new one and put it in Vercel as FIREBASE_SERVICE_ACCOUNT." };

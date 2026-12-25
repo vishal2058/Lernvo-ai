@@ -1,11 +1,11 @@
-import { DriveError, hasDrive, readPhoto } from "@/lib/server/drive";
+import { DriveError, readPhoto } from "@/lib/server/drive";
 
 const no = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 
 /** A photo from Google Drive. A photo never changes under the same address, so browsers and Vercel may keep it. */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string; name: string }> }) {
   const { id, name } = await params;
-  if (!hasDrive() || !/^[\w-]{10,100}$/.test(id) || !/^[a-z0-9-]+\.(webp|png|jpg)$/.test(name)) return no(404);
+  if (!/^[\w-]{10,100}$/.test(id) || !/^[a-z0-9-]+\.(webp|png|jpg)$/.test(name)) return no(404);
   try {
     const { type, bytes } = await readPhoto(id);
     return new Response(new Uint8Array(bytes), {

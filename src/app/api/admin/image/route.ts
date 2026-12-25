@@ -1,6 +1,6 @@
 import { answer, notAdmin } from "@/lib/admin/auth";
 import { slugOf } from "@/lib/content/schema";
-import { explainDrive, hasDrive, savePhoto } from "@/lib/server/drive";
+import { explainDrive, savePhoto } from "@/lib/server/drive";
 
 const MOST = 4 * 1024 * 1024;
 
@@ -15,7 +15,6 @@ function kind(b: Buffer) {
 export async function POST(request: Request) {
   const no = await notAdmin(request);
   if (no) return no;
-  if (!hasDrive()) return answer({ error: "drive", text: "Google Drive is not connected yet, so photos cannot be saved. Add DRIVE_SCRIPT_URL and DRIVE_SCRIPT_KEY in Vercel." }, 503);
   const bytes = Buffer.from(await request.arrayBuffer());
   const type = kind(bytes);
   if (!type) return answer({ error: "type", text: "Use a JPG, PNG or WebP photo." }, 415);

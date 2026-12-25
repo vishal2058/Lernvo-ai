@@ -91,16 +91,16 @@ export function Loaded<T>({ from, children }: { from: { data: T | null; error: A
 function StorageSetup({ step, again }: { step: string; again: () => void }) {
   return (
     <section className="ad-card ad-setup">
-      <h2>Connect the private storage, one time</h2>
+      <h2>Connect your Google Drive, one time</h2>
       {step === "storage" ? (
         <>
-          <p>Student names, certificates and requests are private, so they are kept in your own Google Drive and not in GitHub. The key you make here is secret: never send it to anyone or paste it in a chat.</p>
+          <p>Photos, requests, certificates and students are kept in your own Google Drive. The website is ready. Only your Google script is not open to it yet, or it is an older version.</p>
           <ol>
             <li>
-              Follow the steps in <a href="https://github.com/vishal2058/Lernvo-ai/blob/main/google-drive/README.md" target="_blank" rel="noopener">the Google Drive guide</a>. You paste one script, run setup and deploy it for <b>Anyone</b>.
+              Open <a href="https://script.google.com" target="_blank" rel="noopener">your script</a>, delete the old code, paste <a href="https://github.com/vishal2058/Lernvo-ai/blob/main/google-drive/Code.gs" target="_blank" rel="noopener">the new code</a> and save.
             </li>
-            <li>In Vercel, open your Lernvo project, Settings, Environment Variables. Add <code>DRIVE_SCRIPT_URL</code> and <code>DRIVE_SCRIPT_KEY</code>. Save.</li>
-            <li>In Vercel, open Deployments, press the three dots on the newest one and choose Redeploy.</li>
+            <li>Choose <b>setup</b>, press Run and allow access.</li>
+            <li>Press Deploy, Manage deployments, then the pencil. Choose <b>New version</b>, Execute as <b>Me</b>, Who has access <b>Anyone</b>. Press Deploy.</li>
           </ol>
         </>
       ) : (

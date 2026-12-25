@@ -3,34 +3,86 @@
 // It runs in Google Apps Script as you, so the files are yours and use your own storage.
 // How to install it: google-drive/README.md
 const FOLDER = "Lernvo AI website photos";
+// Only this website may use the script. Vercel signs every request it makes, so no secret key is needed.
+const TEAM = "vishal-prajapatis-projects-3d3595cf";
+const ISSUER = "https://oidc.vercel.com/" + TEAM;
+const WEBSITE = "owner:" + TEAM + ":project:lernvo-ai:environment:production";
 const SHEET = "Lernvo AI website data";
 const TYPES = ["image/webp", "image/png", "image/jpeg"];
 
-/** Run this once, and again after pasting a newer version. It makes what is missing and prints the secret key. */
+/** Run this once, and again after pasting a newer version. It makes what is missing in your Drive. */
 function setup() {
   const store = PropertiesService.getScriptProperties();
   if (!store.getProperty("folder")) store.setProperty("folder", DriveApp.createFolder(FOLDER).getId());
-  if (!store.getProperty("key")) store.setProperty("key", (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ""));
   if (!store.getProperty("sheet")) {
     const book = SpreadsheetApp.create(SHEET);
     DriveApp.getFileById(book.getId()).moveTo(DriveApp.getFolderById(store.getProperty("folder")));
     store.setProperty("sheet", book.getId());
   }
-  console.log("DRIVE_SCRIPT_KEY: " + store.getProperty("key"));
-  console.log("Folder: " + DriveApp.getFolderById(store.getProperty("folder")).getUrl());
+  vercelKeys(true);
+  console.log("Ready. Your folder: " + DriveApp.getFolderById(store.getProperty("folder")).getUrl());
 }
 
 /** Open the web app link in a private window: these words mean the website can reach it. */
 function doGet() {
-  return ContentService.createTextOutput("Lernvo Drive 2 is working");
+  return ContentService.createTextOutput("Lernvo Drive 3 is working");
 }
 
-/** Every request comes from the website's server and must carry the secret key. */
+const bytesOf = (s) => Utilities.base64DecodeWebSafe(s + "=".repeat((4 - (s.length % 4)) % 4)).map((b) => b & 255);
+const jsonOf = (s) => JSON.parse(Utilities.newBlob(bytesOf(s).map((b) => (b > 127 ? b - 256 : b))).getDataAsString());
+const hex = (list) => list.map((b) => ("0" + (b & 255).toString(16)).slice(-2)).join("");
+
+/** Vercel's public keys. They are kept for six hours. */
+function vercelKeys(fresh) {
+  const cache = CacheService.getScriptCache();
+  const old = fresh ? null : cache.get("keys");
+  if (old) return JSON.parse(old);
+  const text = UrlFetchApp.fetch(ISSUER + "/.well-known/jwks").getContentText();
+  cache.put("keys", text, 21600);
+  return JSON.parse(text);
+}
+
+/** True only for a request that Vercel signed for this website (RS256). */
+function fromWebsite(pass) {
+  try {
+    const bits = String(pass).split(".");
+    if (bits.length !== 3) return false;
+    const head = jsonOf(bits[0]);
+    const body = jsonOf(bits[1]);
+    const now = Date.now() / 1000;
+    if (head.alg !== "RS256" || body.iss !== ISSUER || body.sub !== WEBSITE || !(body.exp > now) || body.nbf > now + 60) return false;
+    const pick = (list) => list.keys.filter((k) => k.kid === head.kid && k.kty === "RSA")[0];
+    const key = pick(vercelKeys(false)) || pick(vercelKeys(true));
+    if (!key) return false;
+    const n = bytesOf(key.n);
+    const sign = bytesOf(bits[2]);
+    if (n.length < 256 || sign.length !== n.length) return false;
+    const mod = BigInt("0x" + hex(n));
+    let base = BigInt("0x" + hex(sign));
+    if (base >= mod) return false;
+    let power = BigInt("0x" + hex(bytesOf(key.e)));
+    let out = BigInt(1);
+    while (power > BigInt(0)) {
+      if (power & BigInt(1)) out = (out * base) % mod;
+      base = (base * base) % mod;
+      power >>= BigInt(1);
+    }
+    const hash = hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bits[0] + "." + bits[1]));
+    const tail = "003031300d060960864801650304020105000420" + hash;
+    const wanted = "0001" + "f".repeat(n.length * 2 - 4 - tail.length) + tail;
+    return out.toString(16).padStart(n.length * 2, "0") === wanted;
+  } catch (err) {
+    console.error(err);
+    return false;
+  }
+}
+
+/** Every request must come from the website's server. */
 function doPost(e) {
   try {
     const store = PropertiesService.getScriptProperties();
     const ask = JSON.parse(e.postData.contents);
-    if (!store.getProperty("key") || ask.key !== store.getProperty("key")) return reply({ error: "key" });
+    if (!fromWebsite(ask.pass)) return reply({ error: "pass" });
     const folder = store.getProperty("folder");
     if (ask.action === "data") return reply({ results: runData(store.getProperty("sheet"), ask.ops) });
     if (ask.action === "save") return reply(savePhoto(folder, ask));
