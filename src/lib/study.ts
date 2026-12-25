@@ -1,12 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { courseOfChapter, LESSONS, type CourseId } from "@/lib/lesson-courses";
 
 // A learner's own activity: saved courses, solved questions, focus time, tasks, notes and XP.
 // It is kept in this browser, separately for each account.
 export type Task = { id: string; text: string; done: boolean };
 type Day = { q: number; focus: number; tasks: number };
-/** One chapter of the Python course: video seen, sections understood, and the quiz. */
+/** One chapter of a course: video seen, sections understood, and the quiz. */
 export type Lesson = { video?: boolean; clear?: number[]; best?: number; done?: boolean };
 export type Certificate = { name: string; date: string; score: number; id: string };
 export type Study = {
@@ -14,18 +15,23 @@ export type Study = {
   solved: string[];
   /** Hackers Lobby levels cleared */
   cells: number[];
-  /** Python course chapters, by slug */
+  /** chapters of every course, by slug */
   lessons: Record<string, Lesson>;
   /** best result in the Python final test */
   exam: number;
   cert: Certificate | null;
+  /** the same two for the other courses */
+  exams: Partial<Record<CourseId, number>>;
+  certs: Partial<Record<CourseId, Certificate>>;
+  /** the course on the first screen of the dashboard */
+  course: CourseId;
   xp: number;
   log: Record<string, Day>;
   tasks: Task[];
   notes: string;
 };
 
-const EMPTY: Study = { saved: [], solved: [], cells: [], lessons: {}, exam: 0, cert: null, xp: 0, log: {}, tasks: [], notes: "" };
+const EMPTY: Study = { saved: [], solved: [], cells: [], lessons: {}, exam: 0, cert: null, exams: {}, certs: {}, course: "python", xp: 0, log: {}, tasks: [], notes: "" };
 const NO_DAY: Day = { q: 0, focus: 0, tasks: 0 };
 export const GOALS = { q: 5, focus: 25, tasks: 1 };
 export const XP = { question: 10, cell: 25, chapter: 50, minute: 1, perLevel: 100 };
@@ -111,16 +117,18 @@ export function useStudy(uid?: string) {
         const l = v.lessons[slug] ?? {};
         const clear = l.clear ?? [];
         const next = change.clear === undefined ? clear : clear.includes(change.clear) ? clear.filter((x) => x !== change.clear) : [...clear, change.clear];
-        return { ...v, lessons: { ...v.lessons, [slug]: { ...l, video: l.video || change.video, clear: next } } };
+        return { ...v, course: courseOfChapter(slug), lessons: { ...v.lessons, [slug]: { ...l, video: l.video || change.video, clear: next } } };
       }),
     /** All ten questions of a chapter are right. `best` is how many were right on the first try. */
     finishChapter: (slug: string, first: number) =>
       set((v) => {
         const l = v.lessons[slug] ?? {};
-        return { ...v, lessons: { ...v.lessons, [slug]: { ...l, done: true, best: Math.max(l.best ?? 0, first) } }, xp: v.xp + (l.done ? 0 : XP.chapter), log: bump(v, { q: 10 }) };
+        return { ...v, course: courseOfChapter(slug), lessons: { ...v.lessons, [slug]: { ...l, done: true, best: Math.max(l.best ?? 0, first) } }, xp: v.xp + (l.done ? 0 : XP.chapter), log: bump(v, { q: 10 }) };
       }),
-    finishExam: (score: number) => set((v) => ({ ...v, exam: Math.max(v.exam, score) })),
-    saveCertificate: (cert: Certificate) => set((v) => ({ ...v, cert })),
+    finishExam: (score: number, course: CourseId) =>
+      set((v) => (course === "python" ? { ...v, exam: Math.max(v.exam, score) } : { ...v, exams: { ...v.exams, [course]: Math.max(v.exams[course] ?? 0, score) } })),
+    saveCertificate: (cert: Certificate, course: CourseId) => set((v) => (course === "python" ? { ...v, cert } : { ...v, certs: { ...v.certs, [course]: cert } })),
+    openCourse: (course: CourseId) => set((v) => ({ ...v, course })),
     addFocus: (minutes: number) =>
       set((v) => ({ ...v, xp: v.xp + minutes * XP.minute, log: bump(v, { focus: minutes }) })),
     addTask: (text: string) =>
@@ -198,4 +206,8 @@ export const levelOf = (xp: number) => ({ level: Math.floor(xp / XP.perLevel) + 
 
 /** How much of one chapter is finished: video 20, four sections 10 each, questions 40. */
 export const lessonPercent = (l?: Lesson) => (!l ? 0 : l.done ? 100 : (l.video ? 20 : 0) + Math.min(4, l.clear?.length ?? 0) * 10);
-export const chaptersDone = (lessons: Study["lessons"]) => Object.values(lessons).filter((l) => l.done).length;
+export const chaptersDone = (lessons: Study["lessons"], course: CourseId = "python") => LESSONS[course].slugs.filter((s) => lessons[s]?.done).length;
+/** How much of a whole course is finished. */
+export const coursePercent = (lessons: Study["lessons"], course: CourseId) => Math.round(LESSONS[course].slugs.reduce((n, s) => n + lessonPercent(lessons[s]), 0) / LESSONS[course].slugs.length);
+export const examOf = (s: Pick<Study, "exam" | "exams">, course: CourseId) => (course === "python" ? s.exam : (s.exams[course] ?? 0));
+export const certOf = (s: Pick<Study, "cert" | "certs">, course: CourseId) => (course === "python" ? s.cert : (s.certs[course] ?? null));

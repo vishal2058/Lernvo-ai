@@ -185,6 +185,17 @@
 .lk-try-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #111b45; }
 .lk-try-bar .lk-text { color: #a9d2ff; }
 
+/* notes in words: examples, myths and points to remember */
+.lk-card .lk-ex { margin-top: 14px; padding: 13px 16px; border-radius: 12px; background: var(--soft); color: var(--ink); max-width: none; }
+.lk-ex b { display: block; font-size: 15px; color: var(--blue); }
+.lk-mistake > div > p { margin-top: 5px; padding: 12px 16px; border-radius: 12px; background: var(--red-bg); color: var(--ink); font-weight: 600; }
+.lk-mistake > .is-right > p { background: var(--green-bg); }
+.lk-card.is-keys { background: var(--green-bg); border-color: transparent; }
+.is-keys ul { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.is-keys li { display: flex; align-items: flex-start; gap: 12px; font-weight: 600; color: var(--ink); }
+.is-keys svg { flex: none; width: 24px; margin-top: 3px; color: var(--green); }
+.lk-save { margin-top: 18px; }
+
 /* questions */
 .lk-check { border: 2px solid #1a7cf5; }
 .lk-check > .lk-btn, .lk-quiz > .lk-btn { margin-top: 18px; }
@@ -268,6 +279,14 @@
 @media (prefers-reduced-motion: reduce) { .lk *, .lk *::before { animation: none !important; transition: none !important; } }
 @media print {
   @page { size: A4 landscape; margin: 0; }
+  @page notes { size: A4 portrait; margin: 14mm; }
+  html:has(.is-lesson), html:has(.is-lesson) :is(body, .hp) { background: #fff !important; color-scheme: light !important; }
+  html:has(.is-lesson) .hp > div[aria-hidden] { display: none; }
+  :is(html, .dark) .lk.is-lesson { page: notes; --red: #b9233a; --card: #fff; --soft: #f1f6ff; --line: #cfdaf0; --ink: #0b1437; --text: #26304f; --blue: #1264f0; --tint: #e6f0ff; --green: #0b7a4b; --green-bg: #e9f8f0; --red-bg: #fff0f1; --gold: #fff6e0; max-width: none; padding: 0; font-size: 12pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body:has(.is-lesson) :is(header:not(.lk-head), footer, .lk-top, aside, .lk-steps, .lk-watch, .lk-clear, .lk-doubts, .lk-save, .lk-check, .lk-nav, .lk-try-bar, .st-ask) { display: none !important; }
+  .is-lesson .lk-grid { display: block; margin: 0; }
+  .is-lesson .lk-card { margin-top: 10pt; padding: 12pt 14pt; border-radius: 10pt; break-inside: avoid; }
+  .is-lesson h2, .is-lesson h3 { break-after: avoid; }
   html:has(.lk-cert), body:has(.lk-cert) { height: 100vh; min-height: 0 !important; overflow: hidden; }
   body:has(.lk-cert) * { visibility: hidden; }
   body:has(.lk-cert) .lk-cert img { visibility: visible; position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; border: 0; border-radius: 0; box-shadow: none; }

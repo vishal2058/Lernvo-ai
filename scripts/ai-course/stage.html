@@ -1,0 +1,174 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@import url(/node_modules/@fontsource/mukta/600.css); @import url(/node_modules/@fontsource/mukta/800.css);
+@font-face{font-family:Geist;src:url(/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;font-family:Geist,Mukta,sans-serif;color:#0b1437;background:radial-gradient(900px 520px at 88% -8%,#cfe4ff,transparent 70%),radial-gradient(760px 520px at -6% 108%,#dff3ff,transparent 70%),#f7faff;position:relative}
+#top{position:absolute;left:44px;right:44px;top:22px;height:46px;display:flex;align-items:center;gap:14px;font-size:23px;font-weight:700}
+#top img{height:40px}#top b{color:#1a7cf5}#dots{margin-left:auto;display:flex;gap:9px}#dots i{width:46px;height:8px;border-radius:4px;background:#d6e2f6;overflow:hidden}#dots i b{display:block;height:100%;background:#1a7cf5}
+#pane{position:absolute;left:44px;top:82px;width:1192px;height:500px;border-radius:28px;background:radial-gradient(700px 420px at 50% 40%,#16245c,#0a1230 75%);box-shadow:0 30px 60px -28px #0a1f66aa;overflow:hidden}
+#pane svg{display:block;font-family:Geist,Mukta,sans-serif}
+#cap{position:absolute;left:60px;right:60px;bottom:22px;min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:31px;line-height:1.3;font-weight:650;text-wrap:balance}
+#intro{position:absolute;inset:0;background:linear-gradient(125deg,#0a4bff,#0a7bff 52%,#19b8ff);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 100px;gap:18px}
+#intro span{font-size:30px;font-weight:700;color:#cfe7ff}#intro h1{font-size:78px;line-height:1.12;font-weight:800;letter-spacing:-.02em;max-width:800px;text-wrap:balance}body.hi #intro h1{letter-spacing:0;line-height:1.25;font-size:68px}
+#intro svg{position:absolute;right:88px;top:50%;margin-top:-115px;width:230px;height:230px}
+</style>
+<div id="top"><img src="/public/logo-mark.png"><span id="ttl"></span><div id="dots"></div></div>
+<div id="pane"></div><div id="cap"></div>
+<div id="intro"><span id="chn"></span><h1 id="h1"></h1><svg viewBox="0 0 230 230" id="mark"></svg></div>
+<script>
+const $=id=>document.getElementById(id),E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),f=n=>+(+n).toFixed(2);
+const lin=x=>Math.max(0,Math.min(1,x)),ease=x=>1-Math.pow(1-lin(x),3),io=x=>{x=lin(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+const rnd=s=>{let a=s*7919+13;return()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff}};
+const C={ink:'#eef4ff',dim:'#8fa3d9',blue:'#3d9bff',sky:'#7cc4ff',vio:'#9b7bff',gold:'#ffc34d',ok:'#3fe39a',bad:'#ff6b81',card:'#17245a',line:'#33468f'};
+let L='en';const tx=(e,h)=>L=='hi'?h:e;
+// ---------- drawing tools
+const T=(x,y,s,z=24,c=C.ink,a='middle',w=650)=>`<text x="${f(x)}" y="${f(y)}" font-size="${z}" fill="${c}" text-anchor="${a}" font-weight="${w}">${E(s)}</text>`;
+const R=(x,y,w,h,r=16,fl=C.card,st=C.line,sw=2.5,ex='')=>`<rect x="${f(x)}" y="${f(y)}" width="${f(Math.max(0,w))}" height="${f(Math.max(0,h))}" rx="${r}" fill="${fl}" stroke="${st}" stroke-width="${sw}" ${ex}/>`;
+const O=(x,y,r,fl,st='none',sw=0,ex='')=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(Math.max(0,r))}" fill="${fl}" stroke="${st}" stroke-width="${sw}" ${ex}/>`;
+const P=(d,c=C.sky,w=4,p=1,ex='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="${f(p)} 2" ${p<=0?'opacity="0"':''} ${ex}/>`;
+const G=(o,s,tr='')=>o<=0?'':`<g opacity="${f(o)}" transform="${tr}">${s}</g>`;
+const pop=(u,t,x,y,s,d=.45)=>{const a=ease((u-t)/d);return G(a,s,`translate(${f(x)} ${f(y)}) scale(${f(.7+.3*a)})`)};
+const at=(x,y,s,k=1)=>`<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)})">${s}</g>`;
+const arrow=(x1,y,x2,p,c=C.sky)=>{const x=mix(x1,x2-12,p);return P(`M${x1} ${y}H${f(x)}`,c,5)+(p>.05?`<path d="M${f(x)} ${y-11}l15 11l-15 11z" fill="${c}"/>`:'')};
+const tag=(x,y,s,c=C.blue,z=23,tc='#fff')=>{const w=[...s].length*z*(L=='hi'?.56:.57)+34;return R(x-w/2,y-z*.95,w,z*1.9,z*.95,c,'none',0)+T(x,y+z*.36,s,z,tc)};
+const tick=(x,y,k=1,c=C.ok)=>O(x,y,20*k,c)+P(`M${x-9*k} ${y+1*k}l${6*k} ${7*k}l${12*k} ${-14*k}`,'#06251a',4.5*k);
+const cross=(x,y,k=1)=>O(x,y,20*k,C.bad)+P(`M${x-7*k} ${y-7*k}l${14*k} ${14*k}M${x+7*k} ${y-7*k}l${-14*k} ${14*k}`,'#3a0410',4.5*k,2);
+// the model: a glowing block with a small network inside
+const model=(x,y,k=1,glow=0,label)=>{const n=[[-34,-30],[-34,0],[-34,30],[0,-16],[0,16],[34,0]],l=[[0,3],[0,4],[1,3],[1,4],[2,3],[2,4],[3,5],[4,5]];
+ return at(x,y,(glow?O(0,0,96+glow*14,C.vio,'none',0,`opacity="${f(.1+.16*glow)}"`):'')+R(-70,-70,140,140,34,'url(#mod)','#c9b9ff',3)+l.map(([a,b])=>P(`M${n[a]}L${n[b]}`,'#ffffff88',3)).join('')+n.map(([a,b],i)=>O(a,b,9,glow&&i%2?C.gold:'#fff')).join('')+(label?T(0,104,label,23,C.ink):''),k)};
+const cat=(k=1,c='#ffb867')=>`<g transform="scale(${k})"><path d="M-34 -10L-32 -44L-10 -30Q0 -33 10 -30L32 -44L34 -10Q36 30 0 34Q-36 30 -34 -10Z" fill="${c}"/><circle cx="-13" cy="-3" r="5" fill="#27160a"/><circle cx="13" cy="-3" r="5" fill="#27160a"/><path d="M-5 9h10l-5 6z" fill="#c4553d"/><path d="M-18 13l-20 -3M-18 18l-19 4M18 13l20 -3M18 18l19 4" stroke="#7d4a1c" stroke-width="2"/></g>`;
+const dog=(k=1,c='#c99a6b')=>`<g transform="scale(${k})"><ellipse rx="33" ry="34" fill="${c}"/><path d="M-28 -24Q-50 -18 -42 18Q-32 20 -26 -4ZM28 -24Q50 -18 42 18Q32 20 26 -4Z" fill="#7a5230"/><circle cx="-12" cy="-6" r="5" fill="#27160a"/><circle cx="12" cy="-6" r="5" fill="#27160a"/><ellipse cy="13" rx="16" ry="12" fill="#f3dcc0"/><ellipse cy="7" rx="7" ry="5" fill="#27160a"/></g>`;
+const photo=(s,c='#dcebff',w=112)=>R(-w/2,-w/2,w,w,16,c,'#fff',5)+s;
+const man=(c=C.sky,k=1)=>`<g transform="scale(${k})">${O(0,-24,19,c)}<path d="M-34 36Q-34 2 0 2Q34 2 34 36Z" fill="${c}"/></g>`;
+const fan=(a,on)=>{let s='';for(let i=0;i<3;i++)s+=`<ellipse cx="0" cy="-38" rx="17" ry="36" fill="${on?C.sky:'#6b7db5'}" transform="rotate(${f(a+i*120)})"/>`;return O(0,0,84,'none',on?C.sky:'#6b7db5',5)+s+O(0,0,12,'#fff')};
+const bubble=(x,y,w,h,s,c=C.card,st=C.line)=>R(x,y,w,h,22,c,st)+s;
+const type=(s,u,t,cps=26)=>[...s].slice(0,Math.max(0,Math.floor((u-t)*cps))).join('');
+// ---------- the scenes: one list for each chapter, one drawing for each spoken line. u = seconds in the scene, D = its length
+const S={
+'what-is-ai':[
+ (u,D)=>{const k=io((u-1.6)/2),deg=Math.round(mix(24,36,k)),on=deg>30,h=mix(70,200,k);
+  return pop(u,0,210,215,man(C.gold,1.5))+pop(u,.1,210,320,T(0,0,tx('A person','इंसान'),25))
+  +pop(u,.5,480,240,R(-140,-105,280,210,24,on?'#1c3f33':C.card,on?C.ok:C.line,on?5:2.5)+T(0,-58,tx('The rule','Rule'),24,C.dim)+T(0,-8,tx('If above 30°','अगर 30° से ज़्यादा'),L=='hi'?29:33)+T(0,42,tx('start the fan','fan चलाओ'),33,on?C.ok:C.ink))
+  +G(ease((u-.4)/.4),arrow(272,240,330,ease((u-.4)/.5)))
+  +pop(u,1,752,240,R(-24,-125,48,215,24,'#0d1840',C.line,3)+R(-12,82-h,24,h,12,on?C.bad:C.gold,'none',0)+O(0,94,34,on?C.bad:C.gold)+T(66,-10,deg+'°',40,on?C.bad:C.gold,'start'))
+  +pop(u,1.2,1010,230,fan(on?(u-3)*620:0,on))+pop(u,1.3,1010,362,T(0,0,on?tx('Fan on','Fan चालू'):tx('Fan off','Fan बंद'),26,on?C.ok:C.dim))},
+ (u,D)=>{let s='';const n=9;for(let i=0;i<n;i++){const t=.3+i*(D-2)/n,p=lin((u-t)/1.25);if(p>0&&p<1){const x=mix(60,590,io(p)),y=240+Math.sin(i*2.1)*95*(1-io(p));s+=G(Math.min(1,p*5)*(1-lin((p-.8)/.2)),photo(i%2?dog(.95):cat(.95,['#ffb867','#b9c3d9','#f3a35c'][i%3]),i%2?'#ffe9cf':'#dcebff'),`translate(${f(x)} ${f(y)}) scale(${f(mix(1,.45,io(p)))})`)}}
+  const c=Math.floor(Math.pow(lin(u/(D-1)),2)*9990)+(u>.2?10:0),pat=ease((u-D*.5)/1);
+  return s+model(660,232,1.35,.5+.5*Math.sin(u*7),tx('Model','Model'))+pop(u,.1,660,430,T(0,0,c.toLocaleString('en-IN')+' '+tx('examples','examples'),30,C.gold))
+  +G(pat,arrow(775,232,850,pat)+R(870,110,260,244,24,C.card,C.gold,3)+T(1000,150,tx('The pattern it found','जो pattern मिला'),21,C.gold)+at(1000,250,`<g fill="none" stroke="${C.sky}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-48 -14L-45 -62L-14 -42Q0 -46 14 -42L45 -62L48 -14Q50 42 0 48Q-50 42 -48 -14Z"/><path d="M-26 18l-34 -5M-26 27l-32 6M26 18l34 -5M26 27l32 6"/></g>`))},
+ (u,D)=>{const m=io((u-.6)/1),out=ease((u-1.8)/.9);
+  const ph=photo(cat(1.35,'#e8e2d6'),'#ffdfe8',150);return G(1-lin((m-.8)*5),ph,`translate(${f(mix(170,500,m))} 235) scale(${f(mix(1,.5,m))})`)+pop(u,-1,170,235,ph)+G(m,arrow(262,235,405,m))+pop(u,0,170,365,T(0,0,tx('A new photo','नई photo'),25,C.dim))+model(520,235,1.35,u>1?.5+.5*Math.sin(u*8):0,'Model')
+  +G(out,arrow(640,235,720,out)+T(760,190,tx('Cat','बिल्ली'),32,C.ink,'start')+R(760,205,340,30,15,'#0d1840','none',0)+R(760,205,340*.96*out,30,15,C.ok,'none',0)+T(1118,190,Math.round(96*out)+'%',32,C.ok,'end')+T(760,290,tx('Dog','कुत्ता'),32,C.dim,'start')+R(760,305,340,30,15,'#0d1840','none',0)+R(760,305,14*out,30,15,C.bad,'none',0)+T(1118,290,Math.round(4*out)+'%',32,C.dim,'end'))+(u>2.8?pop(u,2.8,930,400,tick(0,0,1.3)):'')}],
+'ai-around-you':[
+ (u,D)=>{const it=[['🗺️',tx('Maps','Maps')],['✉️',tx('Email','Email')],['🙂',tx('Face unlock','Face unlock')],['🎤',tx('Voice typing','Voice typing')],['▶️',tx('Videos','Videos')],['💳',tx('Payments','Payments')]];
+  const pos=[[250,130],[250,250],[250,370],[942,130],[942,250],[942,370]];
+  return pop(u,0,596,250,R(-115,-215,230,430,38,'#0d1840','#5a70c4',6)+R(-34,-200,68,12,6,'#5a70c4','none',0)+model(0,-20,.95,.5+.5*Math.sin(u*5))+T(0,110,tx('AI inside','अंदर AI है'),25,C.gold))
+  +it.map(([,n],i)=>{const [x,y]=pos[i],l=x<596,p=ease((u-.7-i*.45)/.6);return P(l?`M481 ${250}C420 250 430 ${y} 385 ${y}`:`M711 250C772 250 762 ${y} 807 ${y}`,C.vio,3.5,p)+pop(u,1-.1+i*.45,x,y,R(-135,-40,270,80,24,C.card,C.blue,3)+T(0,10,n,28))}).join('')},
+ (u,D)=>{const a=D/3,k=u/a,r=0,s=lin((u-a)/a*1.4),q=lin((u-2*a)/a*1.3);
+  const roads='M-120 90H120M-120 0H120M-60 -110V120M55 -110V120';
+  return pop(u,0,210,235,R(-165,-165,330,330,28,'#122a4d',C.line)+P(roads,'#37548f',14,2)+P('M-60 90V0H55V-80',C.bad,9,1-r>.5?1:0)+P('M-60 90H55V-80',C.ok,10,ease((k-.45)/.5))+O(-60,90,13,'#fff')+O(55,-80,13,C.gold))+pop(u,.2,210,440,T(0,0,tx('Finds the faster road','तेज़ रास्ता ढूँढता है'),24))
+  +pop(u,a*.75,596,235,R(-165,-165,330,330,28,C.card,C.line)+[0,2,1].map(i=>{const sp=i==1,m=sp?io((s-.35)/.6):0;return G(1-m*.75,R(-125,-120+i*82,250,62,14,sp?'#4a1c36':'#21357a',sp?C.bad:'none',3)+T(-104,-82+i*82,sp?tx('You won a prize!','आपने इनाम जीता!'):i?tx('Exam timetable','Exam timetable'):tx('Class notes','Class notes'),21,C.ink,'start'),`translate(${f(m*150)} ${f(m*60)}) scale(${f(1-m*.5)})`)}).join('')+(s>.8?pop(u,a*1.75,105,125,tag(0,0,'Spam',C.bad,22)):''))+pop(u,a*.9,596,440,T(0,0,tx('Hides spam','Spam छिपाता है'),24))
+  +pop(u,a*1.75,982,235,R(-165,-165,330,330,28,C.card,C.line)+O(0,-10,78,'#ffd9b0')+O(-27,-22,8,'#27160a')+O(27,-22,8,'#27160a')+P('M-28 22Q0 46 28 22','#27160a',6)+P('M-80 -90Q0 -120 80 -90L86 -40',  '#27160a',0,0)+`<path d="M-80 -20Q-84 -96 0 -98Q84 -96 80 -20Q60 -60 0 -58Q-60 -60 -80 -20Z" fill="#33261d"/>`+(q<1?P(`M-105 ${f(mix(-105,85,q))}H105`,C.ok,6):'')+[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,y])=>P(`M${x*115} ${-10+y*85}V${-10+y*112}H${x*88}`,q>=1?C.ok:C.sky,6)).join('')+(q>=1?pop(u,2*a+a/1.3,100,118,tick(0,0,1.3)):''))+pop(u,a*1.9,982,440,T(0,0,tx('Knows your face','चेहरा पहचानता है'),24))},
+ (u,D)=>[[tx('Maps','Maps'),0],[tx('Spam filter','Spam filter'),1],[tx('Face unlock','Face unlock'),2]].map(([n,i])=>pop(u,i*.3,180+0,110+i*105,T(0,10,n,28))).join('')
+  +[tx('Find roads','रास्ता'),tx('Stop spam','Spam रोकना'),tx('Know faces','चेहरा')].map((n,j)=>pop(u,.2+j*.2,440+j*200,45,T(0,0,n,23,C.dim))+[0,1,2].map(i=>pop(u,.8+i*.45+j*.12,440+j*200,110+i*105,R(-85,-38,170,76,18,i==j?'#14493a':'#131d48',i==j?C.ok:'#273676',3)+(i==j?tick(0,0,1.05):P('M-10 0H10','#4a5da5',5)))).join('')).join('')+pop(u,2.4,596,440,tag(0,0,tx('Narrow AI: one job each','Narrow AI: हर एक का एक काम'),C.vio,27))+pop(u,1.6,1040,215,O(0,0,72,'none',C.gold,4,'stroke-dasharray="10 12"')+T(0,-4,'AGI',32,C.gold)+T(0,26,tx('any job','हर काम'),20,C.gold))+pop(u,2,1040,325,T(0,0,tx('does not exist yet','अभी बनी नहीं'),21,C.dim))],
+'ai-ml-deep-learning':[0,1,2,3].map(k=>(u,D)=>{const o=[[596,470,232,'#16357c',C.blue,'AI',tx('smart machines','समझदार machines')],[596,360,182,'#2a2a82',C.vio,'Machine learning',tx('learns from data','data से सीखता है')],[596,262,132,'#4a2a86','#d08bff','Deep learning',tx('many layers','कई layers')],[596,170,74,'#7a4a10',C.gold,'Generative AI',tx('makes new things','नई चीज़ें बनाता है')]];
+  const cy=[250,284,318,352],ly=[66,156,246,340];let s='';o.forEach(([x,rx,ry,fl,st,n,d],i)=>{if(i>k)return;const a=i<k?1:ease((u-.1)/.7),now=i==k;s+=G(a,`<ellipse cx="${x}" cy="${cy[i]}" rx="${f(rx*(.6+.4*a))}" ry="${f(ry*(.6+.4*a))}" fill="${fl}" stroke="${st}" stroke-width="${now?6:3}"/>`+T(x,ly[i]+(i==3?4:0),n,now?35:28,now?'#fff':'#d4defa')+(now?T(x,ly[i]+(i==3?38:32),d,22,C.gold):''))});
+  const ex=[[tx('Chess with rules','Rule वाला chess'),150,130],[tx('House price','घर की कीमत'),1050,150],[tx('Photos and speech','Photo और बोली'),140,330],[tx('Chatbots, pictures','Chatbot, picture'),1050,350]];
+  return s+ex.map(([n,x,y],i)=>i>k?'':(i<k?at(x,y,R(-128,-34,256,68,20,C.card,o[i][4],2.5)+T(0,8,n,23)):pop(u,.9,x,y,R(-128,-34,256,68,20,C.card,o[i][4],4)+T(0,8,n,23)))).join('')}),
+'data':[0,1,2].map(k=>(u,D)=>{const H=[tx('Size (sq ft)','Size (sq ft)'),tx('Rooms','Rooms'),tx('Price (lakh)','Price (लाख)')],rows=[['650','1','42'],['900','2','60'],['1,100','2','74'],['1,500','3','98']],X=[230,440,650],top=70;
+  let s=R(110,top-32,660,64,18,'#21357a','none',0)+H.map((h,i)=>T(X[i]+0,top+9,h,24,k==1?(i<2?C.sky:C.gold):C.ink)).join('');
+  rows.forEach((r,i)=>{const y=top+80+i*78,a=k?1:ease((u-.4-i*.6)/.5),bad=k==2&&i==2,fix=bad&&u>D*.62,wr=bad&&!fix&&u>.5;s+=G(a,R(110,y-32,660,64,18,wr?'#4a1c36':fix?'#14493a':C.card,wr?C.bad:fix?C.ok:C.line,wr||fix?4:2)+r.map((v,j)=>T(X[j],y+9,wr?['-5','?','740'][j]:v,28,wr?C.bad:k==1?(j<2?C.sky:C.gold):C.ink)).join(''),`translate(0 ${f((1-a)*-40)})`)});
+  if(k==0)s+=pop(u,1.4,960,205,`<path d="M-90 0L0 -78L90 0V96H-90Z" fill="#2c4aa8" stroke="${C.sky}" stroke-width="5" stroke-linejoin="round"/>`+R(-24,30,48,66,6,C.gold,'none',0)+R(-68,18,32,32,5,'#cfe6ff','none',0)+R(38,18,32,32,5,'#cfe6ff','none',0))+pop(u,1.9,960,360,T(0,0,tx('1 row = 1 house','1 row = 1 घर'),29,C.gold));
+  if(k==1){const a=ease((u-.2)/.6),b=ease((u-D*.52)/.6);s+=G(a,R(120,28,430,402,24,'none',C.sky,5))+pop(u,.4,960,150,tag(0,0,tx('Features','Features'),C.blue,31)+T(0,58,tx('what we know','जो हमें पता है'),25))+G(b,R(556,28,204,402,24,'none',C.gold,5))+pop(u,D*.55,960,320,tag(0,0,tx('Label','Label'),C.gold,31,'#2b1a00')+T(0,58,tx('the answer to learn','जो जवाब सीखना है'),25))}
+  if(k==2){const fix=u>D*.62;s+=G(ease((u-.6)/.5),arrow(785,250,850,1))+model(925,235,.95,.5+.5*Math.sin(u*7))+(fix?pop(u,D*.62,1100,235,tick(0,0,1.9)+T(0,80,tx('Good','सही'),28,C.ok)):pop(u,1.1,1100,235,cross(0,0,1.9)+T(0,80,tx('Wrong','गलत'),28,C.bad)))+(fix?pop(u,D*.62,925,420,tag(0,0,tx('Data cleaned','Data साफ़'),C.ok,26,'#04251a')):pop(u,.5,925,420,tag(0,0,tx('Bad row','ख़राब row'),C.bad,26)))}
+  return s}),
+'how-machines-learn':[0,1,2].map(k=>(u,D)=>{const g=rnd(5),pts=[...Array(11)].map((_,i)=>{const x=60+i*48;return [x,300-x*.4+(g()-.5)*46]});
+  const p=k==0?0:k==1?io((u-.5)/(D-1))*.72:.72+.28*io(u/1.6),sl=mix(.28,-.4,p),b=mix(80,300,p);let e=0;
+  const ox=80,oy=70;let s=R(ox-20,oy-30,640,400,24,'#0d1840',C.line)+P(`M${ox+20} ${oy}V${oy+335}H${ox+590}`,'#5a70c4',4,2)+T(ox+305,oy+360,tx('Size of the house','घर का size'),20,C.dim)+at(ox-0,oy+170,`<g transform="rotate(-90)">${T(0,4,tx('Price','Price'),20,C.dim)}</g>`);
+  pts.forEach(([x,y],i)=>{const ly=b+sl*x;e+=Math.abs(ly-y);if(k)s+=P(`M${ox+20+x} ${f(oy+y)}V${f(oy+ly)}`,C.bad,4,2,'opacity=".75"');s+=G(k?1:ease((u-.2-i*.08)/.3),O(ox+20+x,oy+y,11,C.gold))});
+  s+=P(`M${ox+45} ${f(oy+b+sl*25)}L${ox+590} ${f(oy+b+sl*570)}`,p>.95?C.ok:C.sky,8,k?1:ease((u-1.3)/.8));
+  const err=Math.round(e/11);
+  s+=pop(u,k?-1:1.8,940,110,T(0,0,tx('Error','Error'),28,C.dim)+T(0,66,k==0&&u<1.8?'':err,68,err<16?C.ok:err<70?C.gold:C.bad,'middle',800))+R(790,205,300,26,13,'#0d1840',C.line)+R(790,205,300*Math.min(1,err/110),26,13,err<16?C.ok:err<70?C.gold:C.bad,'none',0,k==0&&u<1.8?'opacity="0"':'');
+  const lp=[tx('Guess','अंदाज़ा'),tx('Check','जाँच'),tx('Change','बदलाव')],on=k==0?0:Math.floor(u*2.2)%3;
+  s+=lp.map((n,i)=>{const a=-Math.PI/2+i*2.094,x=940+Math.cos(a)*118,y=348+Math.sin(a)*78;return pop(u,k?-1:.3+i*.2,x,y,tag(0,0,n,k<2&&on==i||k==2&&u<1.2&&on==i?C.vio:'#263a80',23))}).join('');
+  if(k)s+=T(940,358,(k==1?Math.round(1+p*400):Math.round(290+710*io(u/1.6)))+' '+tx('tries','बार'),23,C.gold);
+  if(k==2)s+=pop(u,1.7,330+70,80,tag(0,0,tx('Trained','सीख गया'),C.ok,28,'#04251a'));return s}),
+'three-ways-to-learn':[
+ (u,D)=>{const it=[['🍎'],0];const fr=[[0,tx('Apple','सेब')],[1,tx('Banana','केला')],[0,tx('Apple','सेब')],[1,tx('Banana','केला')]];const draw=k=>k?`<path d="M-44 -22Q-30 40 40 20Q46 12 36 8Q-10 14 -30 -28Q-40 -34 -44 -22Z" fill="#ffd34d" stroke="#8a6500" stroke-width="3"/>`:`<path d="M0 -20Q-44 -40 -42 6Q-34 48 0 38Q34 48 42 6Q44 -40 0 -20Z" fill="#ff5a5f"/><path d="M0 -20Q2 -40 16 -46" stroke="#7a4a1c" stroke-width="6" fill="none"/>`;
+  return pop(u,0,190,52,tag(0,0,'Supervised',C.blue,29))+fr.map(([k,n],i)=>pop(u,.4+i*.35,130+i*165,225,photo(draw(k),'#eef4ff',128)+tag(0,104,n,k?C.gold:C.bad,25,k?'#2b1a00':'#fff'))).join('')+pop(u,2,365,420,T(0,0,tx('Every example has its answer','हर example के साथ जवाब'),25,C.dim))
+  +G(ease((u-1.9)/.4),arrow(705,225,765,1))+model(855,215,1.05,u>2?.5+.5*Math.sin(u*8):0)+pop(u,2.4,1060,215,photo(draw(1),'#eef4ff',110)+tag(0,92,tx('Banana!','केला!'),C.ok,25,'#04251a'))},
+ (u,D)=>{const g=rnd(11),c=[[330,240],[600,160],[860,300]],col=[C.sky,C.gold,'#ff8fd0'],p=io((u-1.2)/1.8);let s=pop(u,0,210,52,tag(0,0,'Unsupervised',C.vio,29));
+  for(let i=0;i<33;i++){const k=i%3,a=g()*6.3,r=Math.sqrt(g())*82,x0=130+g()*900,y0=105+g()*300,x=mix(x0,c[k][0]+Math.cos(a)*r,p),y=mix(y0,c[k][1]+Math.sin(a)*r*.85,p);s+=G(ease((u-.1-i*.015)/.3),O(x,y,13,p>.75?col[k]:'#93a5dd'))}
+  return s+c.map(([x,y],k)=>G(ease((u-3)/.5),O(x,y,112,'none',col[k],5,'stroke-dasharray="14 12"')+T(x,y+146,tx('Group ','Group ')+(k+1),25,col[k]))).join('')+(u<1.6?pop(u,.4,900,52,T(0,0,tx('No answers given','कोई जवाब नहीं'),25,C.dim)):pop(u,3.1,980,52,T(0,0,tx('It found 3 groups','उसने 3 groups ढूँढे'),25,C.gold)))},
+ (u,D)=>{const n=5,z=76,ox=140,oy=70,cell=(x,y)=>[ox+x*z+38,oy+y*z*.98+38];const A=[[0,4],[1,4],[1,3],[1,2]],B=[[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0]];const h=D*.36,first=u<h,pt=first?A:B,q=lin((first?u-.4:u-h-.1)/(first?h-.8:D-h-1.2))*(pt.length-1),i=Math.min(pt.length-2,Math.floor(q)),[x1,y1]=cell(...pt[i]),[x2,y2]=cell(...pt[i+1]),t=io(q-i),x=mix(x1,x2,t),y=mix(y1,y2,t),hit=first&&q>=pt.length-1.01,win=!first&&q>=pt.length-1.01;let s='';
+  for(let a=0;a<n;a++)for(let b=0;b<n;b++){const [cx,cy]=cell(a,b),wall=(a==1&&b>0&&b<3)||(a==3&&b>1);s+=R(cx-34,cy-34,68,68,12,wall?'#5b2142':'#15225a',wall?C.bad:'#2c3e8a',2)}
+  const [gx,gy]=cell(4,0);s+=at(gx,gy,`<path d="M0 -26L8 -8L27 -7L12 5L17 24L0 13L-17 24L-12 5L-27 -7L-8 -8Z" fill="${C.gold}"/>`,win?1.2+.12*Math.sin(u*9):1);
+  if(!first)s+=P('M'+B.slice(0,i+1).map(c=>cell(...c)).concat([[x,y]]).map(c=>c.map(f)).join('L'),C.ok,6,2,'opacity=".7"');
+  s+=at(x,y,R(-24,-20,48,42,12,C.sky,'#fff',3)+O(-9,-2,5,'#0a1230')+O(9,-2,5,'#0a1230')+P('M0 -20V-32','#fff',4)+O(0,-35,5,C.gold));
+  return pop(u,0,850,75,tag(0,0,'Reinforcement',C.gold,29,'#2b1a00'))+s+pop(u,.2,850,170,T(0,0,first?tx('Try 1','कोशिश 1'):tx('Try 200','कोशिश 200'),34))+(hit?pop(u,h-.45,850,265,cross(0,0,1.5)+T(0,75,tx('Reward: -1','Reward: -1'),34,C.bad)):win?pop(u,D-1.1,850,265,tick(0,0,1.5)+T(0,75,tx('Reward: +10','Reward: +10'),34,C.ok)):pop(u,.3,850,280,T(0,0,tx('Reward: 0','Reward: 0'),34,C.dim)))+pop(u,h+.1,850,420,T(0,0,first?'':tx('It learned the safe path','उसने सही रास्ता सीख लिया'),24,C.gold))}],
+'neural-networks':[0,1,2].map(k=>(u,D)=>{const X=[k==2?380:200,k==2?560:480,k==2?740:750,k==2?920:1000],N=[4,5,5,3],Y=(l,i)=>235+(i-(N[l]-1)/2)*78;const g=rnd(3);let s='',W=[];
+  for(let l=0;l<3;l++)for(let i=0;i<N[l];i++)for(let j=0;j<N[l+1];j++)W.push([l,i,j,g(),g()]);
+  const tr=k==2?io((u-D*.38)/(D*.35)):0;
+  W.forEach(([l,i,j,a,b])=>{const w=k==0?.35:k==1?a:mix(a,l==2?(j==1?1:.05):b,tr),p=k?1:ease((u-.5-l*.7)/.7);s+=P(`M${X[l]} ${f(Y(l,i))}L${X[l+1]} ${f(Y(l+1,j))}`,w>.7?C.gold:C.sky,k?1+w*6:2.5,p,`opacity="${f(k?.12+w*.6:.35)}"`)});
+  if(k)W.filter(w=>w[3]>.45).forEach(([l,i,j,a],n)=>{const T0=1.5,q=((u*1+n*.013)%T0)/T0*3-l;if(q>0&&q<1)s+=O(mix(X[l],X[l+1],q),mix(Y(l,i),Y(l+1,j),q),4+a*6,'#fff')});
+  for(let l=0;l<4;l++)for(let i=0;i<N[l];i++){const on=k==2&&l==3?(tr<.5?i==0:i==1):false;s+=pop(u,k?-1:.15+l*.7+i*.05,X[l],Y(l,i),O(0,0,on?33:26,on?(tr<.5?C.bad:C.ok):l==0?C.blue:l==3?'#263a80':C.vio,'#fff',on?5:3)+(k==2&&l==3?T(0,9,['1','7','9'][i],25,on?'#0a1230':'#fff'):''))}
+  if(k==0)s+=[[0,tx('Input','Input')],[1.5,tx('Hidden layers','Hidden layers')],[3,tx('Output','Output')]].map(([l,n])=>pop(u,.4+l*.7,l==1.5?615:X[l],460,T(0,0,n,26,C.gold))).join('');
+  if(k==1)s+=pop(u,.6,390,465,P('M-120 -8H-40',C.gold,7)+T(-25,0,tx('strong link','तेज़ link'),24,C.ink,'start'))+pop(u,1,770,465,P('M-120 -8H-40',C.sky,2)+T(-25,0,tx('weak link','धीमा link'),24,C.ink,'start'));
+  if(k==2){const px=['01110','00010','00010','00100','00100','01000','01000'];s+=pop(u,0,190,235,px.map((r,y)=>[...r].map((c,x)=>R(-95+x*38,-133+y*38,34,34,6,c=='1'?'#fff':'#18265f','none',0)).join('')).join(''))+pop(u,.2,1070,Y(3,1),tr<.5?cross(0,0,1.4):tick(0,0,1.4))+pop(u,.2,596,465,T(0,0,tr<.05?tx('Before training: “1”','Training से पहले: “1”'):tr<1?tx('Weights are changing…','Weights बदल रहे हैं…'):tx('After training: “7”','Training के बाद: “7”'),28,tr<.05?C.bad:tr<1?C.gold:C.ok))}
+  return s}),
+'testing-a-model':[
+ (u,D)=>{let s='';const m=io((u-1.4)/1);for(let i=0;i<100;i++){const c=i%20,r=Math.floor(i/20),t=c>=16;s+=G(ease((u-.1-c*.03)/.3),R(130+c*42+(t?m*120:0),110+r*52,34,42,8,t&&m>.1?C.gold:C.blue,'none',0))}
+  return s+G(ease((u-2.2)/.4),T(466,425,tx('80% to train','80% training के लिए'),29,C.sky)+T(1002,425,tx('20% to test','20% test के लिए'),29,C.gold))+(u>2.7?pop(u,2.7,1002,232,`<path d="M-24 -4V-20A24 24 0 0 1 24 -20V-4" fill="none" stroke="#fff" stroke-width="9"/>`+R(-38,-6,76,58,14,'#fff','none',0)+O(0,20,8,'#0a1230')):'')+pop(u,.2,466,68,T(0,0,tx('All the data','सारा data'),26,C.dim))},
+ (u,D)=>{const pt=[[60,250],[120,190],[180,235],[240,140],[300,175],[360,90],[420,130]],box=(x,t,c)=>R(x,50,500,330,24,'#0d1840',c,3)+T(x+250,430,t,27,c);
+  let d='M60 250';for(let i=1;i<pt.length;i++){const [a,b]=pt[i-1],[x,y]=pt[i];d+=`C${a+45} ${b+(i%2?70:-70)} ${x-45} ${y+(i%2?-70:70)} ${x} ${y}`}
+  const dots=x=>pt.map(([a,b],i)=>G(ease((u-.2-i*.06)/.3),O(x+a+10,60+b,12,C.gold))).join('');
+  return box(70,tx('Learned by heart','रट लिया'),C.bad)+box(622,tx('Learned the pattern','Pattern सीखा'),C.ok)+at(80,60,P(d,C.bad,6,ease((u-.9)/1.6)))+at(632,60,P('M50 262Q240 185 440 92',C.ok,7,ease((u-1.5)/1)))+dots(70)+dots(622)+pop(u,2.7,320,75,tag(0,0,'Overfitting',C.bad,26))},
+ (u,D)=>{const b=(x,y,n,v,c,t)=>{const p=ease((u-t)/.9);return T(x,y-14,n,23,C.ink,'start')+R(x,y,390,40,20,'#0d1840',C.line)+R(x,y,390*v/100*p,40,20,c,'none',0)+T(x+405,y+31,Math.round(v*p)+'%',32,c,'start')};
+  return pop(u,0,320,70,tag(0,0,tx('Learned by heart','रट लिया'),'#7a2848',26))+pop(u,.2,870,70,tag(0,0,tx('Really learned','सच में सीखा'),'#14614a',26))+b(90,165,tx('Old data','पुराना data'),99,C.sky,.4)+b(90,290,tx('Hidden data','छिपा data'),62,C.bad,1.3)+b(650,165,tx('Old data','पुराना data'),92,C.sky,.7)+b(650,290,tx('Hidden data','छिपा data'),90,C.ok,1.6)+pop(u,2.4,320,410,cross(0,0,1.4))+pop(u,2.6,870,410,tick(0,0,1.4))}],
+'language-models':[
+ (u,D)=>{const w=['The','cat','sat','on','the'],col=[C.blue,C.vio,'#1fa387','#d9713a','#c0459a'],m=io((u-1.2)/.9),W=[92,82,80,66,82];let x=596-(W.reduce((a,b)=>a+b,0)+4*mix(12,34,m))/2,s='';w.forEach((t,i)=>{s+=G(m,R(x-mix(0,12,m),170,W[i]+24*m,82,18,col[i],'none',0))+T(x+W[i]/2,226,t,42,'#fff')+G(ease((u-2.1-i*.12)/.3),T(x+W[i]/2,300,['464','8415','7731','389','290'][i],24,C.dim));x+=W[i]+mix(12,34,m)});
+  return s+pop(u,.1,596,90,T(0,0,u<1.4?tx('Your sentence','आपका वाक्य'):tx('5 tokens','5 tokens'),30,C.gold))+pop(u,2.7,596,390,T(0,0,tx('Each piece becomes a number the computer can use','हर टुकड़ा एक number बनता है जिसे computer समझे'),25,C.dim))},
+ (u,D)=>{const o=[['mat',62,C.ok],['sofa',21,C.blue],['roof',9,C.vio],['moon',1,'#5a70c4']],pick=u>D*.66;
+  return T(330,226,'The cat sat on the',36,'#fff')+R(520,178,130,70,16,pick?'#14493a':'none',pick?C.ok:C.gold,4,pick?'':'stroke-dasharray="10 8"')+(pick?pop(u,D*.66,585,227,T(0,0,'mat',36,C.ok)):T(585,227,'?',36,C.gold))+o.map(([w,v,c],i)=>{const p=ease((u-.5-i*.25)/.9),y=90+i*88;return G(ease((u-.3-i*.2)/.3),T(790,y+27,w,29,pick&&i==0?C.ok:C.ink,'end')+R(812,y,270,38,19,'#0d1840',C.line)+R(812,y,Math.max(12,270*v/62*.96*p),38,19,c,'none',0)+T(1096,y+29,Math.round(v*p)+'%',27,C.ink,'start'))}).join('')+pop(u,.3,330,330,T(0,0,tx('What comes next?','आगे क्या आएगा?'),29,C.dim))},
+ (u,D)=>{const w='The cat sat on the mat because it was warm and quiet there.'.split(' '),n=6+Math.min(w.length-6,Math.floor(lin((u-.4)/(D-1.3))*(w.length-5)));const ln=(p,q,y)=>`<text x="135" y="${y}" font-size="41" font-weight="650" xml:space="preserve">${w.slice(p,Math.min(q,n)).map((t,i)=>`<tspan fill="${p+i==n-1&&n>6?C.ok:'#fff'}">${t} </tspan>`).join('')}</text>`,s=ln(0,9,160)+ln(9,99,230);
+  return R(90,70,1012,210,28,'#0d1840',C.line)+s+[[tx('Predict','अनुमान'),380],[tx('Add','जोड़ो'),596],[tx('Repeat','दोहराओ'),812]].map(([t,X],i)=>tag(X,390,t,Math.floor(u*3)%3==i?C.vio:'#263a80',28)+(i<2?arrow(X+85,390,X+135,1,C.dim):'')).join('')+P('M812 425Q596 500 380 425',C.dim,4,1)+`<path d="M372 440l4 -22l20 12z" fill="${C.dim}"/>`}],
+'generative-ai':[
+ (u,D)=>{const c=[[210,140,tx('Text','Text'),[0,1,2].map(i=>P(`M-46 ${-22+i*22}H${[46,30,40][i]}`,'#fff',7,ease((u-1.2-i*.3)/.5))).join('')],[982,140,tx('Picture','Picture'),G(ease((u-1.8)/.5),`<path d="M-52 36L-16 -14L10 18L26 0L52 36Z" fill="${C.ok}"/>`+O(28,-26,12,C.gold))],[210,350,tx('Sound','आवाज़'),[...Array(9)].map((_,i)=>{const h=u>2.2?12+Math.abs(Math.sin(u*6+i*1.3))*30:4;return P(`M${-48+i*12} ${-h}V${h}`,C.sky,7)}).join('')],[982,350,tx('Code','Code'),P('M-26 -26L-50 0L-26 26M26 -26L50 0L26 26M10 -34L-10 34',C.gold,7,ease((u-2.8)/.7)*3)]];
+  return model(596,240,1.4,.5+.5*Math.sin(u*6),tx('Generative AI','Generative AI'))+c.map(([x,y,n,d],i)=>P(x<596?`M490 240C400 240 400 ${y} 305 ${y}`:`M702 240C792 240 792 ${y} 887 ${y}`,C.vio,4,ease((u-.4-i*.5)/.6))+pop(u,.7+i*.5,x,y,R(-90,-68,180,136,24,C.card,C.blue,3)+d+T(0,98,n,25))).join('')},
+ (u,D)=>{const p=lin((u-.5)/(D-1.2));return pic(p,0,596,215)+R(296,425,600,18,9,'#0d1840','none',0)+R(296,425,600*p,18,9,C.vio,'none',0)+T(596,475,tx('Step ','Step ')+Math.round(p*30)+' / 30',24,C.gold)+pop(u,0,150,215,T(0,0,tx('Noise','Noise'),28,p<.3?C.gold:C.dim))+pop(u,.2,1040,215,T(0,0,tx('Picture','Picture'),28,p>.8?C.ok:C.dim))},
+ (u,D)=>{const b=u>D*.48,a='A red kite over green hills',c=', at night';const n=b?io((u-D*.55)/1.2):0;return pic(1,n,800,240,.86)+R(60,120,410,230,26,C.card,C.sky,3)+T(265,162,tx('Your words','आपके शब्द'),23,C.dim)+T(265,218,type('A red kite over',u,.1,24),31)+T(265,262,type('green hills'+(b?',':''),u,.7,24),31)+(b?T(265,310,type('at night',u,D*.48,16),34,C.gold):'')+arrow(480,240,540,ease((u-.9)/.5))}],
+'when-ai-is-wrong':[
+ (u,D)=>{const st=ease((u-D*.62)/.35);return pop(u,0,790,95,bubble(-330,-42,660,84,T(0,10,tx('Who won the 1890 Cricket World Cup?','1890 का Cricket World Cup किसने जीता?'),28),'#1f4fc4','none'))+pop(u,1,390,215,bubble(-290,-45,580,90,T(0,11,type(tx('England won it by 5 wickets.','England 5 wicket से जीता।'),u,1.2,24),30),C.card,C.vio))+model(110,315,.6,.5)+pop(u,1.9,380,330,T(-170,8,tx('Sounds sure','भरोसा'),23,C.dim,'start')+R(-10,-14,230,28,14,'#0d1840',C.line)+R(-10,-14,225*ease((u-2)/.8),28,14,C.ok,'none',0)+T(240,9,'98%',26,C.ok,'start'))+(st>0?`<g opacity="${f(st)}" transform="translate(930 325) rotate(-6) scale(${f(1.5-.5*st)})">${R(-250,-65,500,130,20,'#3a0f22',C.bad,7)+T(0,-8,tx('Not true','सच नहीं'),42,C.bad,'middle',800)+T(0,36,tx('The first men’s World Cup was in 1975','पुरुषों का पहला World Cup 1975 में हुआ'),22,'#ffc9d1')}</g>`:'')},
+ (u,D)=>{let s='';for(let i=0;i<20;i++){const o=i>=18;s+=pop(u,.1+i*.06,115+(i%10)*56,110+Math.floor(i/10)*105,man(o?C.gold:C.sky,.62))}const b=(y,n,v,c,t)=>{const p=ease((u-t)/.9);return at(790,y+10,man(c,.6))+R(840,y-12,220,36,18,'#0d1840',C.line)+R(840,y-12,220*v/100*p,36,18,c,'none',0)+T(1075,y+17,Math.round(v*p)+'%',28,c==C.gold?C.bad:C.ok,'start')};
+  return s+pop(u,.3,367,300,T(0,0,tx('The data: 18 blue, only 2 yellow','Data: 18 नीले, सिर्फ़ 2 पीले'),26))+pop(u,1.7,940,50,T(0,0,tx('How often it is right','कितनी बार सही'),25,C.dim))+(u>1.6?b(130,'',97,C.sky,1.9)+b(240,'',61,C.gold,2.5):'')+pop(u,3.3,596,410,tag(0,0,tx('Unfair data, unfair result','पक्षपाती data, पक्षपाती नतीजा'),C.bad,29))},
+ (u,D)=>[[tx('Open the source','Source खोलो'),0],[tx('Look at the date','तारीख देखो'),1],[tx('Find a second source','दूसरा source ढूँढो'),2]].map(([n,i])=>pop(u,.1+i*.5,640,110+i*118,R(-330,-46,660,92,26,C.card,u>.6+i*.6?C.ok:C.line,3.5)+T(-220,12,n,34,C.ink,'start')+(u>.6+i*.6?pop(u,.6+i*.6,-275,0,tick(0,0,1.25)):O(-275,0,24,'none',C.dim,4)))).join('')+pop(u,.2,160,235,O(-8,-12,56,'#cfe6ff22',C.gold,10)+P('M34 30L78 76',C.gold,16))],
+'use-ai-well':[
+ (u,D)=>{const it=[[tx('Task','काम'),tx('Make a study plan','पढ़ाई का plan बनाओ'),C.blue],[tx('Context','Context'),tx('DBMS exam in 7 days, 2 hours a day','DBMS exam 7 दिन में, रोज़ 2 घंटे'),C.vio],[tx('Format','Format'),tx('Give it as a table','Table में दो'),C.gold]];
+  return it.map(([a,b,c],i)=>pop(u,.7+i*D*.2,350,95+i*118,R(-290,-48,580,96,24,C.card,c,4)+tag(-205,0,a,c,24,c==C.gold?'#2b1a00':'#fff')+T(-115,9,b,L=='hi'?22:21.5,C.ink,'start'))).join('')+G(ease((u-D*.68)/.4),arrow(655,213,715,1))+pop(u,D*.7,930,213,R(-190,-155,380,310,24,'#0d1840',C.ok,4)+[0,1,2,3,4].map(r=>[0,1,2].map(c=>G(ease((u-D*.72-r*.12)/.3),R(-170+c*116,-135+r*55,108,47,8,r?'#1b2a66':'#2c62d8','none',0)+(r?P(`M${-155+c*116} ${-111+r*55}h${[60,76,44][(c+r)%3]}`,'#9fb8f5',5):T(-116+c*116,-104,[tx('Day','दिन'),tx('Topic','Topic'),tx('Time','समय')][c],19)))).join('')).join(''))+pop(u,D*.86,1115,70,tick(0,0,1.3))},
+ (u,D)=>{const it=[tx('Password','Password'),tx('Bank details','Bank की जानकारी'),tx('Private data','Private data')];let s='';it.forEach((n,i)=>{const t=.2+i*D/3.6,p=lin((u-t)/.7),q=lin((u-t-.7)/.7);if(p>0)s+=G(1,R(-120,-34,240,68,18,'#4a1c36',C.bad,3.5)+T(0,9,n,25),`translate(${f(q>0?mix(500,190,ease(q)):mix(190,500,p*p))} ${115+i*118})`)+(q>.3?G(ease((q-.3)/.5),cross(365,115+i*118,1)):'')});
+  return s+at(690,232,`<path d="M0 -130L105 -92V10Q100 92 0 135Q-100 92 -105 10V-92Z" fill="#1d3fa3" stroke="${C.sky}" stroke-width="7"/><path d="M-26 -8V-30A26 26 0 0 1 26 -30V-8" fill="none" stroke="#fff" stroke-width="10"/>`+R(-44,-10,88,68,14,'#fff','none',0)+O(0,20,9,'#1d3fa3'),1+.03*Math.max(0,Math.sin(u*5)))+model(980,232,1.15,0,tx('AI tool','AI tool'))},
+ (u,D)=>{const st=[[tx('AI drafts','AI draft बनाए'),model(0,0,.72,1)],[tx('You check','आप जाँचें'),O(-6,-8,34,'#cfe6ff22',C.gold,8)+P('M20 18L46 44',C.gold,12)],[tx('You decide','फ़ैसला आपका'),man(C.ok,1.25)]];return st.map(([n,d],i)=>pop(u,.1+i*D*.24,240+i*356,215,R(-130,-120,260,250,32,C.card,[C.vio,C.gold,C.ok][i],4.5)+at(0,-22,d)+T(0,100,n,27))+(i<2?G(1,arrow(240+i*356+140,215,240+i*356+216,ease((u-.5-i*D*.24)/.4))):'')).join('')+pop(u,D*.62,596,425,tag(0,0,tx('Next step: Python','अगला कदम: Python'),C.blue,28))+(u>D*.55?pop(u,D*.55,1050,110,tick(0,0,1.35)):'')}]
+};
+// a small picture that grows out of noise: a red kite over green hills
+function pic(p,night,cx,cy,k=1){const W=48,H=27,z=11,g=rnd(21);let s='';const m=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const h1=19+Math.sin(x*.16)*2.6,h2=22+Math.sin(x*.21+2)*2;let c=m(m([120,195,255],[205,232,255],y/20),m([12,20,62],[38,48,110],y/20),night);
+  const sx=x-39,sy=y-5;if(sx*sx+sy*sy<8)c=m([255,215,90],[240,243,255],night);
+  if(night>.3&&((x*37+y*91)%97)==0&&y<15)c=[255,255,255];
+  if(y>h1)c=m([92,200,120],[22,70,66],night);if(y>h2)c=m([52,160,90],[14,50,52],night);
+  const kx=x-19,ky=y-8;if(Math.abs(kx)+Math.abs(ky)*.85<5)c=kx*ky>0?[255,82,82]:[214,40,66];
+  if(x<19&&x>9&&Math.abs((19-x)*1.05-(y-13)+Math.sin(x)*.4)<.6&&y>12)c=[255,240,220];
+  const n=[g()*255,g()*255,g()*255],q=lin(p*1.15+(g()-.5)*.2*(1-p)),t=q*q*(3-2*q);c=m(n,c,p>=1?1:t);s+=`<rect x="${x*z}" y="${y*z}" width="${z+.5}" height="${z+.5}" fill="rgb(${c.map(Math.round)})"/>`}
+ return `<g transform="translate(${cx-W*z*k/2} ${cy-H*z*k/2}) scale(${k})"><g shape-rendering="crispEdges">${s}</g>${R(-5,-5,W*z+10,H*z+10,12,'none','#fff',7)}</g>`}
+const DEF='<defs><linearGradient id="mod" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs>';
+let CH,ST,LONG;
+window.setup=(c,lang,starts,long)=>{CH=c;L=lang;LONG=long;ST=[...starts,long];const i=lang=='hi'?1:0;document.body.className=lang;
+ $('ttl').innerHTML=`<b>AI Fundamentals</b> &nbsp;${E(c.title[i])}`;$('chn').textContent=`AI Fundamentals, Chapter ${c.n}`;$('h1').textContent=c.title[i];
+ $('mark').innerHTML=DEF+R(0,0,230,230,54,'#fff','none',0)+model(115,115,1.15);$('dots').innerHTML=c.steps.map(()=>'<i><b></b></i>').join('')};
+window.seek=t=>{let k=0;for(let i=1;i<CH.steps.length;i++)if(t>=ST[i]-.15)k=i;const u=t-ST[k]+.15,D=ST[k+1]-ST[k]+.15;
+ const o=ease((t-.72)/.42);$('intro').style.cssText=t>1.2?'display:none':`transform:translateY(${(-o*720).toFixed(1)}px)`;$('h1').style.transform=`translateY(${((1-ease((t+.25)/.5))*24).toFixed(1)}px)`;
+ [...$('dots').children].forEach((d,i)=>d.firstChild.style.width=(i<k?100:i>k?0:lin(u/D)*100).toFixed(1)+'%');
+ $('pane').innerHTML=`<svg width="1192" height="500" viewBox="0 0 1192 500">${DEF}${S[CH.slug][k](u,D)}</svg>`;
+ $('cap').textContent=CH.steps[k].say[L=='hi'?1:0];$('cap').style.opacity=ease(u/.3).toFixed(2);return u};
+Promise.all([document.fonts.load('600 20px Mukta','हि'),document.fonts.load('800 20px Mukta','हि'),document.fonts.load('600 20px Geist')]).then(()=>document.title='ready');
+</script>

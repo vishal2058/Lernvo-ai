@@ -14,6 +14,7 @@ import testimonialsJson from "../../../content/testimonials.json";
 import workshopsJson from "../../../content/workshops.json";
 import type { IconName } from "@/components/front/Icons";
 import type { Course } from "@/lib/courses";
+import { isLessonCourse } from "@/lib/lesson-courses";
 import { organizationOf } from "@/lib/schema";
 import { isLocked, readParts } from "@/lib/server/content";
 import { courseList } from "./schema";
@@ -65,7 +66,8 @@ export async function getContent() {
   const CONTROL = all.control as Control;
   const { pages } = CONTROL;
   const bodies = all.courses as CourseBody[];
-  const COURSES = courseList(all.courses) as unknown as Course[];
+  // A course whose lessons are part of this website is open, whatever the saved list says.
+  const COURSES = (courseList(all.courses) as unknown as Course[]).map((c): Course => (isLessonCourse(c.id) ? { ...c, status: "open" } : c));
   return {
     SITE,
     CONTROL,

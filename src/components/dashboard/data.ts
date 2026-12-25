@@ -19,7 +19,7 @@ export type View = (typeof VIEWS)[number]["id"];
 export const OLD_VIEWS: Record<string, View> = { tasks: "progress", certificates: "progress", path: "catalog", community: "home" };
 
 /** The order we recommend, by course id. A course that is not in the list any more is left out. */
-export const PATH = ["python", "data-science", "machine-learning", "generative-ai", "ai-agents", "quantum-ai"];
+export const PATH = ["python", "ai-fundamentals", "data-science", "machine-learning", "generative-ai", "ai-agents", "quantum-ai"];
 
 /** Shown under "Your courses" until the learner has saved some. */
 export const TRENDING = ["ai-agents", "machine-learning", "power-bi", "quantum-ai"];

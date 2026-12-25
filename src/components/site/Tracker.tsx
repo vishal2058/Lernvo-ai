@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { useStudy } from "@/lib/study";
+import { chaptersDone, useStudy } from "@/lib/study";
 import "./site.css";
 
 type Choice = { off?: boolean; asked?: boolean; agreed?: boolean };
@@ -42,7 +42,7 @@ export default function Tracker() {
   }, [user, own]);
 
   const progress = {
-    chapters: Object.values(study.lessons).filter((l) => l.done).length,
+    chapters: chaptersDone(study.lessons),
     exam: study.exam,
     xp: study.xp,
     games: study.cells.length,

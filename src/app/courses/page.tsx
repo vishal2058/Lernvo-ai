@@ -6,14 +6,14 @@ import CourseLink from "@/components/front/CourseLink";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
 import { getContent } from "@/lib/content";
 import { statusText } from "@/lib/courses";
-import { CHAPTERS } from "@/lib/python-course/info";
+import { chapterCount, isLessonCourse } from "@/lib/lesson-courses";
 import { breadcrumbs, courseList, OG_IMAGE } from "@/lib/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { COURSES } = await getContent();
   return {
   title: "AI Courses for 2027 – Python, Data Science, Power BI, Agentic AI & Quantum AI",
-  description: `${COURSES.length} focused courses on Lernvo AI: Python, data science, Power BI, machine learning, generative AI, agentic AI, MCP and quantum AI. Python is free and open now.`,
+  description: `${COURSES.length} focused courses on Lernvo AI: Python, data science, Power BI, machine learning, generative AI, agentic AI, MCP and quantum AI. Python and AI Fundamentals are free and open now.`,
   alternates: { canonical: "/courses" },
   openGraph: { url: "/courses", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
@@ -37,8 +37,8 @@ export default async function CoursesPage() {
           The skills that matter for 2027 and after
         </h1>
         <p className="hp-rise mt-4 max-w-2xl text-[17px] leading-relaxed text-[#4a5578] [animation-delay:0.12s] sm:text-lg">
-          {COURSES.length} courses, from your first line of Python to AI agents and quantum AI. Start with Python: it is free and
-          open now, in English and Hindi. The other courses open one by one.
+          {COURSES.length} courses, from your first line of Python to AI agents and quantum AI. Python and AI Fundamentals are
+          free and open now, in English and Hindi. The other courses open one by one.
         </p>
         <div className="hp-rise mt-6 flex flex-wrap gap-2 [animation-delay:0.24s]">
           {COURSE_GROUPS.map((g) => (
@@ -63,7 +63,7 @@ export default async function CoursesPage() {
                     <CourseIcon icon={c.icon} image={c.image} short={c.short} size={48} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-bold group-hover:text-[#1a7cf5]">{c.name}</span>
-                      <span className="mt-0.5 block text-[13px] text-[#4a5578]">{c.level} · {c.id === "python" ? `${CHAPTERS} chapters` : `${c.topics.length} topics`}</span>
+                      <span className="mt-0.5 block text-[13px] text-[#4a5578]">{c.level} · {isLessonCourse(c.id) ? `${chapterCount(c.id)} chapters` : `${c.topics.length} topics`}</span>
                       <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${c.status === "open" ? "bg-[#e9f9ef] text-[#16a34a]" : "bg-[#fff4e5] text-[#d97706]"}`}>
                         {statusText(c)}
                       </span>

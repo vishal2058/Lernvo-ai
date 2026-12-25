@@ -192,7 +192,7 @@ export const PARTS: Part[] = [
     ],
   },
   {
-    id: "courses", label: "Courses", one: "course", name: "name", image: "image", page: "/courses", fixed: ["python"],
+    id: "courses", label: "Courses", one: "course", name: "name", image: "image", page: "/courses", fixed: ["python", "ai-fundamentals"],
     about: "Every course on the website and in the student dashboard. Add modules to give a course its lessons.",
     fields: [
       { k: "name", label: "Course name", t: "text", need: true, max: 60 },

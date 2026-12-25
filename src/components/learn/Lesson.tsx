@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CourseId } from "@/lib/lesson-courses";
 import type { Chapter, Lang, Rest } from "@/lib/python-course";
 import { courseHref, FREE_CHAPTERS, posterOf, SECTIONS, signupHref, videoOf } from "@/lib/python-course/info";
 import { lessonPercent } from "@/lib/study";
@@ -9,14 +10,14 @@ import { CodeBox } from "./Code";
 import Quiz from "./Quiz";
 import TryIt from "./TryIt";
 import { useLearner } from "./useLearner";
-import { WORDS } from "./words";
+import { wordsOf } from "./words";
 
 const Tick = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 type Near = { slug: string; title: string } | null;
 /** One chapter: video, mind map, theory and ten questions. After the free chapters the second half opens with an account. */
-export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang; prev: Near; next: Near }) {
-  const w = WORDS[lang];
+export default function Lesson({ c, lang, course, seconds, prev, next }: { c: Chapter; lang: Lang; course: CourseId; /** length of the video */ seconds: number; prev: Near; next: Near }) {
+  const w = wordsOf(lang, course);
   const { user, loading, study } = useLearner();
   const free = c.n <= FREE_CHAPTERS;
   const [rest, setRest] = useState<Rest | null>(free ? c : null);
@@ -24,11 +25,11 @@ export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang
   const mine = study.lessons[c.slug];
   const clear = mine?.clear ?? [];
   const pct = lessonPercent(mine);
-  const here = courseHref(lang, c.slug);
+  const here = courseHref(lang, c.slug, course);
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch(`/course/python/${c.slug}.${lang}.json`);
+      const r = await fetch(`/course/${course}/${c.slug}.${lang}.json`);
       if (!r.ok) throw new Error(String(r.status));
       const data = (await r.json()) as Rest;
       setRest(data);
@@ -36,7 +37,7 @@ export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang
     } catch {
       setFailed(true);
     }
-  }, [c.slug, lang]);
+  }, [c.slug, course, lang]);
   const uid = user?.uid;
   useEffect(() => {
     if (free || !uid) return;
@@ -66,10 +67,10 @@ export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang
 
       <section id="watch" className="lk-card lk-watch">
         <h2>{w.video}{mine?.video && <em><Tick />{w.watched}</em>}</h2>
-        {free || user ? <Video c={c} lang={lang} onSeen={() => study.learn(c.slug, { video: true })} /> : (
+        {free || user ? <Video c={c} lang={lang} course={course} seconds={seconds} onSeen={() => study.learn(c.slug, { video: true })} /> : (
           <Link className="lk-video is-locked" href={signupHref(here)} aria-label={w.gateB}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={posterOf(c.slug, lang)} alt="" width={1280} height={720} />
+            <img src={posterOf(c.slug, lang, course)} alt="" width={1280} height={720} />
             <span>{w.gateB}</span>
           </Link>
         )}
@@ -84,13 +85,15 @@ export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang
         <div className="lk-card is-like"><h2>{w.like}</h2><p>{c.like}</p></div>
       </section>
 
-      <section className="lk-card">
-        <h2>{w.syntax}</h2>
-        <CodeBox code={c.syntax.line} />
-        <dl className="lk-parts">
-          {c.syntax.parts.map((p) => <div key={p.t}><dt>{p.t}</dt><dd>{p.d}</dd></div>)}
-        </dl>
-      </section>
+      {c.syntax && (
+        <section className="lk-card">
+          <h2>{w.syntax}</h2>
+          <CodeBox code={c.syntax.line} />
+          <dl className="lk-parts">
+            {c.syntax.parts.map((p) => <div key={p.t}><dt>{p.t}</dt><dd>{p.d}</dd></div>)}
+          </dl>
+        </section>
+      )}
 
       <section className="lk-card">
         <h2>{w.map}</h2>
@@ -109,7 +112,8 @@ export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang
         <section key={s.head} className="lk-card lk-sec">
           <h3><i>{i + 1}</i>{s.head}</h3>
           <p>{s.text}</p>
-          <CodeBox code={s.code} out={s.out} label={w.output} />
+          {s.code && <CodeBox code={s.code} out={s.out} label={w.output} />}
+          {s.ex && <p className="lk-ex"><b>{w.example}</b> {s.ex}</p>}
           {open && (
             <button className={`lk-clear ${clear.includes(i) ? "is-on" : ""}`} aria-pressed={clear.includes(i)} onClick={() => study.learn(c.slug, { clear: i })}>
               <i><Tick /></i>{clear.includes(i) ? w.cleared : w.clear}
@@ -125,18 +129,24 @@ export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang
             <h2>{w.mistakes}</h2>
             {rest.mistakes.map((m) => (
               <div key={m.bad} className="lk-mistake">
-                <div className="is-wrong"><b>{w.wrong}</b><CodeBox code={m.bad} /></div>
-                <div className="is-right"><b>{w.right}</b><CodeBox code={m.good} /></div>
+                <div className="is-wrong"><b>{w.wrong}</b>{c.syntax ? <CodeBox code={m.bad} /> : <p>{m.bad}</p>}</div>
+                <div className="is-right"><b>{w.right}</b>{c.syntax ? <CodeBox code={m.good} /> : <p>{m.good}</p>}</div>
                 <p>{m.why}</p>
               </div>
             ))}
           </section>
           <section className="lk-card">
             <h2>{w.tryT}</h2>
-            <p>{w.tryP}</p>
-            <TryIt start={rest.tryit} lang={lang} />
+            {c.syntax ? <><p>{w.tryP}</p><TryIt start={rest.tryit} lang={lang} /></> : <p>{rest.tryit}</p>}
           </section>
-          <Check c={c} rest={rest} lang={lang} next={next} best={mine?.done ? mine.best ?? 0 : null} finish={(n) => study.finishChapter(c.slug, n)} />
+          {c.keys && (
+            <section className="lk-card is-keys">
+              <h2>{w.keys}</h2>
+              <ul>{c.keys.map((k) => <li key={k}><Tick />{k}</li>)}</ul>
+            </section>
+          )}
+          <button className="lk-btn is-soft lk-save" onClick={() => window.print()}>{w.save}</button>
+          <Check c={c} rest={rest} lang={lang} course={course} next={next} best={mine?.done ? mine.best ?? 0 : null} finish={(n) => study.finishChapter(c.slug, n)} />
         </>
       ) : !free && user ? (
         <section className="lk-card lk-gate" role="status">
@@ -152,14 +162,14 @@ export default function Lesson({ c, lang, prev, next }: { c: Chapter; lang: Lang
       )}
 
       <nav className="lk-nav" aria-label={w.menu}>
-        {prev ? <Link href={courseHref(lang, prev.slug)} rel="prev"><small>{w.prev}</small>{prev.title}</Link> : <span />}
-        {next ? <Link href={courseHref(lang, next.slug)} rel="next"><small>{w.nextCh}</small>{next.title}</Link> : <Link href={courseHref(lang, "certificate")}><small>{w.nextCh}</small>{w.finalT}</Link>}
+        {prev ? <Link href={courseHref(lang, prev.slug, course)} rel="prev"><small>{w.prev}</small>{prev.title}</Link> : <span />}
+        {next ? <Link href={courseHref(lang, next.slug, course)} rel="next"><small>{w.nextCh}</small>{next.title}</Link> : <Link href={courseHref(lang, "certificate", course)}><small>{w.nextCh}</small>{w.finalT}</Link>}
       </nav>
     </>
   );
 }
 
-function Video({ c, lang, onSeen }: { c: Chapter; lang: Lang; onSeen: () => void }) {
+function Video({ c, lang, course, seconds, onSeen }: { c: Chapter; lang: Lang; course: CourseId; seconds: number; onSeen: () => void }) {
   const seen = useRef(false);
   const video = useRef<HTMLVideoElement>(null);
   const [fresh, setFresh] = useState(true);
@@ -169,8 +179,8 @@ function Video({ c, lang, onSeen }: { c: Chapter; lang: Lang; onSeen: () => void
       ref={video}
       onPlay={() => setFresh(false)}
       className="lk-video"
-      src={videoOf(c.slug, lang)}
-      poster={posterOf(c.slug, lang)}
+      src={videoOf(c.slug, lang, course)}
+      poster={posterOf(c.slug, lang, course)}
       width={1280}
       height={720}
       controls={!fresh}
@@ -178,14 +188,14 @@ function Video({ c, lang, onSeen }: { c: Chapter; lang: Lang; onSeen: () => void
       preload="metadata"
       aria-label={c.title}
       onTimeUpdate={(e) => {
-        if (!seen.current && e.currentTarget.currentTime > 11) {
+        if (!seen.current && e.currentTarget.currentTime > seconds * 0.73) {
           seen.current = true;
           onSeen();
         }
       }}
     />
     {fresh && (
-      <button className="lk-play" aria-label={WORDS[lang].video} onClick={() => void video.current?.play()}>
+      <button className="lk-play" aria-label={wordsOf(lang, course).video} onClick={() => void video.current?.play()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
       </button>
     )}
@@ -193,8 +203,8 @@ function Video({ c, lang, onSeen }: { c: Chapter; lang: Lang; onSeen: () => void
   );
 }
 
-function Check({ c, rest, lang, next, best, finish }: { c: Chapter; rest: Rest; lang: Lang; next: Near; best: number | null; finish: (n: number) => void }) {
-  const w = WORDS[lang];
+function Check({ c, rest, lang, course, next, best, finish }: { c: Chapter; rest: Rest; lang: Lang; course: CourseId; next: Near; best: number | null; finish: (n: number) => void }) {
+  const w = wordsOf(lang, course);
   const [stage, setStage] = useState<"start" | "ask" | "end">("start");
   const [score, setScore] = useState(0);
   const box = useRef<HTMLElement>(null);
@@ -212,7 +222,7 @@ function Check({ c, rest, lang, next, best, finish }: { c: Chapter; rest: Rest; 
           <span className="lk-badge"><Tick /></span>
           <h2>{stage === "end" ? w.chDone : w.saved}</h2>
           <p><b>{shown} / {rest.mcq.length}</b> {w.chScore}</p>
-          <Link className="lk-btn is-big" href={courseHref(lang, next?.slug ?? "certificate")}>{next ? `${w.nextCh}: ${next.title.split(":")[0]}` : w.toFinal}</Link>
+          <Link className="lk-btn is-big" href={courseHref(lang, next?.slug ?? "certificate", course)}>{next ? `${w.nextCh}: ${next.title.split(":")[0]}` : w.toFinal}</Link>
           <button className="lk-text" onClick={() => go("ask")}>{w.redo}</button>
         </div>
       ) : (

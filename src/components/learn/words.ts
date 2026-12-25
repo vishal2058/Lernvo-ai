@@ -1,3 +1,4 @@
+import type { CourseId } from "@/lib/lesson-courses";
 import type { Lang } from "@/lib/python-course";
 
 const en = {
@@ -17,6 +18,7 @@ const en = {
   gateT: "Sign up free to open the full course", gateP: "You have seen the start of this chapter. With a free account you get the video, all the lessons, the 10 questions, and all 21 chapters.", gateB: "Create a free account", gateL: "I already have an account", gateFree: "See the free chapters", offline: "This chapter did not load. Check your internet.", retry: "Try again",
   finalT: "Final test and certificate", finalP: "21 questions, one from each chapter. Get 16 or more right to earn your certificate. You can try as many times as you like, and the questions change.", finalLock: "Finish all 21 chapters first", finalLockP: "The final test opens when every chapter is done. You still have these to finish:", finalLogin: "Log in to take the final test. Your certificate is saved to your account on this device.", finalGo: "Start the final test", passed: "You passed!", failed: "Almost there", failedP: "You need 16 right answers. Look at the chapters below again, then try once more.", tryTest: "Take the test again", score: "Your score",
   nameT: "What name should be on the certificate?", nameP: "Write it exactly as you want it printed.", nameB: "Make my certificate", download: "Download picture", print: "Print or save as PDF", certDone: "Your certificate is ready", edit: "Correct the name", waitT: "Your certificate is being checked", waitP: "You passed the final test. Lernvo AI checks every certificate. Come back to this page soon to download it.", noT: "Your certificate is not ready", noP: "Lernvo AI could not approve it yet. You can correct your name and ask again.", goneP: "This certificate was cancelled. Write to us if you think this is a mistake.", askAgain: "Ask again",
+  example: "Example", keys: "Remember this", save: "Save these notes as PDF",
   faqT: "Questions people ask", learnT: "What you will learn", menu: "All chapters",
 };
 const hi: typeof en = {
@@ -36,6 +38,33 @@ const hi: typeof en = {
   gateT: "पूरा course खोलने के लिए free sign up करें", gateP: "आपने इस chapter की शुरुआत देखी। Free account से video, सारे lessons, 10 सवाल और सभी 21 chapters खुल जाएँगे।", gateB: "Free account बनाएँ", gateL: "मेरा account पहले से है", gateFree: "Free chapters देखें", offline: "यह chapter load नहीं हुआ। अपना internet देखें।", retry: "फिर कोशिश करें",
   finalT: "Final test और certificate", finalP: "21 सवाल, हर chapter से एक। Certificate के लिए 16 या ज़्यादा सही करें। जितनी बार चाहें कोशिश करें, सवाल बदलते रहेंगे।", finalLock: "पहले सभी 21 chapters पूरे करें", finalLockP: "हर chapter पूरा होने पर final test खुलेगा। ये अभी बाकी हैं:", finalLogin: "Final test के लिए log in करें। Certificate इस device पर आपके account में रहेगा।", finalGo: "Final test शुरू करें", passed: "आप पास हो गए!", failed: "बस थोड़ा सा बाकी", failedP: "16 सही जवाब चाहिए। नीचे वाले chapters फिर से देखें, फिर एक बार और कोशिश करें।", tryTest: "Test फिर से दें", score: "आपका score",
   nameT: "Certificate पर कौन सा नाम लिखें?", nameP: "नाम वैसा ही लिखें जैसा छपना चाहिए।", nameB: "मेरा certificate बनाएँ", download: "Picture download करें", print: "Print करें या PDF बनाएँ", certDone: "आपका certificate तैयार है", edit: "नाम ठीक करें", waitT: "आपका certificate check हो रहा है", waitP: "आप final test में पास हैं। Lernvo AI हर certificate को check करता है। थोड़ी देर बाद इसी page पर आकर download करें।", noT: "आपका certificate अभी तैयार नहीं है", noP: "Lernvo AI इसे अभी approve नहीं कर पाया। नाम ठीक करके फिर से भेज सकते हैं।", goneP: "यह certificate cancel कर दिया गया है। अगर यह गलती है तो हमें लिखें।", askAgain: "फिर से भेजें",
+  example: "Example", keys: "याद रखें", save: "ये notes PDF में save करें",
   faqT: "लोग ये सवाल पूछते हैं", learnT: "आप क्या सीखेंगे", menu: "सारे chapters",
 };
+
+// What is different in AI Fundamentals: no code, 12 chapters, and a shorter final test.
+const aiEn: Partial<typeof en> = {
+  python: "AI Fundamentals",
+  h1: "Understand AI from zero, no coding needed",
+  intro: "12 short chapters. In each one you watch an animated video of 15 to 20 seconds, read simple notes, and answer 10 questions. Finish them all, pass the final test, and get your certificate from Lernvo AI.",
+  hows: [["Watch", "A short animation shows the idea: data, training, neural networks, chatbots."], ["Learn", "Simple notes with a mind map and examples from daily life."], ["Answer", "10 questions. A wrong one comes back until you get it right."]],
+  certP: "Complete all 12 chapters and get 9 of 12 right in the final test. Then download your Lernvo AI certificate with your name on it.",
+  video: "Watch the short video", steps: "Notes, step by step", mistakes: "Myth or fact?", wrong: "Myth", right: "Fact", tryT: "Try it yourself",
+  gateP: "You have seen the start of this chapter. With a free account you get the video, all the notes, the 10 questions, and all 12 chapters.",
+  finalP: "12 questions, one from each chapter. Get 9 or more right to earn your certificate. You can try as many times as you like, and the questions change.",
+  finalLock: "Finish all 12 chapters first", failedP: "You need 9 right answers. Look at the chapters below again, then try once more.",
+};
+const aiHi: Partial<typeof en> = {
+  python: "AI Fundamentals",
+  h1: "AI समझें, बिल्कुल शुरू से, बिना coding के",
+  intro: "12 छोटे chapters। हर एक में 15 से 20 सेकंड का animated video देखें, आसान notes पढ़ें, और 10 सवालों के जवाब दें। सब पूरा करें, final test पास करें, और Lernvo AI का certificate पाएँ।",
+  hows: [["देखो", "छोटा animation बात दिखाता है: data, training, neural network, chatbot।"], ["सीखो", "आसान notes, mind map और रोज़ की ज़िंदगी के examples।"], ["जवाब दो", "10 सवाल। गलत हुआ सवाल फिर आएगा, जब तक सही न हो।"]],
+  certP: "सारे 12 chapters पूरे करें और final test में 12 में से 9 सही करें। फिर अपने नाम वाला Lernvo AI certificate download करें।",
+  video: "छोटा video देखें", steps: "Notes, एक-एक करके", mistakes: "भ्रम या सच?", wrong: "भ्रम", right: "सच", tryT: "ख़ुद करके देखें",
+  gateP: "आपने इस chapter की शुरुआत देखी। Free account से video, सारे notes, 10 सवाल और सभी 12 chapters खुल जाएँगे।",
+  finalP: "12 सवाल, हर chapter से एक। Certificate के लिए 9 या ज़्यादा सही करें। जितनी बार चाहें कोशिश करें, सवाल बदलते रहेंगे।",
+  finalLock: "पहले सभी 12 chapters पूरे करें", failedP: "9 सही जवाब चाहिए। नीचे वाले chapters फिर से देखें, फिर एक बार और कोशिश करें।",
+};
 export const WORDS: Record<Lang, typeof en> = { en, hi };
+const AI: Record<Lang, typeof en> = { en: { ...en, ...aiEn }, hi: { ...hi, ...aiHi } };
+export const wordsOf = (lang: Lang, course: CourseId) => (course === "ai-fundamentals" ? AI : WORDS)[lang];

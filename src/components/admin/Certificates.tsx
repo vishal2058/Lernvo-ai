@@ -3,12 +3,12 @@
 import { useState } from "react";
 import type { User } from "firebase/auth";
 import { drawCertificate } from "@/components/learn/certificate";
-import { CHAPTERS } from "@/lib/python-course/info";
+import { chapterCount, type CourseId } from "@/lib/lesson-courses";
 import { call } from "./api";
 import { Head, howLong, Loaded, Tabs, useLoad, when } from "./parts";
 
 type Status = "waiting" | "approved" | "rejected" | "cancelled";
-export type Cert = { id: string; kind: "python" | "workshop"; name: string; title: string; college: string; date: string; score: number; status: Status; note: string; uid: string; email: string; asked: number; decided: number; chapters?: number | null; seconds?: number | null };
+export type Cert = { id: string; kind: CourseId | "workshop"; name: string; title: string; college: string; date: string; score: number; status: Status; note: string; uid: string; email: string; asked: number; decided: number; chapters?: number | null; seconds?: number | null };
 export const STATUS: Record<Status, string> = { waiting: "Waiting", approved: "Approved", rejected: "Not approved", cancelled: "Cancelled" };
 type Go = (hash: string) => void;
 
@@ -81,9 +81,9 @@ function One({ c, user, now, go, onChange }: { c: Cert; user: User; now: number;
         </div>
         <em data-is={c.status}>{STATUS[c.status]}</em>
       </header>
-      {c.kind === "python" ? (
+      {c.kind !== "workshop" ? (
         <p>
-          Test score {c.score} of {CHAPTERS}. {c.chapters === null || c.chapters === undefined ? "This student did not agree to save activity." : `${c.chapters} of ${CHAPTERS} chapters done, ${howLong(c.seconds ?? 0)} on the website.`} Asked {when(c.asked, now)}.{" "}
+          Test score {c.score} of {chapterCount(c.kind)}. {c.chapters === null || c.chapters === undefined ? "This student did not agree to save activity." : `${c.kind === "python" ? `${c.chapters} of ${chapterCount("python")} chapters done, ` : ""}${howLong(c.seconds ?? 0)} on the website.`} Asked {when(c.asked, now)}.{" "}
           {c.uid && <button className="ad-link" onClick={() => go(`students/${c.uid}`)}>See {c.email || "the student"}</button>}
         </p>
       ) : <p>Number {c.id}. Made {when(c.asked, now)}.</p>}

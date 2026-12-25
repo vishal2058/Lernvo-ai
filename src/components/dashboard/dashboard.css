@@ -111,6 +111,10 @@ html:not([data-front="day"]) .sd :is(.st-sheet, .st-quiz, .cc) { --s-green: #6ff
 .sd-bar i { display: block; height: 100%; border-radius: inherit; background: var(--btn); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
 
 /* The next step */
+.sd-course.is-running { grid-column: span 2; min-height: 0; }
+.sd-pick { display: inline-flex; gap: 4px; margin-bottom: 18px; padding: 4px; border-radius: 24px; background: var(--in); border: 1px solid var(--in-edge); }
+.sd-pick button { min-height: 40px; padding: 0 17px; border-radius: 20px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.sd .sd-pick [aria-pressed="true"] { color: var(--accink); background: var(--btn); }
 .sd-next { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px 44px; align-items: center; padding: 36px 38px 28px; border-radius: 32px; }
 .sd-hello { font-size: 18px; }
 .sd-next h1 { margin: 6px 0 8px; font-family: var(--wk-serif), Georgia, serif; font-weight: 600; font-size: clamp(38px, 4.8vw, 62px); line-height: 1.04; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -133,7 +137,7 @@ html[data-front="day"] .sd-do i { border-color: rgba(40, 90, 200, .35); }
 .sd-track { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid var(--in-edge); }
 .sd-track p { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
 .sd-track strong { margin-left: auto; font-size: 20px; }
-.sd-track > div { display: grid; grid-template-columns: repeat(21, 1fr); gap: 5px; }
+.sd-track > div { display: grid; gap: 5px; }
 .sd-track i { height: 12px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .sd-track i b { display: block; height: 100%; background: var(--btn); }
 
@@ -164,7 +168,7 @@ html[data-front="day"] .sd-do i { border-color: rgba(40, 90, 200, .35); }
 .sd-after small { display: block; margin-top: 3px; line-height: 1.4; }
 
 /* Courses on the first screen */
-.sd-courses { display: grid; grid-template-columns: 1.45fr repeat(4, 1fr); gap: 14px; }
+.sd-courses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .sd-course { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; min-height: 176px; padding: 18px; transition: transform .2s; }
 .sd-course > b { margin-top: 12px; font-size: 17px; line-height: 1.2; }
 .sd-course > small { margin: 3px 0 12px; }
@@ -176,7 +180,7 @@ html[data-front="day"] .sd-do i { border-color: rgba(40, 90, 200, .35); }
 .sd .cc-mark b { color: #1757d8; }
 .sd .cc-card { background: var(--in); border-color: var(--in-edge); }
 .sd .cc-search input::placeholder { opacity: .85; }
-.sd-path ol { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.sd-path ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
 .sd-path a { display: grid; align-content: start; justify-items: start; gap: 2px; height: 100%; padding: 14px; border-radius: 16px; background: var(--in); border: 1px solid var(--in-edge); transition: border-color .15s; }
 .sd-path a:hover { border-color: var(--acc); }
 .sd-path i { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 10px; border-radius: 50%; font-weight: 700; color: var(--ink); background: var(--track); }
@@ -246,9 +250,7 @@ html[data-front="day"] .sd-do i { border-color: rgba(40, 90, 200, .35); }
   .sd .sd-tabs a.is-on { color: var(--accink); background: var(--btn); }
   .sd-main { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
   .sd-timer { bottom: calc(92px + env(safe-area-inset-bottom)); }
-  .sd-courses { grid-template-columns: repeat(4, 1fr); }
-  .sd-course.is-running { grid-column: 1 / -1; min-height: 0; }
-  .sd-path ol { grid-template-columns: repeat(3, 1fr); }
+  .sd-path ol { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 859.98px) {
   .sd-two, .sd-level { grid-template-columns: minmax(0, 1fr); }

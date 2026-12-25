@@ -39,9 +39,9 @@ export const viewport: Viewport = { themeColor: "#0c1523" };
 
 /** Workshops are on this page. Python needs a student account. */
 function SkillLink({ skill, children }: { skill: { link: string }; children: ReactNode }) {
-  if (skill.link === "/courses/python")
+  if (skill.link === "/courses/python" || skill.link === "/courses/ai-fundamentals")
     return (
-      <CourseLink href={skill.link} className="wk-card">
+      <CourseLink href={skill.link} to={skill.link} className="wk-card">
         {children}
       </CourseLink>
     );
@@ -154,7 +154,7 @@ export default async function Home() {
               <ol>
                 <li>Make a free account</li>
                 <li>Follow the next step on your dashboard</li>
-                <li>Finish Python and get your certificate</li>
+                <li>Finish a course and get your certificate</li>
               </ol>
               <CourseLink href="/courses/python" to="/dashboard" className="wk-btn full">
                 Start Learning Free <Ico name="arrow" />
@@ -283,7 +283,7 @@ export default async function Home() {
             </h2>
             <p className="wk-about">
               Lernvo AI, also written LernvoAI, is an AI education company in Pune, India. We teach hands-on AI workshops inside colleges, train company teams, and run a free{" "}
-              <Link href="/courses/python">Python course</Link> in Hindi and English. <Link href="/about">More about Lernvo AI</Link>
+              <Link href="/courses/python">Python course</Link> and a free <Link href="/courses/ai-fundamentals">AI Fundamentals course</Link> in Hindi and English. <Link href="/about">More about Lernvo AI</Link>
             </p>
           </div>
         </section>

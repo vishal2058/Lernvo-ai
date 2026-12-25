@@ -45,14 +45,14 @@ export function when(t: number, now: number) {
 
 const NAMES: Record<string, string> = {
   "/": "Front page", "/workshops": "Explore Workshops", "/courses": "All courses", "/courses/python": "Python course", "/hi/courses/python": "Python course, Hindi", "/dashboard": "Student dashboard", "/login": "Login",
-  "/courses/python/certificate": "Final test", "/hi/courses/python/certificate": "Final test, Hindi", "/play": "Games", "/play/hackers": "Python game", "/play/sniper": "Sniper game", "/blog": "Blog", "/colleges": "Colleges", "/verify": "Check a certificate", "/privacy": "Privacy", "/other": "Another page",
+  "/courses/python/certificate": "Final test", "/hi/courses/python/certificate": "Final test, Hindi", "/courses/ai-fundamentals": "AI Fundamentals", "/hi/courses/ai-fundamentals": "AI Fundamentals, Hindi", "/courses/ai-fundamentals/certificate": "AI final test", "/hi/courses/ai-fundamentals/certificate": "AI final test, Hindi", "/play": "Games", "/play/hackers": "Python game", "/play/sniper": "Sniper game", "/blog": "Blog", "/colleges": "Colleges", "/verify": "Check a certificate", "/privacy": "Privacy", "/other": "Another page",
 };
 /** A page address in plain words. */
 export function pageName(path: string) {
   if (NAMES[path]) return NAMES[path];
   const last = path.split("/").pop()!.replace(/-/g, " ");
   const nice = last.charAt(0).toUpperCase() + last.slice(1);
-  return path.includes("/courses/python/") ? `Python: ${nice}` : path.startsWith("/blog/") ? `Blog: ${nice}` : nice;
+  return path.includes("/courses/python/") ? `Python: ${nice}` : path.includes("/courses/ai-fundamentals/") ? `AI Fundamentals: ${nice}` : path.startsWith("/blog/") ? `Blog: ${nice}` : nice;
 }
 
 /** Loads one private list and can load it again. */

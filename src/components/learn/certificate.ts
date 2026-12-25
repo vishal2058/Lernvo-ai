@@ -1,4 +1,4 @@
-import { CHAPTERS } from "@/lib/python-course/info";
+import { chapterCount, courseOfNumber, LESSONS, type CourseId } from "@/lib/lesson-courses";
 
 const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => {
   const i = new Image();
@@ -7,7 +7,7 @@ const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => {
   i.src = src;
 });
 
-/** What is printed. `title` and `college` are for workshops; without them it is the Python course. */
+/** What is printed. `title` and `college` are for workshops; without them the number says which course it is. */
 export type Printed = { id: string; name: string; date: string; score: number; title?: string; college?: string };
 
 /** Draws the certificate, A4 on its side, and gives back a PNG address. */
@@ -64,14 +64,16 @@ export async function drawCertificate(c: Printed) {
   g.fillStyle = "#c9a24a";
   g.fillRect(W / 2 - 480, 708, 960, 3);
   const workshop = c.id.startsWith("LA-WS-");
+  const course = courseOfNumber(c.id);
+  const parts = chapterCount(course);
   text(workshop ? "for taking part in the workshop" : "for successfully completing the", 786, `400 38px ${sans}`, "#47527a");
   let big = 70;
-  const title = workshop ? c.title! : "Python Programming Course";
+  const title = workshop ? c.title! : LESSONS[course].title;
   do g.font = `700 ${(big -= 4)}px ${sans}`;
   while (g.measureText(title).width > 1500 && big > 34);
   text(title, 872, g.font, "#0b1437");
   if (workshop) text(c.college ? `at ${c.college}` : "taught by Lernvo AI", 940, `400 34px ${sans}`, "#47527a");
-  else text(`${CHAPTERS} chapters, ${CHAPTERS * 10} practice questions, and a final test score of ${c.score} out of ${CHAPTERS}`, 940, `400 34px ${sans}`, "#47527a");
+  else text(`${parts} chapters, ${parts * 10} practice questions, and a final test score of ${c.score} out of ${parts}`, 940, `400 34px ${sans}`, "#47527a");
 
   const day = new Date(c.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
   for (const [x, top, sub] of [[470, day, "Date"], [W - 470, "Lernvo AI", "Issued by, lernvoai.com"]] as const) {
@@ -93,14 +95,14 @@ export async function drawCertificate(c: Printed) {
   g.beginPath();
   g.arc(sx, sy, 84, 0, 7);
   g.fill();
-  const py = await load(workshop ? "/logo-mark.png" : "/courses/python.svg");
+  const py = await load(workshop ? "/logo-mark.png" : LESSONS[course].logo);
   const ph = (96 * py.height) / py.width || 96;
   g.drawImage(py, sx - 48, sy - ph / 2, 96, ph);
   text(`Certificate number ${c.id}. Check it at lernvoai.com/verify`, 1310, `400 26px ${sans}`, "#6b7699");
   return el.toDataURL("image/png");
 }
-export function certificateId(uid: string) {
+export function certificateId(uid: string, course: CourseId) {
   let h = 2166136261;
-  for (const ch of `${uid}python`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return `LA-PY-${(h >>> 0).toString(36).toUpperCase().padStart(7, "0")}`;
+  for (const ch of `${uid}${course}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return `LA-${LESSONS[course].mark}-${(h >>> 0).toString(36).toUpperCase().padStart(7, "0")}`;
 }

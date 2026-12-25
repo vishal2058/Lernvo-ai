@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import type { CourseId } from "@/lib/lesson-courses";
 import type { ChapterInfo } from "./nextStep";
 import StudentDashboard from "./StudentDashboard";
 
 /** Shows the dashboard to signed-in students and sends everyone else to the login page. */
-export default function DashboardGate({ chapters }: { chapters: ChapterInfo[] }) {
+export default function DashboardGate({ chapters }: { chapters: Record<CourseId, ChapterInfo[]> }) {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const [admin, setAdmin] = useState(false);

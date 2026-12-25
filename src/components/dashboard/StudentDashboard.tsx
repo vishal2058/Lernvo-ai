@@ -10,15 +10,16 @@ import Practice from "@/components/study/Practice";
 import Sheet from "@/components/study/Sheet";
 import { statusText, type Course } from "@/lib/courses";
 import { AI_TOPICS, PYTHON_TOPICS, QUESTIONS, TOPICS, type Topic } from "@/lib/pythonQuiz";
-import { CHAPTERS, courseHref, posterOf } from "@/lib/python-course/info";
-import { adoptGuest, chaptersDone, focusTotal, GOALS, levelOf, streakOf, todayOf, useStudy, weekOf, XP, type StudyApi } from "@/lib/study";
+import { chapterCount, COURSE_IDS, isLessonCourse, LESSONS, type CourseId } from "@/lib/lesson-courses";
+import { courseHref, posterOf } from "@/lib/python-course/info";
+import { adoptGuest, certOf, chaptersDone, coursePercent, focusTotal, GOALS, levelOf, streakOf, todayOf, useStudy, weekOf, XP, type StudyApi } from "@/lib/study";
 import { LOBBY, OLD_VIEWS, PATH, TOOL_NAMES, TRENDING, VIEWS, type Tool, type View } from "./data";
 import { Icon } from "./icons";
 import { nextStep, type ChapterInfo, type NextStep } from "./nextStep";
 import { useFocusTimer, type FocusTimer } from "./useFocusTimer";
 import "./dashboard.css";
 
-type Props = { uid: string; name: string; email?: string; photo?: string | null; admin?: boolean; chapters: ChapterInfo[]; onLogout: () => void };
+type Props = { uid: string; name: string; email?: string; photo?: string | null; admin?: boolean; chapters: Record<CourseId, ChapterInfo[]>; onLogout: () => void };
 
 const PREFIX = "#view-";
 const onHash = (cb: () => void) => {
@@ -84,7 +85,8 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
   const [tool, setTool] = useState<Tool | null>(null);
   const [topic, setTopic] = useState<Topic>();
   const top = useRef<HTMLElement>(null);
-  const next = nextStep(study, chapters);
+  const course = isLessonCourse(study.course) ? study.course : "python";
+  const next = nextStep(study, course, chapters[course]);
 
   const timer = useFocusTimer((minutes) => {
     study.addFocus(minutes);
@@ -204,12 +206,12 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
       </header>
 
       <main className="sd-main" key={view}>
-        {view === "home" && <Home name={name} study={study} next={next} />}
+        {view === "home" && <Home name={name} study={study} next={next} course={course} />}
         {view === "catalog" && (
           <>
             <h1 className="sd-h1">Courses</h1>
             <Path />
-            <Panel title="All courses" action={<span className="sd-side">Python is open now. The others open one by one.</span>}>
+            <Panel title="All courses" action={<span className="sd-side">Python and AI Fundamentals are open now.</span>}>
               <CourseCatalog study={study} onPractice={() => practise()} />
             </Panel>
           </>
@@ -252,7 +254,7 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
             </div>
           </>
         )}
-        {view === "progress" && <Progress study={study} next={next} onPractise={practise} />}
+        {view === "progress" && <Progress study={study} next={next} course={course} onPractise={practise} />}
       </main>
 
       <nav className="sd-tabs" aria-label="Dashboard">{links}</nav>
@@ -292,11 +294,16 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
   );
 }
 
-function Home({ name, study, next }: { name: string; study: StudyApi; next: NextStep }) {
+function Home({ name, study, next, course }: { name: string; study: StudyApi; next: NextStep; course: CourseId }) {
   return (
     <>
       <section className="sd-glass sd-next" aria-labelledby="next-title">
         <div className="sd-next-copy">
+          <div className="sd-pick" role="group" aria-label="Course">
+            {COURSE_IDS.map((id) => (
+              <button key={id} aria-pressed={id === course} onClick={() => study.openCourse(id)}>{LESSONS[id].name}</button>
+            ))}
+          </div>
           <p className="sd-hello">{greeting()}, {name}. Your next step:</p>
           <h1 id="next-title">{next.title}</h1>
           <p className="sd-goal">{next.goal}</p>
@@ -320,8 +327,8 @@ function Home({ name, study, next }: { name: string; study: StudyApi; next: Next
           <span><Icon name="play" /></span>
         </Link>
         <div className="sd-track">
-          <p><b>Python course</b> <span>{next.kicker}</span> <strong>{next.course}%</strong></p>
-          <div role="progressbar" aria-label="Python course" aria-valuenow={next.course} aria-valuemin={0} aria-valuemax={100}>
+          <p><b>{LESSONS[course].name}</b> <span>{next.kicker}</span> <strong>{next.percent}%</strong></p>
+          <div role="progressbar" aria-label={LESSONS[course].name} aria-valuenow={next.percent} aria-valuemin={0} aria-valuemax={100} style={{ gridTemplateColumns: `repeat(${next.all.length}, 1fr)` }}>
             {next.all.map((p, i) => <i key={i}><b style={{ width: `${p}%` }} /></i>)}
           </div>
         </div>
@@ -338,14 +345,14 @@ function Home({ name, study, next }: { name: string; study: StudyApi; next: Next
         <section>
           <div className="sd-head">
             <h2>Up next for you</h2>
-            <Link href={courseHref("en")} className="sd-link">See all {CHAPTERS} chapters</Link>
+            <Link href={courseHref("en", "", course)} className="sd-link">See all {chapterCount(course)} chapters</Link>
           </div>
           <ul className="sd-after">
             {next.after.map((c) => (
               <li key={c.slug}>
-                <Link href={courseHref("en", c.slug)} className="sd-glass">
+                <Link href={courseHref("en", c.slug, course)} className="sd-glass">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={posterOf(c.slug, "en")} alt="" width={1280} height={720} loading="lazy" />
+                  <img src={posterOf(c.slug, "en", course)} alt="" width={1280} height={720} loading="lazy" />
                   <span><b>{c.title}</b><small>Chapter {c.n}. {c.goal}</small></span>
                 </Link>
               </li>
@@ -354,17 +361,16 @@ function Home({ name, study, next }: { name: string; study: StudyApi; next: Next
         </section>
       )}
 
-      <MyCourses study={study} next={next} />
+      <MyCourses study={study} />
     </>
   );
 }
 
-/** Python with its progress, then the courses the learner saved, then the trending ones. */
-function MyCourses({ study, next }: { study: StudyApi; next: NextStep }) {
+/** The open courses with their progress, then the courses the learner saved, then the trending ones. */
+function MyCourses({ study }: { study: StudyApi }) {
   const { courseById } = useSite();
   const [open, setOpen] = useState<string | null>(null);
-  const python = courseById("python");
-  const ids = [...new Set([...study.saved, ...TRENDING])].filter((id) => id !== "python");
+  const ids = [...new Set([...study.saved, ...TRENDING])].filter((id) => !isLessonCourse(id));
   const list = ids.map(courseById).filter((c): c is Course => !!c).slice(0, 4);
   const picked = open ? courseById(open) : undefined;
   return (
@@ -374,14 +380,19 @@ function MyCourses({ study, next }: { study: StudyApi; next: NextStep }) {
         <a href={`${PREFIX}catalog`} className="sd-link">See all courses</a>
       </div>
       <div className="sd-courses cc">
-        {python && (
-          <Link href={next.href} className="sd-glass sd-course is-running">
-            <CourseMark course={python} />
-            <b>{python.name}</b>
-            <small>{chaptersDone(study.lessons)} of {CHAPTERS} chapters done</small>
-            <Bar value={next.course} label="Python progress" />
-          </Link>
-        )}
+        {COURSE_IDS.map((id) => {
+          const c = courseById(id);
+          return (
+            c && (
+              <Link key={id} href={courseHref("en", "", id)} className="sd-glass sd-course is-running">
+                <CourseMark course={c} />
+                <b>{c.name}</b>
+                <small>{chaptersDone(study.lessons, id)} of {chapterCount(id)} chapters done</small>
+                <Bar value={coursePercent(study.lessons, id)} label={`${c.name} progress`} />
+              </Link>
+            )
+          );
+        })}
         {list.map((c) => (
           <article key={c.id} className="sd-glass">
             <button className="sd-course" onClick={() => setOpen(c.id)}>
@@ -464,10 +475,11 @@ function Path() {
   );
 }
 
-function Progress({ study, next, onPractise }: { study: StudyApi; next: NextStep; onPractise: (t: Topic) => void }) {
+function Progress({ study, next, course, onPractise }: { study: StudyApi; next: NextStep; course: CourseId; onPractise: (t: Topic) => void }) {
   const { level, into } = levelOf(study.xp);
+  const cert = certOf(study, course);
   const stats = [
-    [chaptersDone(study.lessons), "Chapters done"],
+    [COURSE_IDS.reduce((n, id) => n + chaptersDone(study.lessons, id), 0), "Chapters done"],
     [study.solved.length, "Questions solved"],
     [focusTotal(study.log), "Focus minutes"],
     [streakOf(study.log), "Day streak"],
@@ -511,11 +523,11 @@ function Progress({ study, next, onPractise }: { study: StudyApi; next: NextStep
           <div className="sd-paper" aria-hidden="true">
             <b>Lernvo AI</b>
             <span>Certificate of Completion</span>
-            <strong>{study.cert?.name ?? "Your name here"}</strong>
-            <small>Python</small>
+            <strong>{cert?.name ?? "Your name here"}</strong>
+            <small>{LESSONS[course].name}</small>
           </div>
-          <p>{study.cert ? "You finished the Python course." : `Finish the Python course to earn it. You are at ${next.course}%.`}</p>
-          <Link href={next.href} className="sd-primary">{study.cert ? "Open my certificate" : next.button}</Link>
+          <p>{cert ? `You finished the ${LESSONS[course].name} course.` : `Finish the ${LESSONS[course].name} course to earn it. You are at ${next.percent}%.`}</p>
+          <Link href={next.href} className="sd-primary">{cert ? "Open my certificate" : next.button}</Link>
         </Panel>
       </div>
     </>

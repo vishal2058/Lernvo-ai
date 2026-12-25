@@ -407,7 +407,7 @@ export function CtaSection() {
 export async function Footer() {
   const isOpen = openWith((await getContent()).forBrowser);
   const cols: [string, [string, string][]][] = [
-    ["Programs", [["All courses", "/courses"], ["Python", "/courses/python"], ["Machine Learning", "/courses/machine-learning"], ["Generative AI", "/courses/generative-ai"], ["Agentic AI", "/courses/ai-agents"], ["Quantum AI", "/courses/quantum-ai"]]],
+    ["Programs", [["All courses", "/courses"], ["Python", "/courses/python"], ["AI Fundamentals", "/courses/ai-fundamentals"], ["Machine Learning", "/courses/machine-learning"], ["Generative AI", "/courses/generative-ai"], ["Agentic AI", "/courses/ai-agents"], ["Quantum AI", "/courses/quantum-ai"]]],
     ["Platform", [["AI Workshops", "/workshops"], ["Free Python lessons", "/courses/python"], ["Arcade", "/play"], ["Dashboard", "/dashboard"]]],
     ["Company", [["For Colleges", "/#colleges"], ["For Companies", "/#companies"], ["Privacy", "/privacy"], ["FAQ", "/#questions"]]],
   ];

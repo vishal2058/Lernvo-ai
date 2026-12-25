@@ -5,6 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
 import { Icon } from "@/components/home/Icons";
 import { inGoogle, statusText, type Course } from "@/lib/courses";
+import { isLessonCourse } from "@/lib/lesson-courses";
 import { getContent, type CourseBody } from "@/lib/content";
 import Rich from "@/components/Rich";
 import { breadcrumbs, courseDescription as autoText, faqPage, OG_IMAGE, ORG_ID } from "@/lib/schema";
@@ -14,8 +15,8 @@ import { SITE_URL } from "@/lib/site";
 export const instant = false;
 export async function generateStaticParams() {
   const { COURSES } = await getContent();
-  // Python has its own pages in ../python
-  return COURSES.filter((c) => c.id !== "python").map((c) => ({ id: c.id }));
+  // Courses with lessons have their own pages, such as ../python
+  return COURSES.filter((c) => !isLessonCourse(c.id)).map((c) => ({ id: c.id }));
 }
 
 const describe = (c: Course, body?: CourseBody) => body?.summary || autoText(c);

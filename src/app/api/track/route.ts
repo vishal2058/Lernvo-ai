@@ -1,9 +1,10 @@
 import sitemap from "@/app/sitemap";
 import { answer, fromElsewhere, isAdminEmail, whoIs } from "@/lib/admin/auth";
+import { COURSE_IDS } from "@/lib/lesson-courses";
 import { hasStorage, indiaDay, save, StorageError, text, type Write } from "@/lib/server/firebase";
 
 // Only real pages and well-known places are counted by name, so nobody can fill the counters with nonsense.
-const pages = async () => new Set(["/", "/login", "/dashboard", "/privacy", "/verify", "/blog", "/colleges", "/courses/python/certificate", "/hi/courses/python/certificate", ...(await sitemap()).map((p) => new URL(p.url).pathname)]);
+const pages = async () => new Set(["/", "/login", "/dashboard", "/privacy", "/verify", "/blog", "/colleges", ...COURSE_IDS.flatMap((c) => [`/courses/${c}/certificate`, `/hi/courses/${c}/certificate`]), ...(await sitemap()).map((p) => new URL(p.url).pathname)]);
 const PLACES: [RegExp, string][] = [[/(^|\.)google\./, "Google"], [/(^|\.)bing\.com$/, "Bing"], [/(^|\.)(facebook|fb)\.com$/, "Facebook"], [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)(linkedin\.com|lnkd\.in)$/, "LinkedIn"], [/whatsapp|(^|\.)wa\.me$/, "WhatsApp"], [/youtu/, "YouTube"], [/(^|\.)(t\.co|x\.com|twitter\.com)$/, "X"], [/chatgpt|openai|claude|perplexity|gemini/, "AI assistant"]];
 
 const whole = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : 0);

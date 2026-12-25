@@ -33,6 +33,11 @@
       "link": "/courses/python"
     },
     {
+      "icon": "cap",
+      "name": "AI Fundamentals",
+      "link": "/courses/ai-fundamentals"
+    },
+    {
       "icon": "layers",
       "name": "Data Science",
       "link": "/courses/data-science"
@@ -56,11 +61,6 @@
       "icon": "agent",
       "name": "Agentic AI",
       "link": "/courses/ai-agents"
-    },
-    {
-      "icon": "prompt",
-      "name": "MCP & AI Tools",
-      "link": "/courses/mcp-and-ai-tools"
     },
     {
       "icon": "network",
@@ -96,7 +96,7 @@
   },
   "courses": {
     "title": "Learn Python, then AI",
-    "text": "Your dashboard shows one next step at a time. Python is open now, free, in English and Hindi. The AI courses open after it."
+    "text": "Your dashboard shows one next step at a time. Python and AI Fundamentals are open now, free, in English and Hindi. More AI courses open after them."
   },
   "workshops": {
     "title": "Explore AI Workshops for",

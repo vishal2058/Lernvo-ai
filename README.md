@@ -109,3 +109,11 @@ Pushes to `main` deploy automatically once the repo is imported into Vercel.
 - Text and questions: `scripts/course/ch*.py`. After a change run `python3 scripts/course/build.py`. It runs every example and every "what does this print" question in real Python and stops if an answer is wrong.
 - Videos: `scripts/course/voice.py` speaks the text and `scripts/course/film.mjs` films `stage.html` into `public/course/python/video`.
 - Progress and the certificate are kept in the learner's browser, separately for each account (`src/lib/study.ts`).
+
+## AI Fundamentals course
+
+`/courses/ai-fundamentals` (English) and `/hi/courses/ai-fundamentals` (Hindi): 12 chapters, each with an animated video of 15 to 20 seconds, notes, a mind map and 10 questions, then a final test (9 of 12) and a certificate.
+
+- Text and questions: `scripts/ai-course/ch*.py`. After a change run `python3 scripts/ai-course/build.py`.
+- Videos: `scripts/ai-course/voice.py` speaks the text, `stage.html` holds the animations, and `film.mjs` films them into `public/course/ai-fundamentals/video`.
+- `src/lib/lesson-courses.ts` lists every course that has lessons. Pages, progress, tests, certificates and the dashboard read from it.
