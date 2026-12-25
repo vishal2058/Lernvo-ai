@@ -10,7 +10,7 @@ const MY_COURSES = "/dashboard#view-catalog";
 
 /**
  * A link that needs a student account. Without a login it opens the login page first,
- * and after the login the student lands on the course list in the dashboard.
+ * and after the login the student lands on `to`.
  * The normal address stays in the link, so search engines still find the course page.
  */
 export default function CourseLink({ href, to = MY_COURSES, className, label, children }: { href: string; /** Where a logged-in student goes. */ to?: string; className?: string; label?: string; children: ReactNode }) {
@@ -25,7 +25,7 @@ export default function CourseLink({ href, to = MY_COURSES, className, label, ch
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        router.push(user ? to : `/login?next=${encodeURIComponent(MY_COURSES)}`);
+        router.push(user ? to : `/login?next=${encodeURIComponent(to)}`);
       }}
     >
       {children}

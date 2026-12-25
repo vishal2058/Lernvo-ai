@@ -60,9 +60,11 @@ export function CourseSheet({ course, study, onClose, onPractice }: { course: Co
 
 export default function CourseCatalog({ study, onPractice }: { study: StudyApi; onPractice?: () => void }) {
   const { COURSES, COURSE_GROUPS, courseById } = useSite();
-  const [group, setGroup] = useState(COURSE_GROUPS[0]);
+  const [group, setGroup] = useState("All");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  // A saved course can leave the list later, so count only the ones that are still here.
+  const saved = COURSES.filter((c) => study.saved.includes(c.id)).length;
   const q = query.trim().toLowerCase();
   const list = q
     ? COURSES.filter((c) => `${c.name} ${c.group} ${c.topics.join(" ")}`.toLowerCase().includes(q))
@@ -77,10 +79,10 @@ export default function CourseCatalog({ study, onPractice }: { study: StudyApi; 
     <div className="cc">
       <label className="cc-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4.5 4.5" /></svg>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${COURSES.length} courses`} aria-label="Search courses" />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={"Search courses"} aria-label="Search courses" />
       </label>
       <div className="cc-chips" role="group" aria-label="Course type">
-        {[...COURSE_GROUPS, "All", "Saved"].map((g) => (
+        {["All", ...COURSE_GROUPS, "Saved"].map((g) => (
           <button
             key={g}
             aria-pressed={!q && g === group}
@@ -93,7 +95,7 @@ export default function CourseCatalog({ study, onPractice }: { study: StudyApi; 
             }}
           >
             {g}
-            {g === "Saved" && study.saved.length > 0 && <span>{study.saved.length}</span>}
+            {g === "Saved" && saved > 0 && <span>{saved}</span>}
           </button>
         ))}
       </div>

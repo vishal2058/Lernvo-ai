@@ -28,34 +28,44 @@
   ],
   "skills": [
     {
-      "icon": "agent",
-      "name": "Agentic AI",
-      "link": "#agentic-ai"
+      "icon": "python",
+      "name": "Python",
+      "link": "/courses/python"
     },
     {
-      "icon": "spark",
-      "name": "Generative AI",
-      "link": "#generative-ai"
+      "icon": "layers",
+      "name": "Data Science",
+      "link": "/courses/data-science"
     },
     {
-      "icon": "network",
-      "name": "Neural Networks",
-      "link": "#neural-networks"
+      "icon": "briefcase",
+      "name": "Power BI",
+      "link": "/courses/power-bi"
     },
     {
       "icon": "chip",
       "name": "Machine Learning",
-      "link": "#machine-learning"
+      "link": "/courses/machine-learning"
+    },
+    {
+      "icon": "spark",
+      "name": "Generative AI",
+      "link": "/courses/generative-ai"
+    },
+    {
+      "icon": "agent",
+      "name": "Agentic AI",
+      "link": "/courses/ai-agents"
     },
     {
       "icon": "prompt",
-      "name": "Prompt Engineering",
-      "link": "/courses/prompt-engineering"
+      "name": "MCP & AI Tools",
+      "link": "/courses/mcp-and-ai-tools"
     },
     {
-      "icon": "python",
-      "name": "Python for AI",
-      "link": "/courses/python"
+      "icon": "network",
+      "name": "Quantum AI",
+      "link": "/courses/quantum-ai"
     }
   ],
   "why": {
@@ -85,8 +95,8 @@
     ]
   },
   "courses": {
-    "title": "Explore Our Courses",
-    "text": "Log in to your student dashboard to see all the courses. Python is open now, in English and Hindi."
+    "title": "Learn Python, then AI",
+    "text": "Your dashboard shows one next step at a time. Python is open now, free, in English and Hindi. The AI courses open after it."
   },
   "workshops": {
     "title": "Explore AI Workshops for",

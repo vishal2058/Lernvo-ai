@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import type { ChapterInfo } from "./nextStep";
 import StudentDashboard from "./StudentDashboard";
 
 /** Shows the dashboard to signed-in students and sends everyone else to the login page. */
-export default function DashboardGate() {
+export default function DashboardGate({ chapters }: { chapters: ChapterInfo[] }) {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const [admin, setAdmin] = useState(false);
@@ -31,7 +32,7 @@ export default function DashboardGate() {
 
   if (loading || !user) {
     return (
-      <main className="flex min-h-dvh flex-1 items-center justify-center bg-[#f7faff]">
+      <main className="flex min-h-dvh flex-1 items-center justify-center bg-[#0c1523] [html[data-front=day]_&]:bg-[#dfe9ff]">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-200 border-t-[#1264f0]" />
       </main>
     );
@@ -46,6 +47,7 @@ export default function DashboardGate() {
       email={user.email ?? undefined}
       photo={user.photoURL}
       admin={admin}
+      chapters={chapters}
       onLogout={async () => {
         await logout();
         router.replace("/");

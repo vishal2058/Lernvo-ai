@@ -64,8 +64,9 @@ public/
 
 ## Courses and learner progress
 
-- `src/lib/courses.ts`: every course, its topics and status. Add or open a course here; the home page, dashboard and search update by themselves.
-- `src/lib/pythonQuiz.ts`: Python practice questions.
+- `content/courses.json`: the starting course list (17 courses). Once Courses are published from the admin panel, change them there.
+- `src/lib/pythonQuiz.ts`: practice questions for Python, AI, data and quantum.
+- `src/components/dashboard/nextStep.ts`: decides the next step a student sees. `data.ts` beside it holds the menu, the recommended order and the trending courses.
 - `src/lib/study.ts`: saved courses, XP, streak, focus time, tasks and notes. Kept in the browser, separately for each account.
 
 ## Lernvo Arcade

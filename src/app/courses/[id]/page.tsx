@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
 import { Icon } from "@/components/home/Icons";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: titleFor(c),
     description,
-    keywords: [`${c.name} course`, `learn ${c.name}`, `${c.name} online course`, `${c.name} tutorial`, `${c.name} for beginners`, `${c.group} course`, "Lernvo AI"],
+    keywords: [`${c.name} course`, `learn ${c.name}`, `${c.name} online course`, `${c.name} tutorial`, `${c.name} for beginners`, "Lernvo AI"],
     alternates: { canonical: `/courses/${c.id}` },
     // Back in Google by itself when the course is set to open in the admin panel.
     ...(inGoogle(c) ? {} : { robots: { index: false, follow: true } }),
@@ -78,7 +78,8 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   const { COURSES, courseById, courseBody, organization } = await getContent();
   const { id } = await params;
   const c = courseById(id);
-  if (!c) notFound();
+  // A course that is no longer offered: old links and saved lists go to the course list.
+  if (!c) redirect("/courses");
   const faqs = faqsFor(c);
   const modules = courseBody(c.id)?.modules ?? [];
   const related = COURSES.filter((x) => x.group === c.group && x.id !== c.id).slice(0, 8);
@@ -135,7 +136,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         </div>
         <p className="hp-rise mt-5 max-w-3xl text-[17px] leading-relaxed text-[#4a5578] [animation-delay:0.2s] sm:text-lg">
           {describe(c, courseBody(c.id))} Built for college students, freshers and working professionals who want job-ready{" "}
-          {c.group === "Languages" ? "programming" : c.group} skills.
+          {c.group === "Start Here" ? "AI" : c.group} skills.
         </p>
         <div className="hp-rise mt-6 flex flex-col gap-3 [animation-delay:0.3s] sm:flex-row">
           {modules.length > 0 && (
@@ -240,7 +241,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
 
       {related.length > 0 && (
         <section className="mx-auto max-w-[1100px] px-5 pb-16 pt-8 sm:px-10">
-          <h2 className="text-2xl font-extrabold">More {c.group} courses</h2>
+          <h2 className="text-2xl font-extrabold">{c.group === "Start Here" ? "More courses to start with" : `More ${c.group} courses`}</h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((r) => (
               <Link key={r.id} href={`/courses/${r.id}`} className="hp-tile flex items-center gap-3 rounded-[18px] bg-white p-4 ring-1 ring-[#e7edf8]">

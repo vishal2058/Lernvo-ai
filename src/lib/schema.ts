@@ -38,8 +38,8 @@ export const website = {
 };
 
 export function courseDescription(c: Course) {
-  const kind = c.group === "Languages" ? "programming language" : c.group;
-  return `Learn ${c.name} online with Lernvo AI. This ${c.level.toLowerCase()} ${kind} course covers ${c.topics
+  const kind = c.group === "Start Here" ? "" : `${c.group} `;
+  return `Learn ${c.name} online with Lernvo AI. This ${c.level.toLowerCase()} ${kind}course covers ${c.topics
     .map((t) => t.toLowerCase())
     .join(", ")}, with hands-on practice, real projects and a personal AI tutor.`;
 }

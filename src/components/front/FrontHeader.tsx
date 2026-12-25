@@ -4,13 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { setPref } from "@/components/home/prefs";
-import CourseLink from "./CourseLink";
 import { Ico, type IconName } from "./Icons";
 
 const NAV: [string, string, IconName][] = [
   ["Home", "/", "home"],
   ["Workshops", "/workshops", "layers"],
-  ["AI Skills", "/#skills", "spark"],
+  ["Courses", "/courses", "play"],
   ["For Colleges", "#colleges", "cap"],
   ["For Companies", "#companies", "building"],
 ];
@@ -123,9 +122,6 @@ export default function FrontHeader({ at, form, blog }: { at: string; form: bool
                 <Ico name={icon} /> {label}
               </a>
             ))}
-            <CourseLink href="/courses">
-              <Ico name="play" /> Courses
-            </CourseLink>
             <Link href={account.href} className="wk-btn line sm">
               {account.label}
             </Link>

@@ -8,7 +8,6 @@
   --s-card: #0f1524; --s-soft: #182036; --s-line: #263050; --s-ink: #ffffff; --s-text: #bcc6e0; --s-blue: #59a9ff;
   --s-green: #25f09a; --s-green-bg: #06351f; --s-red: #ff8595; --s-red-bg: #3d0e17;
 }
-.dark .sd :is(.st-sheet, .st-quiz, .cc) { --s-card: #0b0c11; --s-soft: #15171f; --s-line: #242835; }
 
 .st-sheet { width: min(480px, calc(100% - 28px)); max-height: 88dvh; margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--s-line); border-radius: 24px; background: var(--s-card); color: var(--s-text); font-size: 16px; line-height: 1.45; animation: st-in .26s cubic-bezier(.2, .8, .2, 1); }
 .st-sheet::backdrop { background: rgba(6, 12, 34, .55); animation: st-fade .2s; }

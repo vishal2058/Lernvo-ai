@@ -68,7 +68,7 @@ function When({ w }: { w: Workshop }) {
 }
 
 export default async function Home() {
-  const { CONTROL, SITE, WORKSHOPS, organization } = await getContent();
+  const { CONTROL, COURSES, SITE, WORKSHOPS, organization } = await getContent();
   const { title: TITLE, description: DESCRIPTION } = SITE.seo;
   const schema = [
     organization,
@@ -130,6 +130,40 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* The two people who come here: a college that wants a workshop, and a student who wants to learn. */}
+        <section className="wk-wrap wk-doors" aria-label="Start here">
+          <article className="wk-card">
+            <Ico name="cap" className="big" />
+            <h2>I am from a college</h2>
+            <p>Take a hands-on AI workshop from us, on your own campus.</p>
+            <ol>
+              <li>Choose a topic</li>
+              <li>Send us your dates and number of students</li>
+              <li>We come and teach in your lab</li>
+            </ol>
+            <a href="#colleges" className="wk-btn full">
+              Book a Workshop <Ico name="arrow" />
+            </a>
+            <Link href="/workshops" className="wk-door-link">See the {WORKSHOPS.length} workshops</Link>
+          </article>
+          {on.courses && (
+            <article className="wk-card">
+              <Ico name="prompt" className="big" />
+              <h2>I am a student</h2>
+              <p>{SITE.courses.title}. {SITE.courses.text}</p>
+              <ol>
+                <li>Make a free account</li>
+                <li>Follow the next step on your dashboard</li>
+                <li>Finish Python and get your certificate</li>
+              </ol>
+              <CourseLink href="/courses/python" to="/dashboard" className="wk-btn full">
+                Start Learning Free <Ico name="arrow" />
+              </CourseLink>
+              <Link href="/courses" className="wk-door-link">See all {COURSES.length} courses</Link>
+            </article>
+          )}
+        </section>
+
         {on.promises && (
         <ul className="wk-wrap wk-strip">
           {SITE.promises.map(({ icon, label }) => (
@@ -144,7 +178,7 @@ export default async function Home() {
         <section id="skills" className="wk-sec first">
           <div className="wk-wrap">
             <h2 className="wk-h2 mid">
-              Explore <em>AI Skills</em>
+              Trending <em>skills for 2027</em>
             </h2>
             <ul className="wk-skills">
               {SITE.skills.map((s) => (
@@ -257,25 +291,6 @@ export default async function Home() {
         <Colleges />
         <Testimonials />
         <Companies />
-
-        {on.courses && (
-        <section className="wk-wrap" aria-labelledby="see-how">
-          <div className="wk-card wk-see">
-            <CourseLink href="/courses" className="wk-play" label="Explore the courses">
-              <span>
-                <Ico name="play" />
-              </span>
-            </CourseLink>
-            <div>
-              <h2 id="see-how">{SITE.courses.title}</h2>
-              <p>{SITE.courses.text}</p>
-            </div>
-            <CourseLink href="/courses" className="wk-btn line">
-              Explore Courses <Ico name="arrow" />
-            </CourseLink>
-          </div>
-        </section>
-        )}
 
         <Connect />
         <Team />

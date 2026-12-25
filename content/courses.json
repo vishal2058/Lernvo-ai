@@ -2,7 +2,7 @@
   {
     "id": "python",
     "name": "Python",
-    "group": "Languages",
+    "group": "Start Here",
     "level": "Beginner",
     "status": "open",
     "summary": "",
@@ -18,630 +18,18 @@
     "icon": "python"
   },
   {
-    "id": "javascript",
-    "name": "JavaScript",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ja",
-    "topics": [
-      "Syntax and functions",
-      "Arrays and objects",
-      "Working with web pages",
-      "Async code"
-    ],
-    "modules": [],
-    "icon": "javascript"
-  },
-  {
-    "id": "java",
-    "name": "Java",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ja",
-    "topics": [
-      "Syntax and OOP",
-      "Collections",
-      "Exceptions and files",
-      "Building console apps"
-    ],
-    "modules": [],
-    "icon": "java"
-  },
-  {
-    "id": "c",
-    "name": "C",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "C",
-    "topics": [
-      "Syntax and memory",
-      "Pointers",
-      "Arrays and strings",
-      "Structs and files"
-    ],
-    "modules": [],
-    "icon": "c"
-  },
-  {
-    "id": "cpp",
-    "name": "C++",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "C+",
-    "topics": [
-      "Syntax and OOP",
-      "STL containers",
-      "Pointers and memory",
-      "Problem solving"
-    ],
-    "modules": [],
-    "icon": "cplusplus"
-  },
-  {
-    "id": "typescript",
-    "name": "TypeScript",
-    "group": "Languages",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ty",
-    "topics": [
-      "Types and interfaces",
-      "Generics",
-      "Typed functions",
-      "Using it with React"
-    ],
-    "modules": [],
-    "icon": "typescript"
-  },
-  {
-    "id": "sql",
-    "name": "SQL",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "SQ",
-    "topics": [
-      "Select and filter",
-      "Joins",
-      "Group and summarise",
-      "Designing tables"
-    ],
-    "modules": [],
-    "icon": "mysql"
-  },
-  {
-    "id": "c-sharp",
-    "name": "C#",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "C#",
-    "topics": [
-      "Syntax and OOP",
-      "LINQ",
-      "Async code",
-      ".NET basics"
-    ],
-    "modules": [],
-    "icon": "csharp"
-  },
-  {
-    "id": "go",
-    "name": "Go",
-    "group": "Languages",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Go",
-    "topics": [
-      "Syntax and structs",
-      "Slices and maps",
-      "Goroutines",
-      "Web services"
-    ],
-    "modules": [],
-    "icon": "go"
-  },
-  {
-    "id": "rust",
-    "name": "Rust",
-    "group": "Languages",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ru",
-    "topics": [
-      "Ownership",
-      "Enums and matching",
-      "Traits",
-      "Safe concurrency"
-    ],
-    "modules": [],
-    "icon": "rust"
-  },
-  {
-    "id": "kotlin",
-    "name": "Kotlin",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ko",
-    "topics": [
-      "Syntax and null safety",
-      "Collections",
-      "Classes",
-      "Coroutines"
-    ],
-    "modules": [],
-    "icon": "kotlin"
-  },
-  {
-    "id": "swift",
-    "name": "Swift",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Sw",
-    "topics": [
-      "Syntax and optionals",
-      "Structs and classes",
-      "Protocols",
-      "SwiftUI basics"
-    ],
-    "modules": [],
-    "icon": "swift"
-  },
-  {
-    "id": "dart",
-    "name": "Dart",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Da",
-    "topics": [
-      "Syntax",
-      "Collections",
-      "Async code",
-      "Ready for Flutter"
-    ],
-    "modules": [],
-    "icon": "dart"
-  },
-  {
-    "id": "php",
-    "name": "PHP",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "PH",
-    "topics": [
-      "Syntax",
-      "Forms and sessions",
-      "MySQL",
-      "Simple web apps"
-    ],
-    "modules": [],
-    "icon": "php"
-  },
-  {
-    "id": "ruby",
-    "name": "Ruby",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ru",
-    "topics": [
-      "Syntax",
-      "Blocks and iterators",
-      "Classes",
-      "Rails basics"
-    ],
-    "modules": [],
-    "icon": "ruby"
-  },
-  {
-    "id": "r",
-    "name": "R",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "R",
-    "topics": [
-      "Vectors and data frames",
-      "Cleaning data",
-      "Charts with ggplot2",
-      "Statistics"
-    ],
-    "modules": [],
-    "icon": "r"
-  },
-  {
-    "id": "scala",
-    "name": "Scala",
-    "group": "Languages",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Sc",
-    "topics": [
-      "Syntax",
-      "Functional style",
-      "Collections",
-      "Spark basics"
-    ],
-    "modules": [],
-    "icon": "scala"
-  },
-  {
-    "id": "bash",
-    "name": "Bash",
-    "group": "Languages",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ba",
-    "topics": [
-      "Commands and pipes",
-      "Variables and loops",
-      "Scripts",
-      "Automation"
-    ],
-    "modules": [],
-    "icon": "bash"
-  },
-  {
-    "id": "full-stack-web-development",
-    "name": "Full Stack Web Development",
-    "group": "Full Stack",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "FS",
-    "topics": [
-      "HTML, CSS and JavaScript",
-      "React front end",
-      "Node.js and databases",
-      "Deploying a real app"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "mern-stack",
-    "name": "MERN Stack",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "ME",
-    "topics": [
-      "MongoDB",
-      "Express APIs",
-      "React",
-      "Login and deployment"
-    ],
-    "modules": [],
-    "icon": "mongodb"
-  },
-  {
-    "id": "python-full-stack",
-    "name": "Python Full Stack",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Py",
-    "topics": [
-      "Python and Django",
-      "REST APIs",
-      "Front end",
-      "Deployment"
-    ],
-    "modules": [],
-    "icon": "django"
-  },
-  {
-    "id": "java-full-stack",
-    "name": "Java Full Stack",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ja",
-    "topics": [
-      "Java and Spring Boot",
-      "REST APIs",
-      "React front end",
-      "Deployment"
-    ],
-    "modules": [],
-    "icon": "spring"
-  },
-  {
-    "id": "html-and-css",
-    "name": "HTML & CSS",
-    "group": "Full Stack",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "HT",
-    "topics": [
-      "Page structure",
-      "Styling",
-      "Flexbox and grid",
-      "Responsive pages"
-    ],
-    "modules": [],
-    "icon": "html5"
-  },
-  {
-    "id": "tailwind-css",
-    "name": "Tailwind CSS",
-    "group": "Full Stack",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ta",
-    "topics": [
-      "Utility classes",
-      "Responsive design",
-      "Dark mode",
-      "Components"
-    ],
-    "modules": [],
-    "icon": "tailwindcss"
-  },
-  {
-    "id": "react",
-    "name": "React",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Re",
-    "topics": [
-      "Components and props",
-      "State and hooks",
-      "Data fetching",
-      "Building an app"
-    ],
-    "modules": [],
-    "icon": "react"
-  },
-  {
-    "id": "next-js",
-    "name": "Next.js",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ne",
-    "topics": [
-      "Routing",
-      "Server components",
-      "Data and caching",
-      "Deployment"
-    ],
-    "modules": [],
-    "icon": "nextjs"
-  },
-  {
-    "id": "angular",
-    "name": "Angular",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "An",
-    "topics": [
-      "Components",
-      "Services",
-      "Forms",
-      "Routing"
-    ],
-    "modules": [],
-    "icon": "angular"
-  },
-  {
-    "id": "vue",
-    "name": "Vue",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Vu",
-    "topics": [
-      "Components",
-      "Reactivity",
-      "Routing",
-      "State"
-    ],
-    "modules": [],
-    "icon": "vuejs"
-  },
-  {
-    "id": "node-js-and-express",
-    "name": "Node.js & Express",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "No",
-    "topics": [
-      "Node basics",
-      "REST APIs",
-      "Login",
-      "Databases"
-    ],
-    "modules": [],
-    "icon": "nodejs"
-  },
-  {
-    "id": "fastapi",
-    "name": "FastAPI",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Fa",
-    "topics": [
-      "Routes and models",
-      "Validation",
-      "Databases",
-      "Serving AI models"
-    ],
-    "modules": [],
-    "icon": "fastapi"
-  },
-  {
-    "id": "graphql",
-    "name": "GraphQL",
-    "group": "Full Stack",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Gr",
-    "topics": [
-      "Schemas",
-      "Queries and mutations",
-      "Resolvers",
-      "Client usage"
-    ],
-    "modules": [],
-    "icon": "graphql"
-  },
-  {
-    "id": "android-with-kotlin",
-    "name": "Android with Kotlin",
-    "group": "Mobile Apps",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "An",
-    "topics": [
-      "Android Studio",
-      "Jetpack Compose",
-      "Data and APIs",
-      "Publishing to Play Store"
-    ],
-    "modules": [],
-    "icon": "android"
-  },
-  {
-    "id": "flutter",
-    "name": "Flutter",
-    "group": "Mobile Apps",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Fl",
-    "topics": [
-      "Widgets",
-      "State",
-      "APIs and storage",
-      "One app for Android and iOS"
-    ],
-    "modules": [],
-    "icon": "flutter"
-  },
-  {
-    "id": "react-native",
-    "name": "React Native",
-    "group": "Mobile Apps",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Re",
-    "topics": [
-      "Components",
-      "Navigation",
-      "Device features",
-      "Publishing"
-    ],
-    "modules": [],
-    "icon": "react"
-  },
-  {
-    "id": "ios-with-swiftui",
-    "name": "iOS with SwiftUI",
-    "group": "Mobile Apps",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "iO",
-    "topics": [
-      "SwiftUI views",
-      "State",
-      "APIs",
-      "Publishing to App Store"
-    ],
-    "modules": [],
-    "icon": "apple"
-  },
-  {
     "id": "ai-fundamentals",
     "name": "AI Fundamentals",
-    "group": "AI & ML",
+    "group": "Start Here",
     "level": "Beginner",
     "status": "soon",
-    "summary": "",
+    "summary": "A first course in AI with no coding. Understand what AI is, how it learns, and where it goes wrong.",
     "image": "",
     "short": "AI",
     "topics": [
-      "What AI can do",
-      "How models learn",
-      "AI tools",
+      "What AI can and cannot do",
+      "How models learn from data",
+      "AI tools for study and work",
       "Using AI responsibly"
     ],
     "modules": [],
@@ -650,20 +38,74 @@
   {
     "id": "prompt-engineering",
     "name": "Prompt Engineering",
-    "group": "AI & ML",
+    "group": "Start Here",
     "level": "Beginner",
     "status": "soon",
-    "summary": "",
+    "summary": "Write instructions that make AI tools give useful answers, and test them instead of guessing.",
     "image": "",
     "short": "PE",
     "topics": [
       "Clear instructions",
       "Examples and structure",
-      "Testing prompts",
-      "Everyday workflows"
+      "Context and output format",
+      "Testing prompts"
     ],
     "modules": [],
     "icon": ""
+  },
+  {
+    "id": "data-science",
+    "name": "Data Science",
+    "group": "Data",
+    "level": "Beginner",
+    "status": "soon",
+    "summary": "Go from a raw file to a clear answer using Python, statistics and charts.",
+    "image": "",
+    "short": "DS",
+    "topics": [
+      "Python for data",
+      "Statistics you really use",
+      "Charts that explain",
+      "A full case study"
+    ],
+    "modules": [],
+    "icon": "jupyter"
+  },
+  {
+    "id": "power-bi",
+    "name": "Power BI",
+    "group": "Data",
+    "level": "Beginner",
+    "status": "soon",
+    "summary": "Turn spreadsheets into live business dashboards, one of the quickest data skills to show in an interview.",
+    "image": "",
+    "short": "BI",
+    "topics": [
+      "Loading and cleaning data",
+      "Data model and DAX",
+      "Interactive dashboards",
+      "Copilot and sharing reports"
+    ],
+    "modules": [],
+    "icon": ""
+  },
+  {
+    "id": "sql",
+    "name": "SQL for Data & AI",
+    "group": "Data",
+    "level": "Beginner",
+    "status": "soon",
+    "summary": "Ask questions to a database and get answers. Almost every data and AI job uses it.",
+    "image": "",
+    "short": "SQ",
+    "topics": [
+      "Select and filter",
+      "Joins",
+      "Group and summarise",
+      "Window functions"
+    ],
+    "modules": [],
+    "icon": "mysql"
   },
   {
     "id": "machine-learning",
@@ -671,9 +113,9 @@
     "group": "AI & ML",
     "level": "Intermediate",
     "status": "soon",
-    "summary": "",
+    "summary": "Teach a computer to find patterns in data and make predictions, then check if it is right.",
     "image": "",
-    "short": "Ma",
+    "short": "ML",
     "topics": [
       "Regression",
       "Classification",
@@ -689,12 +131,12 @@
     "group": "AI & ML",
     "level": "Advanced",
     "status": "soon",
-    "summary": "",
+    "summary": "Build and train the neural networks behind image search, voice typing and chatbots.",
     "image": "",
-    "short": "De",
+    "short": "DL",
     "topics": [
       "Neural networks",
-      "CNNs",
+      "Image models",
       "Transformers",
       "Training with PyTorch"
     ],
@@ -707,842 +149,158 @@
     "group": "AI & ML",
     "level": "Intermediate",
     "status": "soon",
-    "summary": "",
+    "summary": "Understand the models behind ChatGPT-style tools and put one inside your own app.",
     "image": "",
     "short": "GA",
     "topics": [
-      "How LLMs work",
+      "How language models work",
       "Using model APIs",
-      "Images and text",
+      "Images, audio and text",
       "Building an AI app"
     ],
     "modules": [],
     "icon": ""
   },
   {
-    "id": "llm-apps-and-rag",
-    "name": "LLM Apps & RAG",
-    "group": "AI & ML",
-    "level": "Advanced",
+    "id": "ai-agents",
+    "name": "Agentic AI",
+    "group": "AI Agents & Apps",
+    "level": "Intermediate",
     "status": "soon",
-    "summary": "",
+    "summary": "Build AI that takes a goal, plans the steps, uses tools and checks its own work.",
+    "image": "",
+    "short": "AG",
+    "topics": [
+      "Plan, act and check",
+      "Tools and memory",
+      "Multi-agent teams",
+      "Testing and safety"
+    ],
+    "modules": [],
+    "icon": ""
+  },
+  {
+    "id": "llm-apps-and-rag",
+    "name": "RAG & LLM Apps",
+    "group": "AI Agents & Apps",
+    "level": "Intermediate",
+    "status": "soon",
+    "summary": "Build a chatbot that answers from your own documents instead of making things up.",
     "image": "",
     "short": "RA",
     "topics": [
       "Embeddings",
       "Vector databases",
-      "Retrieval",
+      "Finding the right text",
       "Testing answers"
     ],
     "modules": [],
     "icon": ""
   },
   {
-    "id": "ai-agents",
-    "name": "AI Agents",
-    "group": "AI & ML",
+    "id": "mcp-and-ai-tools",
+    "name": "MCP & AI Tool Building",
+    "group": "AI Agents & Apps",
+    "level": "Intermediate",
+    "status": "soon",
+    "summary": "Use the Model Context Protocol, the open standard that connects AI apps to files, tools and data.",
+    "image": "",
+    "short": "MC",
+    "topics": [
+      "What MCP is",
+      "Build an MCP server",
+      "Connect files, apps and data",
+      "Permissions and safety"
+    ],
+    "modules": [],
+    "icon": ""
+  },
+  {
+    "id": "ai-coding",
+    "name": "Coding with AI Assistants",
+    "group": "AI Agents & Apps",
+    "level": "Beginner",
+    "status": "soon",
+    "summary": "Build real projects together with an AI coding assistant, and learn to check what it writes.",
+    "image": "",
+    "short": "AC",
+    "topics": [
+      "Describe what you want built",
+      "Read and check AI code",
+      "Test and fix",
+      "Ship a small app"
+    ],
+    "modules": [],
+    "icon": ""
+  },
+  {
+    "id": "quantum-ai",
+    "name": "Quantum AI",
+    "group": "Future Tech",
     "level": "Advanced",
     "status": "soon",
-    "summary": "",
+    "summary": "A clear start in quantum computing and quantum machine learning, using simulators in Python.",
     "image": "",
-    "short": "AG",
+    "short": "QA",
     "topics": [
-      "Tools and planning",
-      "Memory",
-      "Multi-step tasks",
-      "Safety checks"
+      "Qubits and superposition",
+      "Gates and circuits",
+      "Quantum machine learning",
+      "What works today and what does not"
     ],
     "modules": [],
     "icon": ""
   },
   {
-    "id": "ai-app-development",
-    "name": "AI App Development",
-    "group": "AI & ML",
+    "id": "ai-security",
+    "name": "AI Security & Governance",
+    "group": "Future Tech",
     "level": "Intermediate",
     "status": "soon",
-    "summary": "",
+    "summary": "Find and fix the weak points of AI systems, and learn the rules companies must follow.",
     "image": "",
-    "short": "AD",
+    "short": "AS",
     "topics": [
-      "Designing an AI product",
-      "Python back end",
-      "Front end",
-      "Launching it"
+      "Prompt injection",
+      "Protecting data",
+      "Testing AI for weak points",
+      "Rules and responsible use"
     ],
     "modules": [],
     "icon": ""
   },
   {
-    "id": "computer-vision",
-    "name": "Computer Vision",
-    "group": "AI & ML",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Co",
-    "topics": [
-      "Images as data",
-      "OpenCV",
-      "Object detection",
-      "Face and pose"
-    ],
-    "modules": [],
-    "icon": "opencv"
-  },
-  {
-    "id": "natural-language-processing",
-    "name": "Natural Language Processing",
-    "group": "AI & ML",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "NL",
-    "topics": [
-      "Text cleaning",
-      "Embeddings",
-      "Transformers",
-      "Chat and search"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "tensorflow",
-    "name": "TensorFlow",
-    "group": "AI & ML",
+    "id": "edge-ai",
+    "name": "Small Models & Edge AI",
+    "group": "Future Tech",
     "level": "Intermediate",
     "status": "soon",
-    "summary": "",
+    "summary": "Run AI on a phone, laptop or small device, without sending data to the cloud.",
     "image": "",
-    "short": "Te",
+    "short": "EA",
     "topics": [
-      "Tensors",
-      "Keras models",
-      "Training",
-      "Using models on phones"
-    ],
-    "modules": [],
-    "icon": "tensorflow"
-  },
-  {
-    "id": "mlops",
-    "name": "MLOps",
-    "group": "AI & ML",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "MO",
-    "topics": [
-      "Tracking experiments",
-      "Packaging models",
-      "Deployment",
-      "Monitoring"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "data-science",
-    "name": "Data Science",
-    "group": "Data",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Da",
-    "topics": [
-      "Python for data",
-      "Statistics",
-      "Visualisation",
-      "A full case study"
-    ],
-    "modules": [],
-    "icon": "jupyter"
-  },
-  {
-    "id": "data-analytics",
-    "name": "Data Analytics",
-    "group": "Data",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Da",
-    "topics": [
-      "Cleaning data",
-      "Pandas",
-      "Charts",
-      "Telling the story"
-    ],
-    "modules": [],
-    "icon": "pandas"
-  },
-  {
-    "id": "power-bi",
-    "name": "Power BI",
-    "group": "Data",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "BI",
-    "topics": [
-      "Loading data",
-      "DAX",
-      "Dashboards",
-      "Sharing reports"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "advanced-excel",
-    "name": "Advanced Excel",
-    "group": "Data",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "XL",
-    "topics": [
-      "Formulas",
-      "Pivot tables",
-      "Charts",
-      "Automation"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "data-engineering",
-    "name": "Data Engineering",
-    "group": "Data",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "DE",
-    "topics": [
-      "Pipelines",
-      "Warehouses",
-      "Scheduling",
-      "Data quality"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "apache-spark",
-    "name": "Apache Spark",
-    "group": "Data",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ap",
-    "topics": [
-      "DataFrames",
-      "Spark SQL",
-      "Streaming",
-      "Tuning jobs"
-    ],
-    "modules": [],
-    "icon": "apachespark"
-  },
-  {
-    "id": "git-and-github",
-    "name": "Git & GitHub",
-    "group": "Cloud & DevOps",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Gi",
-    "topics": [
-      "Commits and branches",
-      "Pull requests",
-      "Fixing conflicts",
-      "Working in a team"
-    ],
-    "modules": [],
-    "icon": "git"
-  },
-  {
-    "id": "linux",
-    "name": "Linux",
-    "group": "Cloud & DevOps",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "LX",
-    "topics": [
-      "Files and commands",
-      "Permissions",
-      "Processes",
-      "Servers"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "aws",
-    "name": "AWS",
-    "group": "Cloud & DevOps",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "AW",
-    "topics": [
-      "Compute and storage",
-      "Networking",
-      "Databases",
-      "Costs and security"
-    ],
-    "modules": [],
-    "icon": "amazonwebservices"
-  },
-  {
-    "id": "microsoft-azure",
-    "name": "Microsoft Azure",
-    "group": "Cloud & DevOps",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Mi",
-    "topics": [
-      "Core services",
-      "Identity",
-      "App hosting",
-      "Monitoring"
-    ],
-    "modules": [],
-    "icon": "azure"
-  },
-  {
-    "id": "google-cloud",
-    "name": "Google Cloud",
-    "group": "Cloud & DevOps",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Go",
-    "topics": [
-      "Core services",
-      "Cloud Run",
-      "BigQuery",
-      "IAM"
-    ],
-    "modules": [],
-    "icon": "googlecloud"
-  },
-  {
-    "id": "docker",
-    "name": "Docker",
-    "group": "Cloud & DevOps",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Do",
-    "topics": [
-      "Images and containers",
-      "Dockerfiles",
-      "Compose",
-      "Shipping an app"
-    ],
-    "modules": [],
-    "icon": "docker"
-  },
-  {
-    "id": "kubernetes",
-    "name": "Kubernetes",
-    "group": "Cloud & DevOps",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ku",
-    "topics": [
-      "Pods and deployments",
-      "Services",
-      "Scaling",
-      "Debugging"
-    ],
-    "modules": [],
-    "icon": "kubernetes"
-  },
-  {
-    "id": "ci-cd",
-    "name": "CI/CD",
-    "group": "Cloud & DevOps",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "CI",
-    "topics": [
-      "Pipelines",
-      "Automated tests",
-      "Deployments",
-      "Secrets"
-    ],
-    "modules": [],
-    "icon": "githubactions"
-  },
-  {
-    "id": "terraform",
-    "name": "Terraform",
-    "group": "Cloud & DevOps",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Te",
-    "topics": [
-      "Resources",
-      "State",
-      "Modules",
-      "Teams"
-    ],
-    "modules": [],
-    "icon": "terraform"
-  },
-  {
-    "id": "mysql",
-    "name": "MySQL",
-    "group": "Databases",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "My",
-    "topics": [
-      "Tables and keys",
-      "Queries",
-      "Indexes",
-      "Backups"
-    ],
-    "modules": [],
-    "icon": "mysql"
-  },
-  {
-    "id": "postgresql",
-    "name": "PostgreSQL",
-    "group": "Databases",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Po",
-    "topics": [
-      "Data types",
-      "Advanced queries",
-      "Indexes",
-      "Performance"
-    ],
-    "modules": [],
-    "icon": "postgresql"
-  },
-  {
-    "id": "mongodb",
-    "name": "MongoDB",
-    "group": "Databases",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Mo",
-    "topics": [
-      "Documents",
-      "Queries",
-      "Aggregation",
-      "Schema design"
-    ],
-    "modules": [],
-    "icon": "mongodb"
-  },
-  {
-    "id": "redis",
-    "name": "Redis",
-    "group": "Databases",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Re",
-    "topics": [
-      "Data types",
-      "Caching",
-      "Queues",
-      "Pub/sub"
-    ],
-    "modules": [],
-    "icon": "redis"
-  },
-  {
-    "id": "firebase",
-    "name": "Firebase",
-    "group": "Databases",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Fi",
-    "topics": [
-      "Login",
-      "Firestore",
-      "Storage",
-      "Security rules"
-    ],
-    "modules": [],
-    "icon": "firebase"
-  },
-  {
-    "id": "cyber-security-basics",
-    "name": "Cyber Security Basics",
-    "group": "Cyber Security",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "CS",
-    "topics": [
-      "Threats",
-      "Passwords and login",
-      "Networks",
-      "Staying safe"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "ethical-hacking",
-    "name": "Ethical Hacking",
-    "group": "Cyber Security",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "EH",
-    "topics": [
-      "Rules and permission",
-      "Finding weak points",
-      "Testing in a lab",
-      "Writing a report"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "web-app-security",
-    "name": "Web App Security",
-    "group": "Cyber Security",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "WS",
-    "topics": [
-      "OWASP Top 10",
-      "Login flaws",
-      "Input checks",
-      "Secure design"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "cloud-security",
-    "name": "Cloud Security",
-    "group": "Cyber Security",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "CL",
-    "topics": [
-      "Identity",
-      "Network rules",
-      "Encryption",
-      "Monitoring"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "data-structures-and-algorithms",
-    "name": "Data Structures & Algorithms",
-    "group": "Core CS & Interviews",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "DS",
-    "topics": [
-      "Arrays and strings",
-      "Trees and graphs",
-      "Dynamic programming",
-      "Interview practice"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "system-design",
-    "name": "System Design",
-    "group": "Core CS & Interviews",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "SD",
-    "topics": [
-      "Scaling basics",
-      "Databases and caches",
-      "Queues",
-      "Design interviews"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "object-oriented-programming",
-    "name": "Object-Oriented Programming",
-    "group": "Core CS & Interviews",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "OO",
-    "topics": [
-      "Classes",
-      "Inheritance",
-      "Polymorphism",
-      "Design patterns"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "operating-systems",
-    "name": "Operating Systems",
-    "group": "Core CS & Interviews",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "OS",
-    "topics": [
-      "Processes",
-      "Threads",
-      "Memory",
-      "Scheduling"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "computer-networks",
-    "name": "Computer Networks",
-    "group": "Core CS & Interviews",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "CN",
-    "topics": [
-      "How the internet works",
-      "TCP/IP",
-      "HTTP and DNS",
-      "Troubleshooting"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "aptitude-and-interviews",
-    "name": "Aptitude & Interviews",
-    "group": "Core CS & Interviews",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "AP",
-    "topics": [
-      "Quant and logic",
-      "Resume",
-      "HR questions",
-      "Mock interviews"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "ui-ux-design",
-    "name": "UI/UX Design",
-    "group": "Design",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "UX",
-    "topics": [
-      "User research",
-      "Wireframes",
-      "Visual design",
-      "Testing with users"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "figma",
-    "name": "Figma",
-    "group": "Design",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Fi",
-    "topics": [
-      "Frames and layout",
-      "Components",
-      "Prototypes",
-      "Handing over to developers"
-    ],
-    "modules": [],
-    "icon": "figma"
-  },
-  {
-    "id": "game-development-with-unity",
-    "name": "Game Development with Unity",
-    "group": "New Tech",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Ga",
-    "topics": [
-      "Scenes and objects",
-      "C# scripts",
-      "Physics",
-      "Publishing a game"
-    ],
-    "modules": [],
-    "icon": "unity"
-  },
-  {
-    "id": "unreal-engine",
-    "name": "Unreal Engine",
-    "group": "New Tech",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Un",
-    "topics": [
-      "Editor",
-      "Blueprints",
-      "Levels",
-      "Packaging"
-    ],
-    "modules": [],
-    "icon": "unrealengine"
-  },
-  {
-    "id": "blockchain-and-web3",
-    "name": "Blockchain & Web3",
-    "group": "New Tech",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "Bl",
-    "topics": [
-      "How blockchains work",
-      "Solidity",
-      "Smart contracts",
-      "Testing"
-    ],
-    "modules": [],
-    "icon": "solidity"
-  },
-  {
-    "id": "internet-of-things",
-    "name": "Internet of Things",
-    "group": "New Tech",
-    "level": "Beginner",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "In",
-    "topics": [
-      "Arduino",
-      "Sensors",
-      "Sending data",
-      "A smart device"
-    ],
-    "modules": [],
-    "icon": "arduino"
-  },
-  {
-    "id": "ar-and-vr",
-    "name": "AR & VR",
-    "group": "New Tech",
-    "level": "Intermediate",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "XR",
-    "topics": [
-      "3D basics",
-      "Unity XR",
-      "Interaction",
-      "Phone AR"
+      "Small language models",
+      "Making models lighter",
+      "Running AI on a phone or laptop",
+      "Privacy and speed"
     ],
     "modules": [],
     "icon": ""
   },
   {
     "id": "robotics",
-    "name": "Robotics",
-    "group": "New Tech",
+    "name": "Physical AI & Robotics",
+    "group": "Future Tech",
     "level": "Intermediate",
     "status": "soon",
-    "summary": "",
+    "summary": "See how AI leaves the screen: robots that sense, decide and move.",
     "image": "",
-    "short": "RO",
+    "short": "PA",
     "topics": [
-      "Motors and sensors",
-      "Control",
-      "ROS basics",
-      "Simulation"
-    ],
-    "modules": [],
-    "icon": ""
-  },
-  {
-    "id": "quantum-computing",
-    "name": "Quantum Computing",
-    "group": "New Tech",
-    "level": "Advanced",
-    "status": "soon",
-    "summary": "",
-    "image": "",
-    "short": "QC",
-    "topics": [
-      "Qubits",
-      "Gates",
-      "Circuits",
-      "Simple algorithms"
+      "Sensors and motors",
+      "Robots in simulation",
+      "Vision for robots",
+      "Learning to move"
     ],
     "modules": [],
     "icon": ""
