@@ -1,5 +1,6 @@
+import { after } from "next/server";
 import { answer, isAdminEmail, whoIs } from "@/lib/admin/auth";
-import { find, hasStorage, read, remove, save, text } from "@/lib/server/firebase";
+import { find, hasStorage, read, rememberPerson, remove, save, text } from "@/lib/server/firebase";
 
 // A student's own choice about saving their learning activity.
 export async function GET(request: Request) {
@@ -8,8 +9,10 @@ export async function GET(request: Request) {
   if (!hasStorage()) return answer({ off: true });
   // The admin is not counted as a visitor and is not asked. The login is sent so the counter can leave it out.
   if (isAdminEmail(who.email)) return answer({ agreed: true, asked: true });
+  after(() => rememberPerson(who).catch((e) => console.error("person", e instanceof Error ? e.message : e)));
   try {
-    return answer({ agreed: Boolean(await read(`students/${who.sub}`)), asked: Boolean(await read(`choices/${who.sub}`)) });
+    const [agreed, asked] = await Promise.all([read(`students/${who.sub}`), read(`choices/${who.sub}`)]);
+    return answer({ agreed: Boolean(agreed), asked: Boolean(asked) });
   } catch {
     return answer({ off: true });
   }

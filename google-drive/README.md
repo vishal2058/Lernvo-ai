@@ -1,6 +1,6 @@
-# Keep the website's photos in Google Drive
+# Keep the website's photos and data in Google Drive
 
-New photos from the admin panel are saved in a Drive folder called "Lernvo AI website photos". The website reads them from there. Until these steps are done, photos keep going to GitHub as before.
+Workshop requests, certificates, students and visits are kept in a Google Sheet called "Lernvo AI website data". New photos from the admin panel are saved in a Drive folder called "Lernvo AI website photos". The website reads them from there. Until these steps are done, photos keep going to GitHub as before.
 
 Do this on a computer, logged in to the Google account whose storage you want to use.
 
@@ -13,7 +13,8 @@ Do this on a computer, logged in to the Google account whose storage you want to
    - `DRIVE_SCRIPT_URL`: the Web app URL
    - `DRIVE_SCRIPT_KEY`: the key
 7. In Vercel, open **Deployments** and redeploy the newest one.
-8. Upload a photo in `/admin`. It appears in the Drive folder.
+8. Open the Web app URL in a private window. It must say "Lernvo Drive 2 is working". If it says "You need access", step 5 was not set to **Anyone**.
+9. Upload a photo in `/admin`. It appears in the Drive folder.
 
 ## Good to know
 
@@ -21,4 +22,7 @@ Do this on a computer, logged in to the Google account whose storage you want to
 - The permission Google asks for covers your whole Drive. The code only touches its own folder.
 - Do not delete or move a photo that the website still uses. Its picture would disappear.
 - A photo taken off the website stays in Drive. Delete it there yourself if you need the space.
-- After changing `Code.gs`, use **Deploy**, **Manage deployments**, **Edit**, **New version**, so the URL stays the same.
+- Do not edit the data sheet by hand. Use the admin panel.
+- Google allows about 30 requests at the same moment. If the website gets very busy, set `FIREBASE_SERVICE_ACCOUNT` in Vercel to use Firestore for the data. Old data does not move by itself.
+- Logins are still handled by Firebase. The student list shows people from the first time they open the website after this setup.
+- After changing `Code.gs`, paste it, run **setup** again, then use **Deploy**, **Manage deployments**, **Edit**, **New version**, so the URL stays the same.

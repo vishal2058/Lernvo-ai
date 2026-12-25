@@ -1,7 +1,9 @@
-// The private storage: Firestore and the login list of the Firebase project, used from the server only.
+// The private storage, used from the server only. With FIREBASE_SERVICE_ACCOUNT it is Firestore and the login list
+// of the Firebase project. Without it, the same data is kept in a Google Sheet in the owner's Drive.
 // Students, visits, certificates and requests live here and never in GitHub, because that project is public.
 // The browser cannot read any of it: the database rules can stay fully closed.
 import { createSign } from "node:crypto";
+import { DriveError, driveData, driveReady, explainDrive, type DriveOp } from "./drive";
 
 type Key = { project_id: string; client_email: string; private_key: string };
 let key: Key | null | undefined;
@@ -16,7 +18,19 @@ function serviceKey(): Key | null {
   }
   return key;
 }
-export const hasStorage = () => Boolean(serviceKey());
+/** Only the Firebase key can list, block and delete logins. */
+export const hasLogins = () => Boolean(serviceKey());
+export const hasStorage = () => hasLogins() || driveReady();
+
+async function drive(op: DriveOp) {
+  try {
+    return await driveData(op);
+  } catch (e) {
+    if (e instanceof DriveError && e.message === "missing") throw new StorageError(404, "Not there");
+    if (e instanceof DriveError && e.message === "exists") throw new StorageError(409, "Already there");
+    throw e;
+  }
+}
 
 export class StorageError extends Error {
   constructor(public status: number, text: string) {
@@ -77,6 +91,7 @@ type Raw = { name: string; fields?: Record<string, Value> };
 const toDoc = (r: Raw): Doc => ({ ...decAll(r.fields), id: r.name.split("/").pop()! });
 
 export async function read(path: string): Promise<Doc | null> {
+  if (!hasLogins()) return (await drive({ op: "read", path })).doc as Doc | null;
   try {
     return toDoc(await google<Raw>(`${API}${root()}/${path}`));
   } catch (e) {
@@ -88,6 +103,7 @@ export async function read(path: string): Promise<Doc | null> {
 
 type Test = [field: string, op: "EQUAL" | "LESS_THAN" | "GREATER_THAN_OR_EQUAL", value: string | number | boolean];
 export async function find(from: string, { where, order, limit = 100 }: { where?: Test; order?: string; limit?: number } = {}): Promise<Doc[]> {
+  if (!hasLogins()) return (await drive({ op: "find", from, where, order, limit })).docs as Doc[];
   const rows = await google<{ document?: Raw }[]>(`${API}${root()}:runQuery`, {
     structuredQuery: {
       from: [{ collectionId: from }],
@@ -103,8 +119,8 @@ export async function find(from: string, { where, order, limit = 100 }: { where?
 export type Write = { path: string; set?: Record<string, unknown>; add?: [string | string[], number][]; join?: [string, string[]][]; onlyIf?: "there" | "new"; whole?: boolean };
 const field = (f: string | string[]) => (Array.isArray(f) ? f : [f]).map((x) => (/^[A-Za-z_]\w*$/.test(x) ? x : `\`${x.replace(/[\\`]/g, "\\$&")}\``)).join(".");
 
-export const save = (writes: Write[]) =>
-  google(`${API}${root()}:commit`, {
+export const save = (writes: Write[]): Promise<unknown> =>
+  !hasLogins() ? drive({ op: "save", writes }) : google(`${API}${root()}:commit`, {
     writes: writes.map((w) => ({
       update: { name: `${root()}/${w.path}`, fields: encAll(w.set ?? {}) },
       ...(w.whole ? {} : { updateMask: { fieldPaths: Object.keys(w.set ?? {}).map(field) } }),
@@ -121,6 +137,7 @@ export const save = (writes: Write[]) =>
   });
 
 export const remove = async (paths: string[]) => {
+  if (!hasLogins()) return void (await drive({ op: "remove", paths }));
   for (let i = 0; i < paths.length; i += 400) await google(`${API}${root()}:commit`, { writes: paths.slice(i, i + 400).map((p) => ({ delete: `${root()}/${p}` })) });
 };
 
@@ -130,7 +147,18 @@ type RawUser = { localId: string; displayName?: string; email?: string; photoUrl
 const toAccount = (u: RawUser): Account => ({ id: u.localId, name: u.displayName ?? "", email: u.email ?? "", photo: u.photoUrl ?? "", created: Number(u.createdAt ?? 0), last: Number(u.lastLoginAt ?? 0), blocked: u.disabled === true, google: Boolean(u.providerUserInfo?.some((p) => p.providerId === "google.com")) });
 const ids = () => `https://identitytoolkit.googleapis.com/v1/projects/${serviceKey()!.project_id}/accounts`;
 
+// Without the Firebase key the login list cannot be read, so each student is written down when they use the website.
+const toPerson = (d: Doc): Account => ({ id: d.id, name: String(d.name ?? ""), email: String(d.email ?? ""), photo: String(d.photo ?? ""), created: Number(d.created ?? 0), last: Number(d.last ?? 0), blocked: false, google: d.google === true });
+export async function rememberPerson(who: { sub: string; name?: string; email?: string; picture?: string; firebase?: { sign_in_provider?: string } }) {
+  if (hasLogins()) return;
+  const now = Date.now();
+  const old = await read(`people/${who.sub}`);
+  if (old && now - Number(old.last ?? 0) < 3600000) return;
+  await save([{ path: `people/${who.sub}`, set: { name: text(who.name, 80), email: text(who.email, 120), photo: text(who.picture, 500), google: who.firebase?.sign_in_provider === "google.com", last: now, ...(old ? {} : { created: now }) } }]);
+}
+
 export async function accounts(): Promise<Account[]> {
+  if (!hasLogins()) return (await find("people", { limit: 10000 })).map(toPerson);
   const out: Account[] = [];
   let next = "";
   // Up to 10,000 students.
@@ -143,6 +171,10 @@ export async function accounts(): Promise<Account[]> {
   return out;
 }
 export async function account(id: string) {
+  if (!hasLogins()) {
+    const d = await read(`people/${id}`);
+    return d ? toPerson(d) : null;
+  }
   const r = await google<{ users?: RawUser[] }>(`${ids()}:lookup`, { localId: [id] });
   return r.users?.[0] ? toAccount(r.users[0]) : null;
 }
@@ -151,6 +183,7 @@ export const deleteAccount = (id: string) => google(`${ids()}:delete`, { localId
 
 /** What to tell the admin when Firebase says no. */
 export function explainStorage(e: unknown): { text: string; code: string } {
+  if (e instanceof DriveError) return { code: "drive", text: explainDrive(e) };
   if (e instanceof StorageError) {
     if (/database.*does not exist|has not been used|is disabled/i.test(e.message)) return { code: "database", text: "The Firebase database is not created yet." };
     if (e.status === 401) return { code: "key", text: "Firebase did not accept the key. Make a new one and put it in Vercel as FIREBASE_SERVICE_ACCOUNT." };

@@ -19,7 +19,7 @@ async function googleKeys() {
 
 const part = (s: string) => JSON.parse(Buffer.from(s, "base64url").toString("utf8"));
 
-export type Who = { sub: string; name?: string; email?: string; email_verified?: boolean };
+export type Who = { sub: string; name?: string; email?: string; email_verified?: boolean; picture?: string; firebase?: { sign_in_provider?: string } };
 
 async function readToken(token: string): Promise<Who | null> {
   const bits = token.split(".");

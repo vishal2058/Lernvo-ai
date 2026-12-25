@@ -26,7 +26,7 @@ export async function call<T>(user: User, path: string, init: RequestInit = {}):
   return body as T;
 }
 
-const WIDEST = 1800;
+const WIDEST = 1600;
 
 /** Makes a photo smaller before it is sent, so pages stay fast. Logos keep their clear background. */
 async function shrink(file: File): Promise<Blob> {
@@ -41,7 +41,7 @@ async function shrink(file: File): Promise<Blob> {
     c.height = Math.max(1, Math.round(img.naturalHeight * k));
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
     const as = (type: string, q?: number) => new Promise<Blob | null>((done) => c.toBlob(done, type, q));
-    let out = await as("image/webp", 0.85);
+    let out = await as("image/webp", 0.82);
     // Some phones cannot write WebP and hand back a PNG, which is too heavy for a photo.
     if (out && out.type !== "image/webp" && file.type !== "image/png") out = await as("image/jpeg", 0.86);
     if (!out) throw new Error();

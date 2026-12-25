@@ -92,22 +92,24 @@ function StorageSetup({ step, again }: { step: string; again: () => void }) {
   return (
     <section className="ad-card ad-setup">
       <h2>Connect the private storage, one time</h2>
-      <p>Student names, certificates and requests are private, so they are kept in your own Firebase and not in GitHub. It is free for a website of this size. The key you make here is secret: never send it to anyone or paste it in a chat.</p>
-      <ol>
-        <li>
-          Open <a href="https://console.firebase.google.com/project/lernvo-ai-9c429/firestore" target="_blank" rel="noopener">Firestore in your Firebase project</a> and press Create database. Choose Standard edition, location <b>asia-south1 (Mumbai)</b>, and <b>production mode</b>.
-        </li>
-        {step === "storage" && (
-          <>
+      {step === "storage" ? (
+        <>
+          <p>Student names, certificates and requests are private, so they are kept in your own Google Drive and not in GitHub. The key you make here is secret: never send it to anyone or paste it in a chat.</p>
+          <ol>
             <li>
-              Open <a href="https://console.firebase.google.com/project/lernvo-ai-9c429/settings/serviceaccounts/adminsdk" target="_blank" rel="noopener">Service accounts</a>, press Generate new private key. A small file is saved on your computer.
+              Follow the steps in <a href="https://github.com/vishal2058/Lernvo-ai/blob/main/google-drive/README.md" target="_blank" rel="noopener">the Google Drive guide</a>. You paste one script, run setup and deploy it for <b>Anyone</b>.
             </li>
-            <li>Open that file with Notepad and copy everything in it.</li>
-            <li>In Vercel, open your Lernvo project, Settings, Environment Variables. Add the name <code>FIREBASE_SERVICE_ACCOUNT</code> and paste everything as the value. Save. Then delete the file from your computer.</li>
+            <li>In Vercel, open your Lernvo project, Settings, Environment Variables. Add <code>DRIVE_SCRIPT_URL</code> and <code>DRIVE_SCRIPT_KEY</code>. Save.</li>
             <li>In Vercel, open Deployments, press the three dots on the newest one and choose Redeploy.</li>
-          </>
-        )}
-      </ol>
+          </ol>
+        </>
+      ) : (
+        <ol>
+          <li>
+            Open <a href="https://console.firebase.google.com/project/lernvo-ai-9c429/firestore" target="_blank" rel="noopener">Firestore in your Firebase project</a> and press Create database. Choose Standard edition, location <b>asia-south1 (Mumbai)</b>, and <b>production mode</b>.
+          </li>
+        </ol>
+      )}
       <button className="ad-btn full" onClick={again}>I have done this, check again</button>
     </section>
   );

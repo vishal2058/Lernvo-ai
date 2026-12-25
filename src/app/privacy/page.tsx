@@ -26,7 +26,7 @@ When you ask for a certificate we save the name you type, your email address, yo
 We save the name, post, college or company, phone number and topic you write in the form, so we can call you back.
 
 ## Who can see it
-Only the Lernvo AI admin. We do not sell it and we do not use it for advertising. It is stored with Google Firebase, and the website runs on Vercel. They keep it for us.
+Only the Lernvo AI admin. We do not sell it and we do not use it for advertising. It is stored with Google (Firebase and Google Drive), and the website runs on Vercel. They keep it for us.
 
 ## How long we keep it
 Single visits are deleted after about 90 days. Account details and progress stay until you delete them or ask us to.

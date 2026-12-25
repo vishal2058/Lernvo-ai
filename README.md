@@ -33,9 +33,9 @@ npm start
 2. Add a **Web app** under Project settings and copy its config.
 3. Put the values in `.env.local`, and also in Vercel under **Project → Settings → Environment Variables**. The variable names are in `.env.example`.
 
-## Photos in Google Drive
+## Google Drive storage
 
-Photos uploaded in the admin panel are kept in the owner's Google Drive and shown at `/media/...`. One-time setup: [google-drive/README.md](google-drive/README.md). Until then they are kept in GitHub.
+Requests, certificates, students and visits are kept in a Google Sheet in the owner's Drive (or in Firestore when `FIREBASE_SERVICE_ACCOUNT` is set). Photos uploaded in the admin panel are kept in the owner's Google Drive and shown at `/media/...`. One-time setup: [google-drive/README.md](google-drive/README.md). Until then they are kept in GitHub.
 
 ## Project structure
 
