@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { User } from "firebase/auth";
 import { useAuth } from "@/components/AuthProvider";
 import { blank, checkPart, PARTS, partById, slugOf, type Part, type Problem } from "@/lib/content/schema";
-import { ApiError, call, upload, type Content, type Item, type Upload } from "./api";
+import { ApiError, call, upload, type Content, type Item } from "./api";
 import { Form, Photos, Thumb } from "./Fields";
 import { AIcon, useLoad, type AdminIcon } from "./parts";
 import { Home, Visitors, type Overview } from "./Visits";
@@ -15,7 +15,7 @@ import { Certificates } from "./Certificates";
 import "./admin.css";
 
 const DRAFT = "lernvo-admin-draft";
-type Draft = { base: Record<string, string>; changes: Record<string, unknown>; images: Upload[] };
+type Draft = { base: Record<string, string>; changes: Record<string, unknown> };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /* The open screen lives in the address (/admin#students), so the Back button of a phone works. */
@@ -226,12 +226,11 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
       draft = JSON.parse(localStorage.getItem(DRAFT) ?? "null");
     } catch {}
     const keep = Object.entries(draft?.changes ?? {}).filter(([id]) => partById(id) && draft!.base[id] === content.base[id]);
-    return { data: { ...content.data, ...Object.fromEntries(keep) }, images: draft?.images ?? [], back: keep.length > 0, lost: Object.keys(draft?.changes ?? {}).length > keep.length };
+    return { data: { ...content.data, ...Object.fromEntries(keep) }, back: keep.length > 0, lost: Object.keys(draft?.changes ?? {}).length > keep.length };
   });
   const [saved, setSaved] = useState(content.data);
   const [base, setBase] = useState(content.base);
   const [data, setData] = useState<Record<string, unknown>>(start.data);
-  const [images, setImages] = useState<Upload[]>(start.images);
   const [views, setViews] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState<(Problem & { part: string })[]>([]);
@@ -244,11 +243,11 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
     const t = setTimeout(() => {
       try {
         if (!changed.length) localStorage.removeItem(DRAFT);
-        else localStorage.setItem(DRAFT, JSON.stringify({ base, images, changes: Object.fromEntries(changed.map((id) => [id, data[id]])) } satisfies Draft));
+        else localStorage.setItem(DRAFT, JSON.stringify({ base, changes: Object.fromEntries(changed.map((id) => [id, data[id]])) } satisfies Draft));
       } catch {}
     }, 400);
     return () => clearTimeout(t);
-  }, [changed, data, base, images]);
+  }, [changed, data, base]);
 
   useEffect(() => {
     if (!changed.length) return;
@@ -274,7 +273,6 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
     () => ({
       send: async (file: File) => {
         const done = await upload(user, file);
-        if (done.sha) setImages((x) => [...x, { path: done.path, sha: done.sha }]);
         setViews((x) => ({ ...x, [done.path]: done.view }));
         return done.path;
       },
@@ -306,12 +304,11 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
       const done = await call<{ commit: string; base: Record<string, string>; data: Record<string, unknown> }>(user, "publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ base, images, changes: Object.fromEntries(changed.map((id) => [id, data[id]])) }),
+        body: JSON.stringify({ base, changes: Object.fromEntries(changed.map((id) => [id, data[id]])) }),
       });
       setSaved((s) => ({ ...s, ...done.data }));
       setData((d) => ({ ...d, ...done.data }));
       setBase((b) => ({ ...b, ...done.base }));
-      setImages([]);
       setLive({ state: "building", commit: done.commit });
     } catch (e) {
       setMessage((e as Error).message);

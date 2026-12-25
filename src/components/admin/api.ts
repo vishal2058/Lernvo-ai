@@ -5,8 +5,8 @@ import type { Problem } from "@/lib/content/schema";
 
 export type Item = Record<string, unknown> & { id?: string; _new?: boolean };
 export type Content = { data: Record<string, unknown>; base: Record<string, string>; commit: string };
-/** A photo in GitHub has a sha and joins the website with the next publish. One in Google Drive is ready at once. */
-export type Upload = { path: string; sha?: string };
+/** A photo in Google Drive. It is ready at once. */
+export type Upload = { path: string };
 
 export class ApiError extends Error {
   constructor(public code: string, text: string, public bad: Problem[] = []) {

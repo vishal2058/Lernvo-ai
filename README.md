@@ -35,7 +35,7 @@ npm start
 
 ## Google Drive storage
 
-Requests, certificates, students and visits are kept in a Google Sheet in the owner's Drive (or in Firestore when `FIREBASE_SERVICE_ACCOUNT` is set). Photos uploaded in the admin panel are kept in the owner's Google Drive and shown at `/media/...`. One-time setup: [google-drive/README.md](google-drive/README.md). Until then they are kept in GitHub.
+Requests, certificates, students and visits are kept in a Google Sheet in the owner's Drive (or in Firestore when `FIREBASE_SERVICE_ACCOUNT` is set). Photos uploaded in the admin panel are kept in the owner's Google Drive and shown at `/media/...`. One-time setup: [google-drive/README.md](google-drive/README.md). Photos are never saved in GitHub: until Drive is connected, uploading shows an error.
 
 ## Project structure
 

@@ -1,6 +1,6 @@
 # Keep the website's photos and data in Google Drive
 
-Workshop requests, certificates, students and visits are kept in a Google Sheet called "Lernvo AI website data". New photos from the admin panel are saved in a Drive folder called "Lernvo AI website photos". The website reads them from there. Until these steps are done, photos keep going to GitHub as before.
+Workshop requests, certificates, students and visits are kept in a Google Sheet called "Lernvo AI website data". New photos from the admin panel are saved in a Drive folder called "Lernvo AI website photos". The website reads them from there. Nothing uploaded is saved in GitHub. Until these steps are done, uploading a photo shows an error.
 
 Do this on a computer, logged in to the Google account whose storage you want to use.
 

@@ -1,5 +1,5 @@
-// GitHub is the storage for text, in /content. Photos go to Google Drive (src/lib/server/drive.ts), or to
-// /public/uploads until Drive is connected. One publish is one commit,
+// GitHub is the storage for text, in /content. Photos are never kept here:
+// they go to Google Drive (src/lib/server/drive.ts). One publish is one commit,
 // and every commit makes Vercel build the website again.
 import { checkPart, courseList, PARTS, partById, toFile, type Problem } from "@/lib/content/schema";
 
@@ -58,13 +58,10 @@ export async function readContent() {
   return { data, base, commit };
 }
 
-/** Keeps one photo in GitHub. It joins the website with the next publish that uses it. */
-export const saveImage = async (bytes: Buffer) => (await gh<{ sha: string }>("/git/blobs", { content: bytes.toString("base64"), encoding: "base64" })).sha;
-
-export type Publish = { changes: Record<string, unknown>; base: Record<string, string>; images: { path: string; sha: string }[] };
+export type Publish = { changes: Record<string, unknown>; base: Record<string, string> };
 export type Result = { ok: true; commit: string; base: Record<string, string>; data: Record<string, unknown> } | { ok: false; status: number; text: string; bad?: Problem[] };
 
-export async function publish({ changes, base, images }: Publish): Promise<Result> {
+export async function publish({ changes, base }: Publish): Promise<Result> {
   const write: Record<string, string> = {};
   const data: Record<string, unknown> = {};
   const bad: Problem[] = [];
@@ -86,15 +83,10 @@ export async function publish({ changes, base, images }: Publish): Promise<Resul
     if (now.find((f) => f.path === `content/${id}.json`)?.sha !== base[id])
       return { ok: false, status: 409, text: `“${partById(id)!.label}” was changed somewhere else, maybe on another phone or computer. Copy your new text, reload this page and add it again.` };
 
-  const all = Object.values(write).join("\n");
-  const photos = images.filter((i) => all.includes(`${i.path}`));
   const parentTree = (await gh<{ tree: { sha: string } }>(`/git/commits/${parent}`)).tree.sha;
   const tree = await gh<{ sha: string }>("/git/trees", {
     base_tree: parentTree,
-    tree: [
-      ...Object.entries(write).map(([path, content]) => ({ path, mode: "100644", type: "blob", content })),
-      ...photos.map((i) => ({ path: `public${i.path}`, mode: "100644", type: "blob", sha: i.sha })),
-    ],
+    tree: Object.entries(write).map(([path, content]) => ({ path, mode: "100644", type: "blob", content })),
   });
   const names = Object.keys(changes).map((id) => partById(id)!.label);
   const commit = await gh<{ sha: string }>("/git/commits", { message: `Admin: update ${names.join(", ")}`, tree: tree.sha, parents: [parent] });

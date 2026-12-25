@@ -7,14 +7,10 @@ import { blank, type Field } from "@/lib/content/schema";
 type Data = Record<string, unknown>;
 export const Photos = createContext<{ send: (f: File) => Promise<string>; view: (path: string) => string }>({ send: async () => "", view: (p) => p });
 
-const RAW = "https://raw.githubusercontent.com/vishal2058/Lernvo-ai/main/public";
-
-/** A picture that may be newer than the website: it is then shown straight from GitHub. */
 export function Thumb({ src, className = "" }: { src: string; className?: string }) {
   const { view } = useContext(Photos);
-  const [late, setLate] = useState("");
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={late === src ? RAW + src : view(src)} alt="" className={className} onError={() => src.startsWith("/uploads/") && late !== src && setLate(src)} />;
+  return <img src={view(src)} alt="" className={className} />;
 }
 
 function PhotoButton({ label, onDone, className }: { label: string; onDone: (path: string) => void; className: string }) {
