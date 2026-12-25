@@ -1,4 +1,5 @@
-// GitHub is the storage: text goes to /content and photos to /public/uploads. One publish is one commit,
+// GitHub is the storage for text, in /content. Photos go to Google Drive (src/lib/server/drive.ts), or to
+// /public/uploads until Drive is connected. One publish is one commit,
 // and every commit makes Vercel build the website again.
 import { checkPart, courseList, PARTS, partById, toFile, type Problem } from "@/lib/content/schema";
 

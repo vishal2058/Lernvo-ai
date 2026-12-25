@@ -288,7 +288,7 @@ function check(fields: Field[], input: unknown, at: string, bad: Problem[]): Dat
         continue;
       }
       if (f.t === "image") {
-        if (!/^\/(uploads|front|dashboard|courses)\/[\w/-]+\.(webp|png|jpe?g|svg)$/.test(v)) say("This picture cannot be used. Upload it again.");
+        if (!/^\/(media|uploads|front|dashboard|courses)\/[\w/-]+\.(webp|png|jpe?g|svg)$/.test(v)) say("This picture cannot be used. Upload it again.");
       } else if (f.t === "pick") {
         if (!f.options!.some(([o]) => o === v)) say("Choose one from the list.");
       } else if (f.t === "date") {

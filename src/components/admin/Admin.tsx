@@ -274,7 +274,7 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
     () => ({
       send: async (file: File) => {
         const done = await upload(user, file);
-        setImages((x) => [...x, { path: done.path, sha: done.sha }]);
+        if (done.sha) setImages((x) => [...x, { path: done.path, sha: done.sha }]);
         setViews((x) => ({ ...x, [done.path]: done.view }));
         return done.path;
       },
