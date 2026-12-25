@@ -15,6 +15,7 @@ import {
 } from "firebase/auth";
 import { firebaseAuth } from "@/lib/firebase";
 import { authErrorMessage } from "@/lib/authErrors";
+import { Ico } from "@/components/front/Icons";
 import { useAuth } from "@/components/AuthProvider";
 
 type Mode = "signin" | "signup" | "reset";
@@ -99,177 +100,118 @@ export default function LoginPage() {
     mode === "signin" ? "Welcome back" : mode === "signup" ? "Create your account" : "Reset your password";
   const subtitle =
     mode === "signin"
-      ? "Sign in to continue learning with Lernvo AI."
+      ? "Log in to continue learning with Lernvo AI."
       : mode === "signup"
         ? "Start learning smarter with Lernvo AI."
         : "Enter your email and we'll send you a reset link.";
 
   return (
-    <main className="lg relative flex min-h-dvh flex-1 items-center justify-center overflow-hidden bg-(--lg-page) px-5 py-12 text-(--lg-ink)">
-      <div className="fade-up relative z-10 w-full max-w-md">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-3">
-          <Image src="/logo-mark.png" alt="" width={84} height={52} priority className="h-10 w-auto" />
-          <span className="text-[26px] font-bold tracking-tight">Lernvo AI</span>
-        </Link>
+    <div className="wk-wrap wk-enter">
+      <div className="wk-enter-side">
+        <h2>
+          Learn AI and coding, <em>one small step a day.</em>
+        </h2>
+        <Image src="/front/articles/how-to-learn-ai-roadmap.webp" alt="" width={1600} height={900} sizes="(max-width: 960px) 1px, 620px" />
+        <ul>
+          <li>
+            <Ico name="play" /> Free Python course in Hindi and English
+          </li>
+          <li>
+            <Ico name="layers" /> Your progress, saved
+          </li>
+          <li>
+            <Ico name="cap" /> A certificate when you finish
+          </li>
+        </ul>
+      </div>
 
-        <div className="rounded-3xl border border-(--lg-line) bg-(--lg-card) p-7 shadow-[0_30px_60px_-40px_rgba(22,90,200,0.6)] sm:p-8">
-          <h1 className="text-2xl font-semibold">{title}</h1>
-          <p className="mt-1.5 text-sm text-(--lg-text)">{subtitle}</p>
+      <div className="wk-card wk-enter-box">
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
 
-          {mode !== "reset" && (
-            <>
-              <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={busy}
-                className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-(--lg-line) bg-white px-4 py-3 text-sm font-medium text-gray-900 transition hover:bg-gray-100 disabled:opacity-60"
-              >
-                <GoogleIcon />
-                Continue with Google
-              </button>
+        {mode !== "reset" && (
+          <>
+            <button type="button" onClick={handleGoogle} disabled={busy} className="wk-google">
+              <GoogleIcon />
+              Continue with Google
+            </button>
+            <p className="wk-or">or use your email</p>
+          </>
+        )}
 
-              <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-(--lg-text)">
-                <span className="h-px flex-1 bg-(--lg-line)" />
-                or
-                <span className="h-px flex-1 bg-(--lg-line)" />
-              </div>
-            </>
+        <form onSubmit={handleSubmit} className={mode === "reset" ? "alone" : undefined}>
+          {mode === "signup" && (
+            <div>
+              <label htmlFor="login-name" className="wk-enter-label">
+                Name
+              </label>
+              <input id="login-name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+            </div>
           )}
 
-          <form onSubmit={handleSubmit} className={mode === "reset" ? "mt-6 space-y-4" : "space-y-4"}>
-            {mode === "signup" && (
-              <Field label="Name">
-                <input
-                  type="text"
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  className={inputClass}
-                />
-              </Field>
-            )}
+          <div>
+            <label htmlFor="login-email" className="wk-enter-label">
+              Email
+            </label>
+            <input id="login-email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          </div>
 
-            <Field label="Email">
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                inputMode="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className={inputClass}
-              />
-            </Field>
-
-            {mode !== "reset" && (
-              <Field
-                label="Password"
-                action={
-                  mode === "signin" ? (
-                    <button
-                      type="button"
-                      onClick={() => switchMode("reset")}
-                      className="text-xs text-(--lg-blue) hover:underline"
-                    >
-                      Forgot password?
-                    </button>
-                  ) : null
-                }
-              >
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={6}
-                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === "signup" ? "At least 6 characters" : "Your password"}
-                    className={`${inputClass} pr-16`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    className="absolute inset-y-0 right-3 text-xs text-(--lg-text) hover:text-(--lg-ink)"
-                  >
-                    {showPassword ? "Hide" : "Show"}
+          {mode !== "reset" && (
+            <div>
+              {/* The button is beside the label, not inside it: a tap on "Password" must go to the box. */}
+              <div className="wk-enter-label">
+                <label htmlFor="login-password">Password</label>
+                {mode === "signin" && (
+                  <button type="button" onClick={() => switchMode("reset")} className="wk-link">
+                    Forgot password?
                   </button>
-                </div>
-              </Field>
-            )}
-
-            {error && (
-              <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-(--lg-red)">
-                {error}
-              </p>
-            )}
-            {notice && (
-              <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-(--lg-green)">
-                {notice}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-xl bg-gradient-to-r from-[#0a4bff] to-[#0080f5] px-4 py-3 text-[15px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
-            >
-              {busy
-                ? "Please wait…"
-                : mode === "signin"
-                  ? "Sign in"
-                  : mode === "signup"
-                    ? "Create account"
-                    : "Send reset link"}
-            </button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-(--lg-text)">
-            {mode === "signin" && (
-              <>
-                New to Lernvo AI?{" "}
-                <button onClick={() => switchMode("signup")} className="font-medium text-(--lg-blue) hover:underline">
-                  Create an account
+                )}
+              </div>
+              <div className="wk-pass">
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === "signup" ? "At least 6 characters" : "Your password"}
+                />
+                <button type="button" onClick={() => setShowPassword((s) => !s)} aria-label={showPassword ? "Hide password" : "Show password"}>
+                  {showPassword ? "Hide" : "Show"}
                 </button>
-              </>
-            )}
-            {mode === "signup" && (
-              <>
-                Already have an account?{" "}
-                <button onClick={() => switchMode("signin")} className="font-medium text-(--lg-blue) hover:underline">
-                  Sign in
-                </button>
-              </>
-            )}
-            {mode === "reset" && (
-              <button onClick={() => switchMode("signin")} className="font-medium text-(--lg-blue) hover:underline">
-                ← Back to sign in
-              </button>
-            )}
-          </p>
-          <p className="mt-3 text-center text-sm text-(--lg-text)">
-            See what we save on our <Link href="/privacy" className="text-(--lg-blue) hover:underline">Privacy page</Link>.
-          </p>
-        </div>
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="wk-enter-say bad">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p role="status" className="wk-enter-say good">
+              {notice}
+            </p>
+          )}
+
+          <button type="submit" disabled={busy} className="wk-btn full">
+            {busy ? "Please wait…" : mode === "signin" ? "Log in" : mode === "signup" ? "Create account" : "Send reset link"}
+          </button>
+        </form>
+
+        <p className="wk-enter-end">
+          {mode === "signin" ? "New to Lernvo AI? " : mode === "signup" ? "Already have an account? " : ""}
+          <button type="button" onClick={() => switchMode(mode === "signin" ? "signup" : "signin")} className="wk-link">
+            {mode === "signin" ? "Create an account" : mode === "signup" ? "Log in" : "Back to log in"}
+          </button>
+        </p>
+        <p className="wk-enter-end">
+          See what we save on our <Link href="/privacy">Privacy page</Link>.
+        </p>
       </div>
-    </main>
-  );
-}
-
-const inputClass =
-  "w-full rounded-xl border border-(--lg-line) bg-(--lg-field) px-3.5 py-3 text-base text-(--lg-ink) placeholder:text-(--lg-text)/70 outline-none transition focus:border-(--lg-blue) focus:ring-2 focus:ring-(--lg-blue)/30";
-
-function Field({ label, action, children }: { label: string; action?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 flex items-center justify-between text-sm font-medium text-(--lg-ink)">
-        {label}
-        {action}
-      </span>
-      {children}
-    </label>
+    </div>
   );
 }
 

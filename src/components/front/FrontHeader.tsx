@@ -28,7 +28,7 @@ export function Brand() {
 }
 
 /** Night or day. The choice is remembered and used on the other pages too. */
-function ThemeButton() {
+function ThemeButton({ inMenu = false }: { inMenu?: boolean }) {
   const flip = () => {
     const root = document.documentElement;
     const day = root.dataset.front !== "day";
@@ -36,8 +36,17 @@ function ThemeButton() {
     else delete root.dataset.front;
     setPref("dark", !day);
   };
+  if (inMenu)
+    return (
+      <button type="button" onClick={flip} className="wk-flip">
+        <Ico name="sun" className="wk-night" />
+        <Ico name="moon" className="wk-day" />
+        <span className="wk-night">Light colours</span>
+        <span className="wk-day">Dark colours</span>
+      </button>
+    );
   return (
-    <button type="button" onClick={flip} className="wk-round" data-wk="theme" aria-label="Switch between light and dark">
+    <button type="button" onClick={flip} className="wk-round wk-theme" data-wk="theme" aria-label="Switch between light and dark">
       <Ico name="sun" className="wk-night" />
       <Ico name="moon" className="wk-day" />
     </button>
@@ -58,7 +67,7 @@ export default function FrontHeader({ at, form, blog }: { at: string; form: bool
   useEffect(() => {
     if (!open) return;
     const button = opener.current;
-    const wide = matchMedia("(min-width: 1161px)");
+    const wide = matchMedia("(min-width: 1280px)");
     const close = () => setOpen(false);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.documentElement.classList.add("wk-still");
@@ -92,7 +101,7 @@ export default function FrontHeader({ at, form, blog }: { at: string; form: bool
           </nav>
           <div className="wk-acts">
             <ThemeButton />
-            <Link href={account.href} className="wk-btn line sm wk-wide">
+            <Link href={account.href} className="wk-btn line sm wk-login">
               {account.label}
             </Link>
             <a href={connect} className="wk-btn full sm wk-wide">
@@ -124,6 +133,7 @@ export default function FrontHeader({ at, form, blog }: { at: string; form: bool
               Connect
             </a>
           </nav>
+          <ThemeButton inMenu />
         </div>
       </div>
     </>

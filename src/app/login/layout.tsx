@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import FrontPage from "@/components/front/FrontPage";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Log in or Sign up",
@@ -6,6 +8,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/login" },
 };
 
-export default function LoginLayout({ children }: { children: React.ReactNode }) {
-  return children;
+export const viewport: Viewport = { themeColor: "#0c1523" };
+
+export default async function LoginLayout({ children }: { children: React.ReactNode }) {
+  const { organization } = await getContent();
+  return (
+    <FrontPage at="/login" schema={[organization]}>
+      {children}
+    </FrontPage>
+  );
 }

@@ -29,7 +29,7 @@ export default async function CoursesPage() {
     <PageShell>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [courseList(COURSES), breadcrumbs([["Home", "/"], ["Courses", "/courses"]])] }} />
       <section className="mx-auto max-w-[1280px] px-5 pb-6 pt-8 sm:px-10 sm:pt-12">
-        <nav aria-label="Breadcrumb" className="text-sm text-[#4a5578]">
+        <nav aria-label="Breadcrumb" className="text-sm text-[#4a5578] [&_a]:inline-block [&_a]:py-2.5">
           <Link href="/" className="hover:text-[#1a7cf5]">Home</Link> <span className="mx-1.5">›</span> <span className="text-[#0b1437]">Courses</span>
         </nav>
         <h1 className="hp-rise mt-4 max-w-3xl text-[34px] font-extrabold leading-[1.1] tracking-[-0.02em] sm:text-[48px]">

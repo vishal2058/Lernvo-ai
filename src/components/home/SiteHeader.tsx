@@ -106,7 +106,7 @@ export default function SiteHeader({ home = true }: { home?: boolean }) {
               <Link href="/login" className="whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[15px] font-medium xl:px-5 xl:text-[16px] text-[#0b1437] transition hover:border-[#1673ff]">
                 Log in
               </Link>
-              <Link href="/login" className="hp-shine whitespace-nowrap rounded-xl bg-[#1a7cf5] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(22,115,255,0.8)] transition hover:bg-[#0b66e0] xl:px-5 xl:text-[16px]">
+              <Link href="/login?mode=signup" className="hp-shine whitespace-nowrap rounded-xl bg-[#1a7cf5] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(22,115,255,0.8)] transition hover:bg-[#0b66e0] xl:px-5 xl:text-[16px]">
                 Get Started
               </Link>
             </>
@@ -122,18 +122,17 @@ export default function SiteHeader({ home = true }: { home?: boolean }) {
       </div>
 
       {/* Mobile */}
-      <div className="flex h-16 items-center justify-between px-5 lg:hidden">
+      <div className="flex h-16 items-center justify-between gap-2 px-4 lg:hidden">
         <Logo size="sm" />
-        <div className="flex items-center gap-2.5 text-[#0b1437]">
+        <div className="flex items-center gap-1.5 text-[#0b1437]">
           <SearchDialog
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_4px_14px_-6px_rgba(22,90,200,0.4)] ring-1 ring-slate-100"
+            className="hidden h-11 w-11 items-center justify-center rounded-full bg-white min-[400px]:flex shadow-[0_4px_14px_-6px_rgba(22,90,200,0.4)] ring-1 ring-slate-100"
             iconClass="h-5 w-5"
           />
-          <Link href={user ? "/dashboard" : "/login"} aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_4px_14px_-6px_rgba(22,90,200,0.4)] ring-1 ring-slate-100">
-            <Icon.bell className="h-5 w-5" />
-            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#1a7cf5] ring-2 ring-white" />
+          <Link href={user ? "/dashboard" : "/login"} className="flex h-11 items-center whitespace-nowrap rounded-full bg-[#1a7cf5] px-4 text-[15px] font-semibold text-white">
+            {user ? "Dashboard" : "Log in"}
           </Link>
-          <button onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="ml-1 transition active:scale-90">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="flex h-11 w-11 items-center justify-center transition active:scale-90">
             <Icon.menu className="h-7 w-7" />
           </button>
         </div>

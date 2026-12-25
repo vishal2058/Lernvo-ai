@@ -292,12 +292,12 @@ html[data-front="day"] .wk-glass { background: linear-gradient(115deg, rgba(255,
   .wk-sub { max-width: 430px; }
   .wk-hero .wk-btn { padding: 0 22px; font-size: 16px; }
 }
-@media (max-width: 1160px) {
+@media (max-width: 1279.98px) {
   .wk-nav, .wk-wide { display: none; }
   .wk-menu-btn { display: grid; }
   .wk-acts { gap: 6px; }
 }
-@media (min-width: 1161px) {
+@media (min-width: 1280px) {
   .wk-side { display: none; }
 }
 @media (max-width: 1000px) {
@@ -411,4 +411,63 @@ html[data-front="day"] .wk-glass { background: linear-gradient(115deg, rgba(255,
   .wk-toc { position: static; max-height: none; padding: 20px 22px; border: 1px solid var(--edge); border-radius: 16px; }
   .wk-toc ol { border: 0; } .wk-toc a { padding: 8px 0; }
   .wk-article .rich { font-size: 18px; line-height: 1.75; }
+}
+
+/* Login stays in the header on every screen. On a small phone the light and dark switch moves into the menu. */
+.wk-flip { display: none; }
+@media (max-width: 480px) {
+  .wk-bar { gap: 8px; }
+  .wk-left { gap: 2px; }
+  .wk-login { padding: 0 17px !important; }
+  .wk-theme { display: none; }
+  .wk-flip { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; margin-top: 12px; padding: 0 12px; border-radius: 14px; font-size: 16.5px; font-weight: 600; cursor: pointer; }
+  .wk-flip .wk-ico { font-size: 19px; color: var(--acc); }
+}
+@media (max-width: 350px) {
+  .wk-brand { gap: 7px; font-size: 19px; }
+  .wk-brand img { width: 36px; }
+}
+
+/* login and sign up */
+.wk-enter { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 440px); align-items: center; justify-content: space-between; gap: clamp(32px, 6vw, 88px); min-height: calc(100dvh - 260px); padding-block: clamp(28px, 4vw, 56px) clamp(48px, 7vw, 88px); }
+.wk-enter-side h2 { font-family: var(--wk-serif), Georgia, serif; font-size: clamp(32px, 3.5vw, 48px); font-weight: 600; line-height: 1.12; text-wrap: balance; }
+.wk-enter-side img { width: 100%; height: auto; margin-top: 26px; border: 1px solid var(--edge); border-radius: 20px; }
+.wk-enter-side ul { display: grid; gap: 12px; margin-top: 24px; }
+.wk-enter-side li { display: flex; align-items: center; gap: 12px; font-size: 17px; color: var(--soft); }
+.wk-enter-side li .wk-ico { font-size: 19px; color: var(--acc); }
+.wk-enter-box { padding: clamp(22px, 3vw, 36px); }
+.wk-enter-box h1 { margin: 0; font-size: clamp(29px, 2.6vw, 35px); line-height: 1.15; }
+.wk-enter-box h1 + p { margin-top: 8px; color: var(--soft); }
+.wk-google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 52px; margin-top: 22px; border: 1px solid #d5dbe6; border-radius: 99px; background: #fff; color: #17203a; font-size: 16.5px; font-weight: 600; cursor: pointer; }
+.wk-google:hover { background: #f1f4fa; }
+.wk-or { display: flex; align-items: center; gap: 14px; margin: 18px 0; font-size: 15px; color: var(--soft); }
+.wk-or::before, .wk-or::after { content: ""; flex: 1; height: 1px; background: var(--edge); }
+.wk-enter-box form { display: grid; gap: 16px; }
+.wk-enter-box form.alone { margin-top: 22px; }
+.wk-enter-label { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 4px; font-size: 15.5px; font-weight: 500; }
+.wk-enter-box input { width: 100%; height: 52px; padding: 0 15px; border: 1px solid color-mix(in srgb, var(--soft) 55%, transparent); border-radius: 12px; background: var(--field); color: var(--ink); font-size: 17px; }
+.wk-enter-box input::placeholder { color: color-mix(in srgb, var(--soft) 75%, transparent); }
+.wk-pass { position: relative; }
+.wk-pass input { padding-right: 72px; }
+.wk-pass button { position: absolute; inset: 0 0 0 auto; width: 68px; font-size: 15px; color: var(--soft); cursor: pointer; }
+.wk-enter-box form .wk-btn { width: 100%; }
+.wk-enter-box button:disabled { opacity: 0.6; cursor: default; }
+.wk-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--accin); cursor: pointer; }
+.wk-enter-label .wk-link { margin-block: -6px; font-size: 15px; }
+.wk-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wk-enter-say { padding: 12px 15px; border: 1px solid; border-radius: 12px; font-size: 15.5px; }
+.wk-enter-say.bad { border-color: #e8606f; background: rgba(232, 60, 80, 0.13); }
+.wk-enter-say.good { border-color: #35b985; background: rgba(40, 180, 120, 0.13); }
+.wk-enter-end { margin-top: 14px; text-align: center; font-size: 16px; color: var(--soft); }
+.wk-enter-end + .wk-enter-end { margin-top: 0; font-size: 15px; }
+.wk-enter-end a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 960px) {
+  .wk-enter { grid-template-columns: minmax(0, 480px); justify-content: center; min-height: 0; padding-top: 20px; }
+  .wk-enter-side { display: none; }
+}
+
+/* Tablets: a shorter picture and buttons side by side, so the main button is on the first screen. */
+@media (min-width: 640px) and (max-width: 1060px) {
+  .wk-hero .wk-pic { aspect-ratio: auto; height: clamp(300px, 42vw, 400px); }
+  .wk-hero .wk-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

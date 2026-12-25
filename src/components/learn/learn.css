@@ -15,6 +15,7 @@
 .lk-top { display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; }
 .lk-crumbs { font-size: 15px; min-width: 0; }
 .lk-crumbs i { margin: 0 7px; font-style: normal; opacity: .6; }
+.lk-crumbs a { display: inline-block; padding: 9px 0; }
 .lk-crumbs a:hover { color: var(--blue); }
 .lk-crumbs span { color: var(--ink); }
 .lk-lang { display: flex; padding: 4px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
@@ -260,7 +261,7 @@
   .lk-map li:first-child::before { background-size: 3px 100%, 26px 3px; }
   .lk-map li:last-child::before { background-size: 3px 28px, 26px 3px; }
   .lk-map li > b { min-width: 0; }
-  .lk pre, .lk-try textarea { font-size: 15.5px; }
+  .lk pre { font-size: 15.5px; }
   .lk-list.is-wide a { padding: 13px 14px; gap: 13px; }
   .lk-nav { grid-template-columns: 1fr; } .lk-nav > span { display: none; } .lk-nav a:last-child { text-align: left; }
 }
@@ -270,4 +271,8 @@
   html:has(.lk-cert), body:has(.lk-cert) { height: 100vh; min-height: 0 !important; overflow: hidden; }
   body:has(.lk-cert) * { visibility: hidden; }
   body:has(.lk-cert) .lk-cert img { visibility: visible; position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; border: 0; border-radius: 0; box-shadow: none; }
+}
+@media (max-width: 350px) {
+  .lk-steps a { font-size: 14.5px; }
+  .lk-steps li:not(.is-on) i { display: none; }
 }

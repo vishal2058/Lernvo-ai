@@ -428,7 +428,7 @@ html.dark { color-scheme: dark; }
 .dark .hp .to-\[\#eef3ff\] { --tw-gradient-to: #0b1430; }
 .dark .hp .to-\[\#eef4ff\] { --tw-gradient-to: #0b1430; }
 .dark .hp .via-\[\#f6f9ff\] { --tw-gradient-via: #0b1430; }
-.dark .hp .hover:bg-blue-50:hover, .dark .hp .hover:bg-\[\#eef4ff\]:hover, .dark .hp .hover:bg-\[\#eaf2ff\]:hover, .dark .hp .hover:bg-\[\#e8f1ff\]:hover { background-color: rgba(26,124,245,0.18); }
+.dark .hp .hover\:bg-blue-50:hover, .dark .hp .hover\:bg-\[\#eef4ff\]:hover, .dark .hp .hover\:bg-\[\#eaf2ff\]:hover, .dark .hp .hover\:bg-\[\#e8f1ff\]:hover { background-color: rgba(26,124,245,0.18); }
 
 /* ---------- Calm mode: turn animations off ---------- */
 .calm .hp *, .calm .hp *::before, .calm .hp *::after { animation: none !important; }

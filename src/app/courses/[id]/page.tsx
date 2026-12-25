@@ -110,7 +110,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
       />
 
       <section className="mx-auto max-w-[1100px] px-5 pb-6 pt-8 sm:px-10 sm:pt-12">
-        <nav aria-label="Breadcrumb" className="text-sm text-[#4a5578]">
+        <nav aria-label="Breadcrumb" className="text-sm text-[#4a5578] [&_a]:inline-block [&_a]:py-2.5">
           <Link href="/" className="hover:text-[#1a7cf5]">Home</Link>
           <span className="mx-1.5">›</span>
           <Link href="/courses" className="hover:text-[#1a7cf5]">Courses</Link>
