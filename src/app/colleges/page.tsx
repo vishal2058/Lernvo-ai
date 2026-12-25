@@ -4,23 +4,27 @@ import Link from "next/link";
 import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
 import { CollegeCard } from "@/components/front/Proof";
-import { CONTROL, COLLEGES, SITE } from "@/lib/content";
-import { breadcrumbs, OG_IMAGE, organization } from "@/lib/schema";
+import { getContent } from "@/lib/content";
+import { breadcrumbs, OG_IMAGE } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Colleges We Have Visited for AI Workshops | Lernvo AI";
 const DESCRIPTION = "Colleges where Lernvo AI has taught hands-on AI workshops: agentic AI, generative AI, neural networks and machine learning.";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { COLLEGES } = await getContent();
+  return {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/colleges" },
   openGraph: { type: "website", url: "/colleges", title: TITLE, description: DESCRIPTION, images: [OG_IMAGE] },
   robots: COLLEGES.length ? undefined : { index: false },
-};
+  };
+}
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
-export default function CollegesPage() {
+export default async function CollegesPage() {
+  const { CONTROL, COLLEGES, SITE, organization } = await getContent();
   if (!CONTROL.pages.colleges) notFound();
   const schema = [
     organization,

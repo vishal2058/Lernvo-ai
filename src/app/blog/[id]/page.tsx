@@ -6,17 +6,23 @@ import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
 import { PostCard } from "@/components/front/Proof";
 import Rich, { headings } from "@/components/Rich";
-import { longDate, NONE, POSTS } from "@/lib/content";
+import { getContent, longDate, NONE } from "@/lib/content";
 import { minutes, readNext, shareImage } from "@/lib/post-topics";
-import { breadcrumbs, OG_IMAGE, ORG_ID, organization } from "@/lib/schema";
+import { breadcrumbs, OG_IMAGE, ORG_ID } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const generateStaticParams = () => (POSTS.length ? POSTS.map((p) => ({ id: p.id })) : [{ id: NONE }]);
+// A page that was not there at the last build is made whole on its first visit, so it never opens half empty.
+export const instant = false;
+export async function generateStaticParams() {
+  const { POSTS } = await getContent();
+  return POSTS.length ? POSTS.map((p) => ({ id: p.id })) : [{ id: NONE }];
+}
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { POSTS } = await getContent();
   const { id } = await params;
   const p = POSTS.find((x) => x.id === id);
   if (!p) return { robots: { index: false } };
@@ -31,10 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PostPage({ params }: Props) {
+  const { POSTS, organization } = await getContent();
   const { id } = await params;
   const p = POSTS.find((x) => x.id === id);
   if (!p) notFound();
-  const { topic, posts: more } = readNext(p.id);
+  const { topic, posts: more } = readNext(POSTS, p.id);
   const parts = headings(p.text);
   const schema = [
     organization,

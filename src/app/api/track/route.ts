@@ -3,7 +3,7 @@ import { answer, fromElsewhere, isAdminEmail, whoIs } from "@/lib/admin/auth";
 import { hasStorage, indiaDay, save, StorageError, text, type Write } from "@/lib/server/firebase";
 
 // Only real pages and well-known places are counted by name, so nobody can fill the counters with nonsense.
-const PAGES = new Set(["/", "/login", "/dashboard", "/privacy", "/verify", "/blog", "/colleges", "/courses/python/certificate", "/hi/courses/python/certificate", ...sitemap().map((p) => new URL(p.url).pathname)]);
+const pages = async () => new Set(["/", "/login", "/dashboard", "/privacy", "/verify", "/blog", "/colleges", "/courses/python/certificate", "/hi/courses/python/certificate", ...(await sitemap()).map((p) => new URL(p.url).pathname)]);
 const PLACES: [RegExp, string][] = [[/(^|\.)google\./, "Google"], [/(^|\.)bing\.com$/, "Bing"], [/(^|\.)(facebook|fb)\.com$/, "Facebook"], [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)(linkedin\.com|lnkd\.in)$/, "LinkedIn"], [/whatsapp|(^|\.)wa\.me$/, "WhatsApp"], [/youtu/, "YouTube"], [/(^|\.)(t\.co|x\.com|twitter\.com)$/, "X"], [/chatgpt|openai|claude|perplexity|gemini/, "AI assistant"]];
 
 const whole = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : 0);
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const visit = text(b?.visit, 40);
   const asked = text(b?.path, 120).replace(/(.)\/$/, "$1");
   if (!b || !/^[a-z0-9]{12,40}$/.test(visit) || !asked.startsWith("/") || asked.startsWith("/admin")) return answer({ ok: false }, 400);
-  const path = PAGES.has(asked) ? asked : "/other";
+  const path = (await pages().catch(() => new Set<string>())).has(asked) ? asked : "/other";
   const who = await whoIs(request);
   if (who && isAdminEmail(who.email)) return answer({ ok: true });
 

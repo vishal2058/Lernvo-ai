@@ -4,12 +4,13 @@ import Link from "next/link";
 import CourseCatalog from "@/components/courses/CourseCatalog";
 import Practice from "@/components/study/Practice";
 import { useAuth } from "@/components/AuthProvider";
-import { COURSES } from "@/lib/courses";
+import { useSite } from "@/components/site/SiteData";
 import { useStudy } from "@/lib/study";
 import { Heading, card } from "./Sections";
 
 /** Every course, then one Python question to try without logging in. */
 export default function CoursesSection() {
+  const { COURSES } = useSite();
   const { user } = useAuth();
   const study = useStudy(user?.uid);
   const toPractice = () => document.getElementById("practice")?.scrollIntoView({ behavior: "smooth", block: "center" });

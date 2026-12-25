@@ -1,4 +1,5 @@
-import { isOpen } from "@/lib/content/open";
+import { openWith } from "@/lib/content/open";
+import { getContent } from "@/lib/content";
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "./Reveal";
@@ -403,7 +404,8 @@ export function CtaSection() {
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const isOpen = openWith((await getContent()).forBrowser);
   const cols: [string, [string, string][]][] = [
     ["Programs", [["All courses", "/courses"], ["Python", "/courses/python"], ["Machine Learning", "/courses/machine-learning"], ["Generative AI", "/courses/generative-ai"], ["Full Stack Web Development", "/courses/full-stack-web-development"]]],
     ["Platform", [["AI Workshops", "/workshops"], ["Free Python lessons", "/courses/python"], ["Arcade", "/play"], ["Dashboard", "/dashboard"]]],

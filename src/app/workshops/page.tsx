@@ -5,9 +5,9 @@ import BookButton from "@/components/front/BookButton";
 import Connect from "@/components/front/Connect";
 import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
-import { breadcrumbs, ORG_ID, organization } from "@/lib/schema";
+import { breadcrumbs, ORG_ID } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { longDate, PHOTOS, SITE, WORKSHOPS } from "@/lib/content";
+import { getContent, longDate } from "@/lib/content";
 
 const TITLE = "AI Workshops: Agentic AI, Generative AI, Neural Networks & ML | Lernvo AI";
 const DESCRIPTION =
@@ -24,7 +24,42 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
-const schema = [
+/** One picture with a night and a day version. */
+function Pic({ name, alt, sizes, first = false }: { name: string; alt: string; sizes: string; first?: boolean }) {
+  return (
+    <>
+      <Image src={`/front/workshops/${name}-night.webp`} alt={alt} fill sizes={sizes} priority={first} className="wk-night" />
+      <Image src={`/front/workshops/${name}-day.webp`} alt={alt} fill sizes={sizes} className="wk-day" />
+    </>
+  );
+}
+
+async function Campus() {
+  const { PHOTOS } = await getContent();
+  const photos = PHOTOS.filter((p) => p.where !== "courses");
+  if (!photos.length) return null;
+  return (
+    <section id="campus" className="wk-sec shots">
+      <div className="wk-wrap">
+        <h2 className="wk-h2 mid">
+          From Our <em>Campus Visits</em>
+        </h2>
+        <ul className="wk-photos">
+          {photos.map((p) => (
+            <li key={p.id}>
+              <Image src={p.src} alt={p.alt} fill sizes="(max-width: 760px) 100vw, 50vw" />
+              {p.college && <span>{p.college}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export default async function WorkshopsPage() {
+  const { SITE, WORKSHOPS, organization } = await getContent();
+  const schema = [
     organization,
     breadcrumbs([
       ["Home", "/"],
@@ -49,40 +84,6 @@ const schema = [
       })),
     },
 ];
-
-/** One picture with a night and a day version. */
-function Pic({ name, alt, sizes, first = false }: { name: string; alt: string; sizes: string; first?: boolean }) {
-  return (
-    <>
-      <Image src={`/front/workshops/${name}-night.webp`} alt={alt} fill sizes={sizes} priority={first} className="wk-night" />
-      <Image src={`/front/workshops/${name}-day.webp`} alt={alt} fill sizes={sizes} className="wk-day" />
-    </>
-  );
-}
-
-function Campus() {
-  const photos = PHOTOS.filter((p) => p.where !== "courses");
-  if (!photos.length) return null;
-  return (
-    <section id="campus" className="wk-sec shots">
-      <div className="wk-wrap">
-        <h2 className="wk-h2 mid">
-          From Our <em>Campus Visits</em>
-        </h2>
-        <ul className="wk-photos">
-          {photos.map((p) => (
-            <li key={p.id}>
-              <Image src={p.src} alt={p.alt} fill sizes="(max-width: 760px) 100vw, 50vw" />
-              {p.college && <span>{p.college}</span>}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-export default function WorkshopsPage() {
   const top = SITE.workshops;
   return (
     <FrontPage at="/workshops" form schema={schema}>

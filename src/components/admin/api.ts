@@ -4,7 +4,7 @@ import type { User } from "firebase/auth";
 import type { Problem } from "@/lib/content/schema";
 
 export type Item = Record<string, unknown> & { id?: string; _new?: boolean };
-export type Content = { data: Record<string, unknown>; base: Record<string, string>; commit: string };
+export type Content = { data: Record<string, unknown>; base: Record<string, string>; locked: boolean };
 /** A photo in Google Drive. It is ready at once. */
 export type Upload = { path: string };
 

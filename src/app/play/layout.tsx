@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import control from "../../../content/control.json";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: { default: "Lernvo Arcade – Free Games for Learners", template: "%s | Lernvo Arcade" },
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 // The games keep their dark look, whatever the site theme is.
 export const viewport: Viewport = { themeColor: "#07060f" };
 
-export default function PlayLayout({ children }: { children: React.ReactNode }) {
+export default async function PlayLayout({ children }: { children: React.ReactNode }) {
   // Switched on and off in the admin panel.
-  if (!control.pages.games) notFound();
+  if (!(await getContent()).CONTROL.pages.games) notFound();
   return children;
 }

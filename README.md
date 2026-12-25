@@ -35,6 +35,12 @@ npm start
 2. Add a **Web app** under Project settings and copy its config.
 3. Put the values in `.env.local`, and also in Vercel under **Project → Settings → Environment Variables**. The variable names are in `.env.example`.
 
+## Website content in Firebase
+
+What you publish in the admin panel is saved in Firestore, in the collection `website`, and shows on the website within seconds. Nothing is saved in GitHub and no new build is needed. The database must have the rules in [firestore.rules](firestore.rules) (Firebase console, Firestore, Rules). While the database is open to everyone, the website ignores it.
+
+The files in `content/` are only the starting text. Once a part, such as the blog, is published from the panel, changes to its file no longer show.
+
 ## Google Drive storage
 
 Requests, certificates, students and visits are kept in a Google Sheet in the owner's Drive (or in Firestore when `FIREBASE_SERVICE_ACCOUNT` is set). Photos uploaded in the admin panel are kept in the owner's Google Drive and shown at `/media/...`. One-time setup: [google-drive/README.md](google-drive/README.md). Photos are never saved in GitHub: until Drive is connected, uploading shows an error.

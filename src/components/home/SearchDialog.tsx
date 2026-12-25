@@ -3,11 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { isOpen } from "@/lib/content/open";
-import { COURSES } from "@/lib/courses";
+import { useSite } from "@/components/site/SiteData";
 import { Icon } from "./Icons";
 
-const ITEMS: { t: string; k: string; href: string; group: string }[] = [
+const FIXED: { t: string; k: string; href: string; group: string }[] = [
   { t: "Programming (Python, Java, C++)", k: "python java c++ javascript dsa coding", href: "/courses", group: "Programs" },
   { t: "Artificial Intelligence", k: "ai prompt", href: "/courses", group: "Programs" },
   { t: "Machine Learning", k: "ml scikit models", href: "/courses", group: "Programs" },
@@ -24,10 +23,11 @@ const ITEMS: { t: string; k: string; href: string; group: string }[] = [
   { t: "Python practice", k: "quiz question solve", href: "/courses/python", group: "Platform" },
   { t: "Take a break (games)", k: "game play sniper racer arcade", href: "/play", group: "Platform" },
   { t: "Log in / Sign up", k: "login signup account", href: "/login", group: "Account" },
-  ...COURSES.map((c) => ({ t: c.name, k: c.group, href: `/courses/${c.id}`, group: "Course" })),
-].filter((x) => isOpen(x.href));
+];
 
 export default function SearchDialog({ className, iconClass }: { className: string; iconClass: string }) {
+  const { COURSES, isOpen } = useSite();
+  const ITEMS = useMemo(() => [...FIXED, ...COURSES.map((c) => ({ t: c.name, k: c.group, href: `/courses/${c.id}`, group: "Course" }))].filter((x) => isOpen(x.href)), [COURSES, isOpen]);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -51,7 +51,7 @@ export default function SearchDialog({ className, iconClass }: { className: stri
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
     return s ? ITEMS.filter((i) => (i.t + " " + i.k).toLowerCase().includes(s)) : ITEMS;
-  }, [q]);
+  }, [q, ITEMS]);
 
   const go = (href: string) => {
     setOpen(false);

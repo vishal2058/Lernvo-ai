@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { User } from "firebase/auth";
 import { useAuth } from "@/components/AuthProvider";
 import { blank, checkPart, PARTS, partById, slugOf, type Part, type Problem } from "@/lib/content/schema";
+import { RULES } from "@/lib/admin/rules";
 import { ApiError, call, upload, type Content, type Item } from "./api";
 import { Form, Photos, Thumb } from "./Fields";
 import { AIcon, useLoad, type AdminIcon } from "./parts";
@@ -61,25 +62,23 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
-/** Shown in the website screens until the GitHub key is in Vercel. */
-function Setup() {
+/** Shown in the website screens while the Firebase database is open to everyone. */
+function Rules({ again }: { again: () => void }) {
+  const [copied, setCopied] = useState(false);
   return (
     <section className="ad-card ad-setup">
-      <h2>Connect your GitHub, one time</h2>
-      <p>To change your website from here, the panel needs a key, so it can save your changes in your GitHub project. Never send this key to anyone or paste it in a chat.</p>
+      <h2>Close your Firebase database, one time</h2>
+      <p>Your website saves in Firebase. Right now the database lets anyone in. With these rules only you can change your website. After that, Publish works.</p>
       <ol>
         <li>
-          Open{" "}
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">
-            GitHub, new fine-grained token
-          </a>
-          . Name it “Lernvo admin” and choose the longest time you are happy with.
+          <button className="ad-btn line" onClick={() => navigator.clipboard.writeText(RULES).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the rules"}</button>
         </li>
-        <li>Under Repository access, choose “Only select repositories” and pick <b>Lernvo-ai</b>.</li>
-        <li>Under Permissions, open Repository permissions and set <b>Contents</b> to <b>Read and write</b>. Press Generate token and copy it.</li>
-        <li>In Vercel, open your Lernvo project, then Settings, then Environment Variables. Add the name <code>GITHUB_CONTENT_TOKEN</code> and paste the key as the value. Save.</li>
-        <li>In Vercel, open Deployments, press the three dots on the newest one and choose Redeploy. Then reload this page.</li>
+        <li>
+          Open <a href="https://console.firebase.google.com/project/lernvo-ai-9c429/firestore/rules" target="_blank" rel="noopener">the rules of your database</a>. Delete everything in the box and paste.
+        </li>
+        <li>Press <b>Publish</b> there and wait one minute.</li>
       </ol>
+      <button className="ad-btn full" onClick={again}>I have done this, check again</button>
     </section>
   );
 }
@@ -192,13 +191,14 @@ function Shell({ user, content, error, again, onLogout }: { user: User; content:
               </ul>
             </>
           )}
-          {content ? <Website user={user} content={content} part={part} entryId={more[1] ?? null} onState={setSite} />
-            : inSite && part && (error?.code === "setup" ? <Setup /> : (
+          {inSite && content && !content.locked && <Rules again={again} />}
+          {content ? <Website key={String(content.locked)} user={user} content={content} part={part} entryId={more[1] ?? null} onState={setSite} />
+            : inSite && part && (
               <div className="ad-none">
                 <p>{error?.message}</p>
                 <button className="ad-btn line" onClick={again}>Try again</button>
               </div>
-            ))}
+            )}
         </main>
       </div>
       <nav className="ad-tabbar" aria-label="Admin menu">
@@ -214,8 +214,6 @@ function Shell({ user, content, error, again, onLogout }: { user: User; content:
     </div>
   );
 }
-
-type Live = { state: "building" | "live" | "slow"; commit: string };
 
 /** Editing the website. It stays open behind the other screens, so changes that are not published are never lost. */
 function Website({ user, content, part, entryId, onState }: { user: User; content: Content; part: string; entryId: string | null; onState: (s: Site) => void }) {
@@ -235,7 +233,7 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState<(Problem & { part: string })[]>([]);
   const [message, setMessage] = useState(start.lost ? "Some older unpublished changes could not be brought back, because the website was changed since then." : start.back ? "Your unpublished changes are still here." : "");
-  const [live, setLive] = useState<Live | null>(null);
+  const [live, setLive] = useState(false);
 
   const changed = useMemo(() => PARTS.filter((p) => !same(data[p.id], saved[p.id])).map((p) => p.id), [data, saved]);
 
@@ -255,19 +253,6 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
     addEventListener("beforeunload", ask);
     return () => removeEventListener("beforeunload", ask);
   }, [changed.length]);
-
-  // After a publish, watch until the website that visitors see was built from it.
-  const waiting = live?.state === "building" ? live.commit : "";
-  useEffect(() => {
-    if (!waiting) return;
-    const from = Date.now();
-    const t = setInterval(async () => {
-      const now = await fetch("/api/version", { cache: "no-store" }).then((r) => r.json(), () => null);
-      if (now?.commit === waiting) setLive({ state: "live", commit: waiting });
-      else if (Date.now() - from > 8 * 60000) setLive({ state: "slow", commit: waiting });
-    }, 6000);
-    return () => clearInterval(t);
-  }, [waiting]);
 
   const photos = useMemo(
     () => ({
@@ -301,7 +286,7 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
     setBusy(true);
     setMessage("");
     try {
-      const done = await call<{ commit: string; base: Record<string, string>; data: Record<string, unknown> }>(user, "publish", {
+      const done = await call<{ base: Record<string, string>; data: Record<string, unknown> }>(user, "publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ base, changes: Object.fromEntries(changed.map((id) => [id, data[id]])) }),
@@ -309,7 +294,7 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
       setSaved((s) => ({ ...s, ...done.data }));
       setData((d) => ({ ...d, ...done.data }));
       setBase((b) => ({ ...b, ...done.base }));
-      setLive({ state: "building", commit: done.commit });
+      setLive(true);
     } catch (e) {
       setMessage((e as Error).message);
     }
@@ -344,12 +329,10 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
           )}
           <div className="ad-bar-in">
             <p role="status">
-              {busy ? "Saving to GitHub…"
+              {busy ? "Saving…"
                 : message ? message
                 : changed.length ? `Not published yet: ${changed.map((id) => partById(id)!.label).join(", ")}`
-                : live?.state === "building" ? "Saved. Your website is updating, usually in 1 to 2 minutes."
-                : live?.state === "live" ? "Your changes are live."
-                : live?.state === "slow" ? "Saved, but the website is taking long. Check Deployments in Vercel." : ""}
+                : live ? "Your changes are live on your website." : ""}
             </p>
             {changed.length > 0 && (
               <>
@@ -361,7 +344,7 @@ function Website({ user, content, part, entryId, onState }: { user: User; conten
                 </button>
               </>
             )}
-            {!changed.length && live?.state === "live" && (
+            {!changed.length && live && (
               <a className="ad-btn full" href={p?.page ?? "/"} target="_blank" rel="noopener">See it</a>
             )}
           </div>

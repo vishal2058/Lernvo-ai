@@ -1,11 +1,6 @@
 // Fixed content of the student dashboard: menus, shortcuts and the roadmap.
 // Course details are in src/lib/courses.ts and the learner's own numbers in src/lib/study.ts.
-import { isOpen } from "@/lib/content/open";
 import type { IconName } from "./icons";
-
-/** The games can be switched off in the admin panel. */
-export const GAMES = isOpen("/play");
-const open = (p: { href?: string; tool?: string }) => isOpen(p.href ?? "") && (GAMES || p.tool !== "lobby");
 
 export type Tone = "blue" | "purple" | "green" | "orange" | "teal";
 /** Things that open in a window instead of scrolling to a card. */
@@ -46,8 +41,6 @@ const ALL_NAV: NavItem[] = [
   },
 ];
 
-export const NAV = ALL_NAV.filter(open).map((n) => (n.children ? { ...n, children: n.children.filter(open) } : n));
-
 const ALL_TILES: (Place & { tone: Tone })[] = [
   { label: "Practice", icon: "code", tone: "blue", tool: "practice" },
   { label: "Focus", icon: "clock", tone: "teal", tool: "focus" },
@@ -59,9 +52,6 @@ const ALL_TILES: (Place & { tone: Tone })[] = [
   { label: "Games", icon: "gamepad", tone: "purple", href: "/play" },
 ];
 
-/** Shortcuts on the phone home screen. */
-export const TILES = ALL_TILES.filter(open);
-
 const ALL_TOOLS: (Place & { tone: Tone })[] = [
   { label: "Practice", icon: "code", tone: "blue", tool: "practice" },
   { label: "Focus Timer", icon: "clock", tone: "green", tool: "focus" },
@@ -69,7 +59,18 @@ const ALL_TOOLS: (Place & { tone: Tone })[] = [
   { label: "Play a Game", icon: "gamepad", tone: "orange", href: "/play" },
 ];
 
-export const TOOLS = ALL_TOOLS.filter(open);
+/** The menus, without what is switched off in the admin panel. */
+export function menus(isOpen: (href: string) => boolean) {
+  const GAMES = isOpen("/play");
+  const open = (p: { href?: string; tool?: string }) => isOpen(p.href ?? "") && (GAMES || p.tool !== "lobby");
+  return {
+    GAMES,
+    NAV: ALL_NAV.filter(open).map((n) => (n.children ? { ...n, children: n.children.filter(open) } : n)),
+    /** Shortcuts on the phone home screen. */
+    TILES: ALL_TILES.filter(open),
+    TOOLS: ALL_TOOLS.filter(open),
+  };
+}
 
 /** Course ids shown in the "Start with a language" card. */
 export const FIRST_COURSES: { id: string; tone: Tone }[] = [

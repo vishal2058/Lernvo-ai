@@ -5,7 +5,8 @@ import JsonLd from "@/components/JsonLd";
 import PageShell from "@/components/courses/PageShell";
 import { chapterBySlug, chapters, type Lang } from "@/lib/python-course";
 import { CHAPTERS, courseHref, FREE_CHAPTERS, posterOf, videoOf } from "@/lib/python-course/info";
-import { breadcrumbs, faqPage, ORG_ID, organization } from "@/lib/schema";
+import { breadcrumbs, faqPage, ORG_ID } from "@/lib/schema";
+import { getContent } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import ChapterList, { CourseBar, StartButton, type Item } from "./ChapterList";
 import FinalTest from "./FinalTest";
@@ -93,7 +94,8 @@ function Crumbs({ lang, last }: { lang: Lang; last?: string }) {
 }
 const inLang = (lang: Lang) => (lang === "hi" ? "hi-IN" : "en-IN");
 
-export function CoursePage({ lang }: { lang: Lang }) {
+export async function CoursePage({ lang }: { lang: Lang }) {
+  const { organization } = await getContent();
   const w = WORDS[lang];
   const items = itemsOf(lang);
   const m = HOME_META[lang];
@@ -164,7 +166,8 @@ export function CoursePage({ lang }: { lang: Lang }) {
   );
 }
 
-export function ChapterPage({ lang, slug }: { lang: Lang; slug: string }) {
+export async function ChapterPage({ lang, slug }: { lang: Lang; slug: string }) {
+  const { organization } = await getContent();
   const c = chapterBySlug(lang, slug);
   if (!c) notFound();
   const w = WORDS[lang];

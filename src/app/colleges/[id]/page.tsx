@@ -5,19 +5,25 @@ import { notFound } from "next/navigation";
 import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
 import Rich from "@/components/Rich";
-import { COLLEGES, longDate, NONE, type College } from "@/lib/content";
-import { breadcrumbs, OG_IMAGE, organization } from "@/lib/schema";
+import { getContent, longDate, NONE, type College } from "@/lib/content";
+import { breadcrumbs, OG_IMAGE } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const generateStaticParams = () => (COLLEGES.length ? COLLEGES.map((c) => ({ id: c.id })) : [{ id: NONE }]);
+// A page that was not there at the last build is made whole on its first visit, so it never opens half empty.
+export const instant = false;
+export async function generateStaticParams() {
+  const { COLLEGES } = await getContent();
+  return COLLEGES.length ? COLLEGES.map((c) => ({ id: c.id })) : [{ id: NONE }];
+}
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
 const about = (c: College) =>
   `Lernvo AI taught ${c.topic ? `a ${c.topic} workshop` : "an AI workshop"} at ${c.name}${c.city ? `, ${c.city}` : ""}${c.date ? ` on ${longDate(c.date)}` : ""}${c.students ? ` for ${c.students} students` : ""}.`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { COLLEGES } = await getContent();
   const { id } = await params;
   const c = COLLEGES.find((x) => x.id === id);
   if (!c) return { robots: { index: false } };
@@ -27,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CollegePage({ params }: Props) {
+  const { COLLEGES, organization } = await getContent();
   const { id } = await params;
   const c = COLLEGES.find((x) => x.id === id);
   if (!c) notFound();

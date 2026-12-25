@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { COLLEGES, COMPANIES, CONTROL, POSTS, TEAM, TESTIMONIALS, type College, type Post } from "@/lib/content";
+import { getContent, type College, type Post } from "@/lib/content";
 import { minutes, postsByTopic } from "@/lib/post-topics";
 import { Ico } from "./Icons";
 
@@ -14,7 +14,8 @@ function Logo({ src, name }: { src: string; name: string }) {
   return <span className="wk-logo">{src ? <Image src={src} alt={`${name} logo`} fill sizes="200px" /> : <Ico name="building" />}</span>;
 }
 
-export function Testimonials() {
+export async function Testimonials() {
+  const { CONTROL, TESTIMONIALS } = await getContent();
   if (!CONTROL.front.testimonials || !TESTIMONIALS.length) return null;
   return (
     <section id="testimonials" className="wk-sec near">
@@ -53,7 +54,8 @@ export function CollegeCard({ c }: { c: College }) {
   );
 }
 
-export function Colleges() {
+export async function Colleges() {
+  const { CONTROL, COLLEGES } = await getContent();
   if (!CONTROL.front.colleges || !COLLEGES.length) return null;
   return (
     <section id="visited" className="wk-sec near">
@@ -78,7 +80,8 @@ export function Colleges() {
   );
 }
 
-export function Companies() {
+export async function Companies() {
+  const { CONTROL, COMPANIES } = await getContent();
   if (!CONTROL.front.companies || !COMPANIES.length) return null;
   return (
     <section id="partners" className="wk-sec near">
@@ -100,7 +103,8 @@ export function Companies() {
   );
 }
 
-export function Team() {
+export async function Team() {
+  const { CONTROL, TEAM } = await getContent();
   if (!CONTROL.front.team || !TEAM.length) return null;
   return (
     <section id="team" className="wk-sec near">
@@ -142,10 +146,11 @@ export function PostCard({ p }: { p: Post }) {
 }
 
 /** Links to every article, grouped by subject. */
-export function TopicLists() {
+export async function TopicLists() {
+  const { POSTS } = await getContent();
   return (
     <div className="wk-topics">
-      {postsByTopic().map((g) => (
+      {postsByTopic(POSTS).map((g) => (
         <div key={g.name} className="wk-card">
           <h3>{g.name}</h3>
           <ul>
@@ -166,7 +171,8 @@ export function TopicLists() {
   );
 }
 
-export function LatestPosts() {
+export async function LatestPosts() {
+  const { CONTROL, POSTS } = await getContent();
   if (!CONTROL.front.blog || !POSTS.length) return null;
   return (
     <section id="blog" className="wk-sec near">
@@ -175,7 +181,7 @@ export function LatestPosts() {
           Learn AI <em>Free</em>
         </h2>
         <div className="wk-posts wk-picks">
-          {postsByTopic().slice(0, 3).map((g) => (
+          {postsByTopic(POSTS).slice(0, 3).map((g) => (
             <PostCard key={g.name} p={g.posts[0]} />
           ))}
         </div>

@@ -1,9 +1,13 @@
+import { SiteData } from "@/components/site/SiteData";
+import { getContent } from "@/lib/content";
 import SiteHeader from "@/components/home/SiteHeader";
 import { Footer } from "@/components/home/Sections2";
 
 /** Header + footer for pages other than the home page, in the home page's theme. */
-export default function PageShell({ children }: { children: React.ReactNode }) {
+export default async function PageShell({ children }: { children: React.ReactNode }) {
+  const { forBrowser } = await getContent();
   return (
+    <SiteData {...forBrowser}>
     <div className="hp relative flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[#f7faff] text-[#0b1437]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px]">
         <div className="hp-topwash absolute inset-0 bg-gradient-to-b from-white to-[#f7faff]" />
@@ -13,6 +17,7 @@ export default function PageShell({ children }: { children: React.ReactNode }) {
       <main className="relative z-10 flex-1">{children}</main>
       <Footer />
     </div>
+    </SiteData>
   );
 }
 

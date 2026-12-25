@@ -1,18 +1,19 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useMemo, createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CourseCatalog, { CourseMark, CourseSheet, SaveButton } from "@/components/courses/CourseCatalog";
 import { usePref } from "@/components/home/prefs";
 import Practice from "@/components/study/Practice";
 import Sheet from "@/components/study/Sheet";
-import { COURSES, courseById, statusText } from "@/lib/courses";
+import { statusText } from "@/lib/courses";
+import { useSite } from "@/components/site/SiteData";
 import { QUESTIONS, TOPICS, type Topic } from "@/lib/pythonQuiz";
 import { CHAPTERS } from "@/lib/python-course/info";
 import { GOALS, XP, adoptGuest, chaptersDone, lessonPercent, focusTotal, levelOf, streakOf, todayOf, useStudy, weekOf, type StudyApi } from "@/lib/study";
 import { Icon } from "./icons";
-import { BRAND, FIRST_COURSES, GAMES, LOBBY, NAV, PATH, PROJECT, TILES, TOOLS, TOOL_NAMES, type NavItem, type Tone, type Tool } from "./data";
+import { BRAND, FIRST_COURSES, LOBBY, menus, PATH, PROJECT, TOOL_NAMES, type NavItem, type Tone, type Tool } from "./data";
 import { useFocusTimer, type FocusTimer } from "./useFocusTimer";
 import "./dashboard.css";
 
@@ -124,6 +125,8 @@ function summary(study: StudyApi) {
 type Summary = ReturnType<typeof summary>;
 
 export default function StudentDashboard({ uid, name, email, photo, admin, onLogout }: Props) {
+  const { COURSES, courseById, isOpen } = useSite();
+  const { GAMES, NAV, TOOLS } = useMemo(() => menus(isOpen), [isOpen]);
   const study = useStudy(uid);
   const router = useRouter();
   const sum = summary(study);
@@ -770,6 +773,7 @@ function Milestone({ sum }: { sum: Summary }) {
 }
 
 function Focus({ timer }: { timer: FocusTimer }) {
+  const { GAMES } = menus(useSite().isOpen);
   const { state, minutes, left } = timer;
   return (
     <div className="st-timer">
@@ -805,6 +809,7 @@ function Focus({ timer }: { timer: FocusTimer }) {
 
 /** The one-page home screen shown on phones. */
 function PhoneHome({ name, sum, timer, onOpen }: { name: string; sum: Summary; timer: FocusTimer; onOpen: (p: { target?: string; tool?: Tool }) => void }) {
+  const { GAMES, TILES } = menus(useSite().isOpen);
   const goal = sum.goals[0];
   return (
     <div className="sd-phone">

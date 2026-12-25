@@ -1,5 +1,5 @@
 import { answer, whoIs } from "@/lib/admin/auth";
-import control from "../../../../content/control.json";
+import { getContent } from "@/lib/content";
 import { newNumber, toCert } from "@/lib/server/certificates";
 import { find, hasStorage, indiaDay, save, text } from "@/lib/server/firebase";
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const now = Date.now();
     // An approved certificate cannot be renamed by the student. A refused one can be asked for again.
     if (old && (old.status === "approved" || old.status === "cancelled")) return answer({ certificate: forStudent(old) });
-    const status = control.certificates.approval ? "waiting" : "approved";
+    const status = (await getContent()).CONTROL.certificates.approval ? "waiting" : "approved";
     const id = old?.id ?? newNumber("PY");
     const cert = { kind: "python", title: "Python Programming Course", college: "", name, score: Math.max(score, old?.score ?? 0), date: indiaDay(now), status, note: "", uid: who.sub, email: text(who.email, 120), asked: now, decided: status === "approved" ? now : 0 };
     await save([{ path: `certificates/${id}`, set: cert, whole: true }]);

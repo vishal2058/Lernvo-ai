@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import Sheet from "@/components/study/Sheet";
-import { COURSES, COURSE_GROUPS, courseById, statusText, type Course } from "@/lib/courses";
+import { statusText, type Course } from "@/lib/courses";
+import { useSite } from "@/components/site/SiteData";
 import type { StudyApi } from "@/lib/study";
 import "./catalog.css";
 
@@ -58,6 +59,7 @@ export function CourseSheet({ course, study, onClose, onPractice }: { course: Co
 }
 
 export default function CourseCatalog({ study, onPractice }: { study: StudyApi; onPractice?: () => void }) {
+  const { COURSES, COURSE_GROUPS, courseById } = useSite();
   const [group, setGroup] = useState(COURSE_GROUPS[0]);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);

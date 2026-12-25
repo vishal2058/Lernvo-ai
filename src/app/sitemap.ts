@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { COLLEGES, CONTROL, POSTS, WORKSHOPS } from "@/lib/content";
-import { COURSES, inGoogle } from "@/lib/courses";
+import { getContent } from "@/lib/content";
+import { inGoogle } from "@/lib/courses";
 import { chapters, type Lang } from "@/lib/python-course";
 import { courseHref, FREE_CHAPTERS, posterOf, videoOf } from "@/lib/python-course/info";
 import { SITE_URL } from "@/lib/site";
@@ -23,7 +23,8 @@ function python(): MetadataRoute.Sitemap {
 }
 
 // Pages without a real change date have no lastModified. Google ignores dates that say "now" every time.
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { COLLEGES, CONTROL, COURSES, POSTS, WORKSHOPS } = await getContent();
   const all: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/workshops`, changeFrequency: "weekly", priority: 0.95 },

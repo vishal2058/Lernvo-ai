@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import JsonLd from "@/components/JsonLd";
-import { CONTROL, POSTS } from "@/lib/content";
+import { getContent } from "@/lib/content";
 import FrontFooter from "./FrontFooter";
 import FrontHeader from "./FrontHeader";
 import ScrollMotion from "./ScrollMotion";
@@ -9,7 +9,8 @@ import "./front.css";
 import "@/components/site/site.css";
 
 /** Header, footer, scroll effects and search data for every page in the front page's look. `form` means the enquiry form is on the page. */
-export default function FrontPage({ at, form = false, schema, children }: { at: string; form?: boolean; schema: unknown[]; children: ReactNode }) {
+export default async function FrontPage({ at, form = false, schema, children }: { at: string; form?: boolean; schema: unknown[]; children: ReactNode }) {
+  const { CONTROL, POSTS } = await getContent();
   const { notice } = CONTROL;
   return (
     <div id="top" className={`wk ${serif.variable}`}>

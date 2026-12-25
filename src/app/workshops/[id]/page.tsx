@@ -8,22 +8,27 @@ import BookButton from "@/components/front/BookButton";
 import Connect from "@/components/front/Connect";
 import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
-import { longDate, NONE, POSTS, WORKSHOPS } from "@/lib/content";
-import { breadcrumbs, faqPage, ORG_ID, organization } from "@/lib/schema";
+import { getContent, longDate, NONE, type Workshop } from "@/lib/content";
+import { breadcrumbs, faqPage, ORG_ID } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { GUIDES } from "@/lib/workshop-guides";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const generateStaticParams = () => (WORKSHOPS.length ? WORKSHOPS.map((w) => ({ id: w.id })) : [{ id: NONE }]);
+// A page that was not there at the last build is made whole on its first visit, so it never opens half empty.
+export const instant = false;
+export async function generateStaticParams() {
+  const { WORKSHOPS } = await getContent();
+  return WORKSHOPS.length ? WORKSHOPS.map((w) => ({ id: w.id })) : [{ id: NONE }];
+}
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
-const find = (id: string) => WORKSHOPS.find((w) => w.id === id);
-const picture = (w: (typeof WORKSHOPS)[number]) => w.photo || `/front/workshops/${w.pic || "hall"}-night.webp`;
+const picture = (w: Workshop) => w.photo || `/front/workshops/${w.pic || "hall"}-night.webp`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { WORKSHOPS } = await getContent();
   const { id } = await params;
-  const w = find(id);
+  const w = WORKSHOPS.find((x) => x.id === id);
   if (!w) return { robots: { index: false } };
   const title = `${GUIDES[id]?.title ?? `${w.name} Workshop for Colleges`} | ${SITE_NAME}`;
   const description = GUIDES[id]?.description ?? w.summary;
@@ -38,8 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function WorkshopPage({ params }: Props) {
+  const { POSTS, WORKSHOPS, organization } = await getContent();
   const { id } = await params;
-  const w = find(id);
+  const w = WORKSHOPS.find((x) => x.id === id);
   if (!w) notFound();
   const g = GUIDES[id];
   const post = POSTS.find((p) => p.id === g?.post);

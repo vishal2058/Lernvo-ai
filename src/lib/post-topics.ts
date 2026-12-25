@@ -1,6 +1,6 @@
 // The subject of each article, so the home page, the blog and "Keep reading" can group them.
 // An article written in the admin panel that is not listed here still shows, under "More articles".
-import { POSTS, type Post } from "./content";
+import type { Post } from "./content";
 
 export const TOPICS: { name: string; posts: string[]; link?: [label: string, href: string] }[] = [
   { name: "AI Basics", posts: ["what-is-artificial-intelligence", "ai-vs-machine-learning-vs-deep-learning", "technology-trends-2027"], link: ["All AI workshops", "/workshops"] },
@@ -16,18 +16,17 @@ export const minutes = (p: Post) => Math.max(1, Math.round(p.text.split(/\s+/).l
 /** The picture for shared links. Our own drawings also have a jpg, which every app can show. */
 export const shareImage = (p: Post) => p.image.replace(/^\/front\/articles\/(.+)\.webp$/, "/front/articles/share/$1.jpg");
 
-const byId = (id: string) => POSTS.find((p) => p.id === id);
-
 /** Every article once, by subject. Subjects with no articles are left out. */
-export function postsByTopic() {
+export function postsByTopic(POSTS: Post[]) {
+  const byId = (id: string) => POSTS.find((p) => p.id === id);
   const groups = TOPICS.map((t) => ({ name: t.name, link: t.link, posts: t.posts.map(byId).filter((p): p is Post => !!p) }));
   const known = new Set(TOPICS.flatMap((t) => t.posts));
   return [...groups, { name: "More Articles", link: undefined, posts: POSTS.filter((p) => !known.has(p.id)) }].filter((g) => g.posts.length);
 }
 
 /** Three articles to read next: the same subject first, then the subjects after it. */
-export function readNext(id: string) {
-  const groups = postsByTopic();
+export function readNext(POSTS: Post[], id: string) {
+  const groups = postsByTopic(POSTS);
   const at = Math.max(0, groups.findIndex((g) => g.posts.some((p) => p.id === id)));
   const own = groups[at]?.posts ?? [];
   const here = own.findIndex((p) => p.id === id);

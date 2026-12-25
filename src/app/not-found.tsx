@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "@/components/rich.css";
 import FrontPage from "@/components/front/FrontPage";
-import { organization } from "@/lib/schema";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Page not found" };
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { organization } = await getContent();
   return (
     <FrontPage at="" schema={[organization]}>
       <section className="wk-wrap wk-title">

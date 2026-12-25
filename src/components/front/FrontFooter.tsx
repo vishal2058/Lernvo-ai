@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { COLLEGES, POSTS, SITE } from "@/lib/content";
+import { getContent } from "@/lib/content";
 import { Brand } from "./FrontHeader";
 
-export default function FrontFooter({ form }: { form: boolean }) {
+export default async function FrontFooter({ form }: { form: boolean }) {
+  const { COLLEGES, POSTS, SITE } = await getContent();
   const { email, phone, address, linkedin, instagram, youtube } = SITE.contact;
   const here = form ? "" : "/";
   return (

@@ -7,13 +7,13 @@ import Connect from "@/components/front/Connect";
 import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
 import { Colleges, Companies, LatestPosts, Team, Testimonials } from "@/components/front/Proof";
-import { faqPage, ORG_ID, organization, website } from "@/lib/schema";
+import { faqPage, ORG_ID, website } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { CONTROL, longDate, SITE, WORKSHOPS, type FrontIcon, type Workshop } from "@/lib/content";
+import { getContent, longDate, type FrontIcon, type Workshop } from "@/lib/content";
 
-const { title: TITLE, description: DESCRIPTION } = SITE.seo;
-
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { title: TITLE, description: DESCRIPTION } = (await getContent()).SITE.seo;
+  return {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   keywords: [
@@ -32,35 +32,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", url: SITE_URL, siteName: SITE_NAME, locale: "en_IN", title: TITLE, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [`${SITE_URL}/opengraph-image`] },
-};
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#0c1523" };
-
-const schema = [
-    organization,
-    website,
-    {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/#webpage`,
-      url: SITE_URL,
-      name: TITLE,
-      description: DESCRIPTION,
-      inLanguage: "en-IN",
-      about: { "@id": ORG_ID },
-    },
-    ...WORKSHOPS.map((w) => ({
-      "@type": "Service",
-      "@id": `${SITE_URL}/workshops/${w.id}#service`,
-      url: `${SITE_URL}/workshops/${w.id}`,
-      name: `${w.name} Workshop for Colleges`,
-      serviceType: "AI workshop",
-      description: w.summary,
-      provider: { "@id": ORG_ID },
-      areaServed: { "@type": "City", name: "Pune" },
-      audience: { "@type": "EducationalAudience", educationalRole: "student" },
-    })),
-  ...(CONTROL.front.faq && SITE.faq.length ? [faqPage(SITE.faq.map((f) => [f.question, f.answer]))] : []),
-];
 
 /** Workshops are on this page. Python needs a student account. */
 function SkillLink({ skill, children }: { skill: { link: string }; children: ReactNode }) {
@@ -92,7 +67,34 @@ function When({ w }: { w: Workshop }) {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const { CONTROL, SITE, WORKSHOPS, organization } = await getContent();
+  const { title: TITLE, description: DESCRIPTION } = SITE.seo;
+  const schema = [
+    organization,
+    website,
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/#webpage`,
+      url: SITE_URL,
+      name: TITLE,
+      description: DESCRIPTION,
+      inLanguage: "en-IN",
+      about: { "@id": ORG_ID },
+    },
+    ...WORKSHOPS.map((w) => ({
+      "@type": "Service",
+      "@id": `${SITE_URL}/workshops/${w.id}#service`,
+      url: `${SITE_URL}/workshops/${w.id}`,
+      name: `${w.name} Workshop for Colleges`,
+      serviceType: "AI workshop",
+      description: w.summary,
+      provider: { "@id": ORG_ID },
+      areaServed: { "@type": "City", name: "Pune" },
+      audience: { "@type": "EducationalAudience", educationalRole: "student" },
+    })),
+  ...(CONTROL.front.faq && SITE.faq.length ? [faqPage(SITE.faq.map((f) => [f.question, f.answer]))] : []),
+];
   const [lead, ...rest] = WORKSHOPS;
   const { hero, why, proof } = SITE;
   const on = CONTROL.front;

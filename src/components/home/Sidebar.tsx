@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { isOpen } from "@/lib/content/open";
+import { useSite } from "@/components/site/SiteData";
 import { useAuth } from "@/components/AuthProvider";
 import { Icon } from "./Icons";
 import { usePref } from "./prefs";
@@ -20,7 +20,6 @@ const ALL: [string, string, Ico][] = [
   ["For Companies", "#companies", Icon.building],
   ["FAQ", "#questions", Icon.clipboard],
 ];
-const NAV = ALL.filter(([, href]) => isOpen(href));
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -44,6 +43,8 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 
 export default function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, logout } = useAuth();
+  const { isOpen } = useSite();
+  const NAV = ALL.filter(([, href]) => isOpen(href));
   const router = useRouter();
   const [dark, setDark] = usePref("dark");
   const [calm, setCalm] = usePref("calm");

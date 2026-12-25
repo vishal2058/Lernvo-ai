@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from "next";
 import FrontPage from "@/components/front/FrontPage";
 import Rich from "@/components/Rich";
 import PrivacyChoice from "@/components/site/PrivacyChoice";
-import { SITE } from "@/lib/content";
-import { breadcrumbs, organization } from "@/lib/schema";
+import { getContent } from "@/lib/content";
+import { breadcrumbs } from "@/lib/schema";
 
 export const metadata: Metadata = { title: "Privacy", description: "What Lernvo AI saves, why, who can see it, and how to change or delete it.", alternates: { canonical: "/privacy" } };
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
-const TEXT = `This page says in simple words what Lernvo AI saves and how you can change it.
+const textFor = (email: string) => `This page says in simple words what Lernvo AI saves and how you can change it.
 
 ## When you visit without logging in
 We count visits to make the website better: the page, the time spent, phone or computer, and the kind of website you came from, such as Google. This has no name, email or IP address in it, and the visit number is forgotten when you close the tab.
@@ -32,14 +32,15 @@ Only the Lernvo AI admin. We do not sell it and we do not use it for advertising
 Single visits are deleted after about 90 days. Account details and progress stay until you delete them or ask us to.
 
 ## Your choice
-You can change your answer below at any time. If you stop, the saved activity is deleted. To see, correct or delete anything else, or to delete your account, write to [${SITE.contact.email}](mailto:${SITE.contact.email}).`;
+You can change your answer below at any time. If you stop, the saved activity is deleted. To see, correct or delete anything else, or to delete your account, write to [${email}](mailto:${email}).`;
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { SITE, organization } = await getContent();
   return (
     <FrontPage at="/privacy" schema={[organization, breadcrumbs([["Home", "/"], ["Privacy", "/privacy"]])]}>
       <article className="wk-wrap wk-read">
         <h1>Privacy</h1>
-        <Rich text={TEXT} />
+        <Rich text={textFor(SITE.contact.email)} />
         <div className="wk-card wk-ask">
           <PrivacyChoice />
         </div>

@@ -4,26 +4,30 @@ import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import CourseLink from "@/components/front/CourseLink";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
-import { PHOTOS } from "@/lib/content";
-import { COURSES, COURSE_GROUPS, statusText } from "@/lib/courses";
+import { getContent } from "@/lib/content";
+import { statusText } from "@/lib/courses";
 import { breadcrumbs, courseList, OG_IMAGE } from "@/lib/schema";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { COURSES } = await getContent();
+  return {
   title: "All Courses – Learn Coding, AI, Machine Learning, Data Science & More",
   description: `Browse ${COURSES.length} online courses on Lernvo AI: Python, Java, JavaScript, full stack web development, AI, machine learning, data science, cloud, DevOps, cybersecurity and DSA, with a personal AI tutor.`,
   alternates: { canonical: "/courses" },
   openGraph: { url: "/courses", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
-};
+  };
+}
 
 const CARD =
   "hp-tile group flex items-start gap-4 rounded-[20px] bg-white p-5 ring-1 ring-[#e7edf8] shadow-[0_14px_30px_-24px_rgba(22,90,200,0.5)]";
 
-export default function CoursesPage() {
+export default async function CoursesPage() {
+  const { COURSES, COURSE_GROUPS, PHOTOS } = await getContent();
   const photos = PHOTOS.filter((p) => p.where !== "workshops");
   return (
     <PageShell>
-      <JsonLd data={{ "@context": "https://schema.org", "@graph": [courseList(), breadcrumbs([["Home", "/"], ["Courses", "/courses"]])] }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [courseList(COURSES), breadcrumbs([["Home", "/"], ["Courses", "/courses"]])] }} />
       <section className="mx-auto max-w-[1280px] px-5 pb-6 pt-8 sm:px-10 sm:pt-12">
         <nav aria-label="Breadcrumb" className="text-sm text-[#4a5578]">
           <Link href="/" className="hover:text-[#1a7cf5]">Home</Link> <span className="mx-1.5">›</span> <span className="text-[#0b1437]">Courses</span>

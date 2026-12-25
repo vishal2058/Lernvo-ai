@@ -1,29 +1,30 @@
-import SITE from "../../content/site.json";
-import { COURSES, type Course } from "./courses";
+import type { Course } from "./courses";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, TAGLINE } from "./site";
 
 export const OG_IMAGE = { url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: "Lernvo AI" };
 
 export const ORG_ID = `${SITE_URL}/#organization`;
 
-/** Social pages from the admin panel. They tell Google which profiles belong to this company. */
-const SOCIAL = [SITE.contact.linkedin, SITE.contact.instagram, SITE.contact.youtube].filter(Boolean);
-
-export const organization = {
+type Contact = { email: string; phone: string; linkedin: string; instagram: string; youtube: string };
+export const organizationOf = (contact: Contact) => {
+  // Social pages from the admin panel. They tell Google which profiles belong to this company.
+  const SOCIAL = [contact.linkedin, contact.instagram, contact.youtube].filter(Boolean);
+  return {
   "@type": ["Organization", "EducationalOrganization"],
   "@id": ORG_ID,
   name: SITE_NAME,
   alternateName: ["LernvoAI", "Lernvo"],
   url: SITE_URL,
-  email: SITE.contact.email,
+  email: contact.email,
   address: { "@type": "PostalAddress", addressLocality: "Pune", addressRegion: "Maharashtra", addressCountry: "IN" },
-  ...(SITE.contact.phone ? { telephone: SITE.contact.phone } : {}),
+  ...(contact.phone ? { telephone: contact.phone } : {}),
   ...(SOCIAL.length ? { sameAs: SOCIAL } : {}),
   logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png`, width: 512, height: 512 },
   slogan: TAGLINE,
   description: SITE_DESCRIPTION,
   areaServed: [{ "@type": "City", name: "Pune" }, { "@type": "Country", name: "India" }],
   knowsAbout: ["Agentic AI", "Generative AI", "Machine Learning", "Neural Networks", "Python Programming"],
+  };
 };
 
 export const website = {
@@ -43,7 +44,7 @@ export function courseDescription(c: Course) {
     .join(", ")}, with hands-on practice, real projects and a personal AI tutor.`;
 }
 
-export function courseList(courses: Course[] = COURSES) {
+export function courseList(courses: Course[]) {
   return {
     "@type": "ItemList",
     name: "Lernvo AI courses",

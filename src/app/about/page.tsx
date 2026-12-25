@@ -4,8 +4,8 @@ import "@/components/rich.css";
 import FrontPage from "@/components/front/FrontPage";
 import { Ico } from "@/components/front/Icons";
 import { Team } from "@/components/front/Proof";
-import { SITE, WORKSHOPS } from "@/lib/content";
-import { breadcrumbs, OG_IMAGE, ORG_ID, organization } from "@/lib/schema";
+import { getContent } from "@/lib/content";
+import { breadcrumbs, OG_IMAGE, ORG_ID } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const TITLE = "About Lernvo AI (LernvoAI) | AI Education Company in Pune";
@@ -20,7 +20,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { SITE, WORKSHOPS, organization } = await getContent();
   const { email, phone, address } = SITE.contact;
   const schema = [
     organization,

@@ -219,7 +219,7 @@ export const PARTS: Part[] = [
     about: "Articles that help colleges and students find you on Google.",
     fields: [
       { k: "title", label: "Title", t: "text", need: true, max: 120 },
-      { k: "show", label: "Show on the website", t: "yes", help: "Switched off, it is a draft. Drafts are not on the website, but your GitHub project is public, so do not write secrets here." },
+      { k: "show", label: "Show on the website", t: "yes", help: "Switched off, it is a draft. Drafts are not on the website, but someone with technical skill could still read them. Do not write secrets here." },
       { k: "date", label: "Date", t: "date", need: true },
       { k: "summary", label: "Short text", t: "long", need: true, max: 300, help: "Shown in the blog list and in Google." },
       { k: "image", label: "Main picture", t: "image" },
@@ -328,4 +328,3 @@ type FullCourse = Data & { modules: unknown[] };
 /** The small course list that is sent to the browser: everything except the lessons. */
 export const courseList = (courses: unknown) =>
   (courses as FullCourse[]).map(({ id, name, group, level, status, icon, short, image, topics }) => ({ id, name, group, level, status, icon, short, image, topics }));
-export const toFile = (data: unknown) => JSON.stringify(data, null, 2) + "\n";

@@ -4,18 +4,21 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
 import { Icon } from "@/components/home/Icons";
-import { COURSES, courseById, inGoogle, statusText, type Course } from "@/lib/courses";
-import { courseBody } from "@/lib/content";
+import { inGoogle, statusText, type Course } from "@/lib/courses";
+import { getContent, type CourseBody } from "@/lib/content";
 import Rich from "@/components/Rich";
-import { breadcrumbs, courseDescription as autoText, faqPage, OG_IMAGE, ORG_ID, organization } from "@/lib/schema";
+import { breadcrumbs, courseDescription as autoText, faqPage, OG_IMAGE, ORG_ID } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
-export function generateStaticParams() {
+// A page that was not there at the last build is made whole on its first visit, so it never opens half empty.
+export const instant = false;
+export async function generateStaticParams() {
+  const { COURSES } = await getContent();
   // Python has its own pages in ../python
   return COURSES.filter((c) => c.id !== "python").map((c) => ({ id: c.id }));
 }
 
-const courseDescription = (c: Course) => courseBody(c.id)?.summary || autoText(c);
+const describe = (c: Course, body?: CourseBody) => body?.summary || autoText(c);
 
 /** The player address for a YouTube link. */
 function player(link: string) {
@@ -29,10 +32,11 @@ function titleFor(c: Course) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { courseById, courseBody } = await getContent();
   const { id } = await params;
   const c = courseById(id);
   if (!c) return {};
-  const description = courseDescription(c);
+  const description = describe(c, courseBody(id));
   return {
     title: titleFor(c),
     description,
@@ -71,6 +75,7 @@ const HIGHLIGHTS = [
 ] as const;
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
+  const { COURSES, courseById, courseBody, organization } = await getContent();
   const { id } = await params;
   const c = courseById(id);
   if (!c) notFound();
@@ -89,7 +94,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               "@type": "Course",
               "@id": `${SITE_URL}/courses/${c.id}#course`,
               name: `${c.name} Course`,
-              description: courseDescription(c),
+              description: describe(c, courseBody(c.id)),
               url: `${SITE_URL}/courses/${c.id}`,
               provider: { "@id": ORG_ID },
               educationalLevel: c.level,
@@ -129,7 +134,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           </div>
         </div>
         <p className="hp-rise mt-5 max-w-3xl text-[17px] leading-relaxed text-[#4a5578] [animation-delay:0.2s] sm:text-lg">
-          {courseDescription(c)} Built for college students, freshers and working professionals who want job-ready{" "}
+          {describe(c, courseBody(c.id))} Built for college students, freshers and working professionals who want job-ready{" "}
           {c.group === "Languages" ? "programming" : c.group} skills.
         </p>
         <div className="hp-rise mt-6 flex flex-col gap-3 [animation-delay:0.3s] sm:flex-row">
