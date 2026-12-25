@@ -13,6 +13,7 @@ export default function FrontFooter({ form }: { form: boolean }) {
           <p>AI workshops for colleges and companies.{address && ` ${address}.`}</p>
         </div>
         <nav aria-label="Footer">
+          <Link href="/about">About</Link>
           <Link href="/workshops">Workshops</Link>
           <a href={`${here}#colleges`}>For Colleges</a>
           <a href={`${here}#companies`}>For Companies</a>

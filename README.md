@@ -1,6 +1,8 @@
 # Lernvo AI
 
-Learn smarter with an AI that adapts to you. This repo holds the Lernvo AI website. It's an installable Progressive Web App (PWA) and currently shows an animated "Coming soon" page.
+**[Lernvo AI](https://www.lernvoai.com)** (LernvoAI) is an AI education company in Pune, India. It teaches [hands-on AI workshops for colleges](https://www.lernvoai.com/workshops) and a [free Python course in Hindi and English](https://www.lernvoai.com/courses/python).
+
+This repo holds the website, an installable Progressive Web App (PWA).
 
 ## Tech stack
 
@@ -43,7 +45,7 @@ Requests, certificates, students and visits are kept in a Google Sheet in the ow
 src/
   app/
     layout.tsx        # Root layout, metadata, service worker registration
-    page.tsx          # Coming soon landing page
+    page.tsx          # Home page
     manifest.ts       # PWA manifest
     globals.css       # Theme and animations
   components/         # Client components

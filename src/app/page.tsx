@@ -27,6 +27,7 @@ export const metadata: Metadata = {
     "corporate AI training Pune",
     "AI skill development for students",
     "Lernvo AI",
+    "LernvoAI",
   ],
   alternates: { canonical: "/" },
   openGraph: { type: "website", url: SITE_URL, siteName: SITE_NAME, locale: "en_IN", title: TITLE, description: DESCRIPTION },
@@ -35,10 +36,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0c1523" };
 
-const SOCIAL = [SITE.contact.linkedin, SITE.contact.instagram, SITE.contact.youtube].filter(Boolean);
-
 const schema = [
-    { ...organization, areaServed: [{ "@type": "City", name: "Pune" }, { "@type": "Country", name: "India" }], email: SITE.contact.email, ...(SITE.contact.phone ? { telephone: SITE.contact.phone } : {}), ...(SOCIAL.length ? { sameAs: SOCIAL } : {}) },
+    organization,
     website,
     {
       "@type": "WebPage",
@@ -51,7 +50,8 @@ const schema = [
     },
     ...WORKSHOPS.map((w) => ({
       "@type": "Service",
-      "@id": `${SITE_URL}/#${w.id}`,
+      "@id": `${SITE_URL}/workshops/${w.id}#service`,
+      url: `${SITE_URL}/workshops/${w.id}`,
       name: `${w.name} Workshop for Colleges`,
       serviceType: "AI workshop",
       description: w.summary,
@@ -167,7 +167,7 @@ export default function Home() {
             <article id={lead.id} className="wk-card wk-first">
               <div>
                 <Mark name={lead.icon} className="big" />
-                <h3>{lead.name}</h3>
+                <h3><Link href={`/workshops/${lead.id}`}>{lead.name}</Link></h3>
                 <p>{lead.summary}</p>
                 {why.text && (
                   <p className="wk-why">
@@ -201,7 +201,7 @@ export default function Home() {
               {rest.map((w) => (
                 <article key={w.id} id={w.id} className="wk-card">
                   <Mark name={w.icon} className="big" />
-                  <h3>{w.name}</h3>
+                  <h3><Link href={`/workshops/${w.id}`}>{w.name}</Link></h3>
                   <p>{w.summary}</p>
                   <h4>What they build</h4>
                   <p>{w.build}</p>
@@ -239,6 +239,18 @@ export default function Home() {
           </div>
         </section>
         )}
+
+        <section id="about" className="wk-sec near">
+          <div className="wk-wrap">
+            <h2 className="wk-h2 mid">
+              What is <em>Lernvo AI?</em>
+            </h2>
+            <p className="wk-about">
+              Lernvo AI, also written LernvoAI, is an AI education company in Pune, India. We teach hands-on AI workshops inside colleges, train company teams, and run a free{" "}
+              <Link href="/courses/python">Python course</Link> in Hindi and English. <Link href="/about">More about Lernvo AI</Link>
+            </p>
+          </div>
+        </section>
 
         <Colleges />
         <Testimonials />

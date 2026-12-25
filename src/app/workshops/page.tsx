@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import BookButton from "@/components/front/BookButton";
 import Connect from "@/components/front/Connect";
 import FrontPage from "@/components/front/FrontPage";
@@ -39,7 +40,7 @@ const schema = [
           "@type": "Service",
           name: `${w.name} Workshop`,
           serviceType: "AI workshop",
-          url: `${SITE_URL}/workshops#${w.id}`,
+          url: `${SITE_URL}/workshops/${w.id}`,
           image: `${SITE_URL}${w.photo || `/front/workshops/${w.pic || "hall"}-night.webp`}`,
           description: w.summary,
           provider: { "@id": ORG_ID },
@@ -114,7 +115,7 @@ export default function WorkshopsPage() {
                 {w.photo ? <Image src={w.photo} alt={`${w.name} workshop`} fill sizes="(max-width: 1000px) 100vw, 660px" /> : <Pic name={w.pic || "hall"} alt={w.picAlt || `${w.name} workshop`} sizes="(max-width: 1000px) 100vw, 660px" />}
               </div>
               <div className="wk-text">
-                <h2>{w.name}</h2>
+                <h2><Link href={`/workshops/${w.id}`}>{w.name}</Link></h2>
                 <p className="lead">{w.summary}</p>
                 <h3>What students learn</h3>
                 <ul>
@@ -128,6 +129,7 @@ export default function WorkshopsPage() {
                   <Ico name="calendar" /> {w.date ? [longDate(w.date), w.venue].filter(Boolean).join(", ") : w.venue || "Booking open for colleges"}
                 </p>
                 <BookButton topic={w.name} />
+                <p className="wk-more"><Link href={`/workshops/${w.id}`}>See the full {w.name} workshop</Link></p>
               </div>
             </article>
           ))}

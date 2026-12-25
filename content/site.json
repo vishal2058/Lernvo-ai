@@ -108,6 +108,10 @@
   },
   "faq": [
     {
+      "question": "What is Lernvo AI?",
+      "answer": "Lernvo AI, also written LernvoAI, is an AI education company in Pune, India. We teach hands-on AI workshops in colleges and companies, and a free Python course in Hindi and English."
+    },
+    {
       "question": "Which AI workshops do you conduct in colleges?",
       "answer": "We conduct workshops on agentic AI, generative AI, neural networks and machine learning. Agentic AI is our main workshop."
     },
@@ -129,7 +133,7 @@
     }
   ],
   "seo": {
-    "title": "AI Workshops for Colleges in Pune | Agentic AI & Generative AI | Lernvo AI",
-    "description": "Lernvo AI conducts hands-on AI workshops in colleges: agentic AI, generative AI, neural networks and machine learning. 15+ colleges in Pune. Book a workshop for your campus or company."
+    "title": "Lernvo AI (LernvoAI) | AI Workshops for Colleges in Pune",
+    "description": "Lernvo AI teaches hands-on workshops in agentic AI, generative AI and machine learning at colleges in Pune. 15+ colleges visited. Book one for your campus."
   }
 }

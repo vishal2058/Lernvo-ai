@@ -18,4 +18,6 @@ export type Course = {
 export const COURSES = list as Course[];
 export const COURSE_GROUPS = [...new Set(COURSES.map((c) => c.group))];
 export const courseById = (id: string) => COURSES.find((c) => c.id === id);
+/** Only courses with lessons go to Google. A "coming soon" page is thin, and many thin pages pull the whole site down. */
+export const inGoogle = (c: Course) => c.status === "open";
 export const statusText = (c: Course) => (c.status === "open" ? "Open now" : "Coming soon");

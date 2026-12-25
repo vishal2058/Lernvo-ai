@@ -30,6 +30,18 @@ function inline(text: string): ReactNode[] {
 
 const START = /^(#{1,3} |[-*] |\d+[.)] |> |```)/;
 
+const plain = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "");
+export const slug = (s: string) => plain(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "part";
+/** The ## headings of a text, for a list of contents. */
+export function headings(text: string) {
+  let code = false;
+  return text.split("\n").flatMap((l) => {
+    if (l.startsWith("```")) code = !code;
+    return !code && l.startsWith("## ") ? [{ id: slug(l.slice(3)), name: plain(l.slice(3)) }] : [];
+  });
+}
+const PICTURE = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
+
 export default function Rich({ text }: { text: string }) {
   const lines = text.split("\n");
   const out: ReactNode[] = [];
@@ -51,9 +63,19 @@ export default function Rich({ text }: { text: string }) {
     } else if (/^#{1,3} /.test(line)) {
       i++;
       const words = inline(line.replace(/^#+ /, ""));
-      out.push(line.startsWith("### ") ? <h3 key={key}>{words}</h3> : <h2 key={key}>{words}</h2>);
+      out.push(line.startsWith("### ") ? <h3 key={key}>{words}</h3> : <h2 key={key} id={slug(line.replace(/^#+ /, ""))}>{words}</h2>);
+    } else if (PICTURE.test(line) && LINK.test(PICTURE.exec(line)![2])) {
+      i++;
+      const [, alt, src] = PICTURE.exec(line)!;
+      out.push(
+        <figure key={key} className={src.startsWith("/front/articles/") ? "drawn" : undefined}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt={alt} loading="lazy" />
+          {alt && <figcaption>{alt}</figcaption>}
+        </figure>
+      );
     } else if (/^[-*] /.test(line)) out.push(<ul key={key}>{take(/^[-*] /).map((t, n) => <li key={n}>{inline(t)}</li>)}</ul>);
-    else if (/^\d+[.)] /.test(line)) out.push(<ol key={key}>{take(/^\d+[.)] /).map((t, n) => <li key={n}>{inline(t)}</li>)}</ol>);
+    else if (/^\d+[.)] /.test(line)) out.push(<ol key={key} start={parseInt(line, 10)}>{take(/^\d+[.)] /).map((t, n) => <li key={n}>{inline(t)}</li>)}</ol>);
     else if (/^> /.test(line)) out.push(<blockquote key={key}>{inline(take(/^> /).join(" "))}</blockquote>);
     else {
       const words = [line];

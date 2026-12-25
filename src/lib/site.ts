@@ -3,13 +3,14 @@ export const SITE_URL = "https://www.lernvoai.com";
 export const SITE_NAME = "Lernvo AI";
 export const TAGLINE = "Learn All Development with AI";
 
-export const SITE_TITLE = "Lernvo AI – Learn AI, Machine Learning, Data Science & Python Online";
+export const SITE_TITLE = "Lernvo AI (LernvoAI) | AI Workshops and Python Course";
 export const SITE_DESCRIPTION =
-  "Learn AI, machine learning, data science, Python and full-stack development online with a personal AI tutor and real projects. Lernvo AI bridges college to corporate.";
+  "Lernvo AI (LernvoAI) is an AI education company in Pune, India. It teaches hands-on AI workshops in colleges and a free Python course in Hindi and English.";
 
 /** Words people type into Google when looking for what Lernvo AI teaches. */
 export const KEYWORDS = [
   "Lernvo AI",
+  "LernvoAI",
   "Lernvo",
   "learn AI online",
   "AI course online",

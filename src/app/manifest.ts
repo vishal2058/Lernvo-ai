@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Lernvo AI",
     short_name: "Lernvo",
-    description: "Lernvo AI — learn all development with AI. Learn, build and launch real products.",
+    description: "Lernvo AI: hands-on AI workshops for colleges and a free Python course in Hindi and English.",
     start_url: "/",
     scope: "/",
     display: "standalone",

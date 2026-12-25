@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { COLLEGES, COMPANIES, CONTROL, longDate, POSTS, TEAM, TESTIMONIALS, type College, type Post } from "@/lib/content";
+import { COLLEGES, COMPANIES, CONTROL, POSTS, TEAM, TESTIMONIALS, type College, type Post } from "@/lib/content";
+import { minutes, postsByTopic } from "@/lib/post-topics";
 import { Ico } from "./Icons";
 
 // The parts that come only from the admin panel. Each one stays off the page until it has something in it.
@@ -132,11 +133,36 @@ export function PostCard({ p }: { p: Post }) {
     <Link href={`/blog/${p.id}`} className="wk-card wk-post">
       <span className="wk-cover">{p.image ? <Image src={p.image} alt="" fill sizes="(max-width: 700px) 100vw, 400px" /> : <Ico name="spark" />}</span>
       <span className="in">
-        <small>{longDate(p.date)}</small>
+        <small>{minutes(p)} min read</small>
         <strong>{p.title}</strong>
         <span>{p.summary}</span>
       </span>
     </Link>
+  );
+}
+
+/** Links to every article, grouped by subject. */
+export function TopicLists() {
+  return (
+    <div className="wk-topics">
+      {postsByTopic().map((g) => (
+        <div key={g.name} className="wk-card">
+          <h3>{g.name}</h3>
+          <ul>
+            {g.posts.slice(0, 6).map((p) => (
+              <li key={p.id}>
+                <Link href={`/blog/${p.id}`}>{p.title}</Link>
+              </li>
+            ))}
+          </ul>
+          {g.link && (
+            <Link href={g.link[1]} className="go">
+              {g.link[0]} <Ico name="arrow" />
+            </Link>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -146,13 +172,14 @@ export function LatestPosts() {
     <section id="blog" className="wk-sec near">
       <div className="wk-wrap">
         <h2 className="wk-h2 mid">
-          From Our <em>Blog</em>
+          Learn AI <em>Free</em>
         </h2>
-        <div className="wk-posts">
-          {POSTS.slice(0, 3).map((p) => (
-            <PostCard key={p.id} p={p} />
+        <div className="wk-posts wk-picks">
+          {postsByTopic().slice(0, 3).map((g) => (
+            <PostCard key={g.name} p={g.posts[0]} />
           ))}
         </div>
+        <TopicLists />
         {POSTS.length > 3 && (
           <p className="wk-all">
             <Link href="/blog" className="wk-btn line">

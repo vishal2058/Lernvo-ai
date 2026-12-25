@@ -15,3 +15,7 @@
 .rich code { padding: 0.12em 0.38em; border-radius: 6px; background: color-mix(in srgb, currentColor 11%, transparent); font-size: 0.9em; }
 .rich pre { overflow-x: auto; padding: 18px; border-radius: 14px; background: #0b1424; color: #e8edf7; font-size: 15px; line-height: 1.6; }
 .rich pre code { padding: 0; background: none; }
+.rich figure { margin-block: 2em; }
+.rich figure img { display: block; width: 100%; }
+.rich figure.drawn img { aspect-ratio: 16 / 9; }
+.rich figcaption { margin-top: 10px; font-size: 15.5px; line-height: 1.5; text-align: center; opacity: 0.78; }

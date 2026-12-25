@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import FrontPage from "@/components/front/FrontPage";
 import { PostCard } from "@/components/front/Proof";
 import { CONTROL, POSTS } from "@/lib/content";
+import { postsByTopic } from "@/lib/post-topics";
 import { breadcrumbs, OG_IMAGE, organization } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
-const TITLE = "Blog: Agentic AI, Generative AI and Learning to Code | Lernvo AI";
-const DESCRIPTION = "Simple articles from Lernvo AI on agentic AI, generative AI, machine learning and AI workshops for college students.";
+const TITLE = "AI and Machine Learning Articles for Students | Lernvo AI";
+const DESCRIPTION = "Free, simple articles on artificial intelligence, machine learning, generative AI and AI agents, with Python examples and project ideas for college students.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -34,9 +35,16 @@ export default function BlogPage() {
         </h1>
         <p>{POSTS.length ? "Simple articles on AI, coding and our workshops." : "The first article is coming soon."}</p>
       </section>
-      <div className="wk-wrap wk-posts wk-end-gap">
-        {POSTS.map((p) => (
-          <PostCard key={p.id} p={p} />
+      <div className="wk-wrap wk-end-gap wk-shelves">
+        {postsByTopic().map((g) => (
+          <section key={g.name}>
+            <h2>{g.name}</h2>
+            <div className="wk-posts">
+              {g.posts.map((p) => (
+                <PostCard key={p.id} p={p} />
+              ))}
+            </div>
+          </section>
         ))}
       </div>
     </FrontPage>

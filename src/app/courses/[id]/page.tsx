@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import PageShell, { CourseIcon } from "@/components/courses/PageShell";
 import { Icon } from "@/components/home/Icons";
-import { COURSES, courseById, statusText, type Course } from "@/lib/courses";
+import { COURSES, courseById, inGoogle, statusText, type Course } from "@/lib/courses";
 import { courseBody } from "@/lib/content";
 import Rich from "@/components/Rich";
 import { breadcrumbs, courseDescription as autoText, faqPage, OG_IMAGE, ORG_ID, organization } from "@/lib/schema";
@@ -38,6 +38,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description,
     keywords: [`${c.name} course`, `learn ${c.name}`, `${c.name} online course`, `${c.name} tutorial`, `${c.name} for beginners`, `${c.group} course`, "Lernvo AI"],
     alternates: { canonical: `/courses/${c.id}` },
+    // Back in Google by itself when the course is set to open in the admin panel.
+    ...(inGoogle(c) ? {} : { robots: { index: false, follow: true } }),
     openGraph: { url: `/courses/${c.id}`, title: `${c.name} Course | Lernvo AI`, description, images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title: `${c.name} Course | Lernvo AI`, description, images: [OG_IMAGE.url] },
   };

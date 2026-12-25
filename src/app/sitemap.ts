@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { COLLEGES, CONTROL, POSTS } from "@/lib/content";
-import { COURSES } from "@/lib/courses";
+import { COLLEGES, CONTROL, POSTS, WORKSHOPS } from "@/lib/content";
+import { COURSES, inGoogle } from "@/lib/courses";
 import { chapters, type Lang } from "@/lib/python-course";
 import { courseHref, FREE_CHAPTERS, posterOf, videoOf } from "@/lib/python-course/info";
 import { SITE_URL } from "@/lib/site";
@@ -22,29 +22,29 @@ function python(): MetadataRoute.Sitemap {
   ]);
 }
 
+// Pages without a real change date have no lastModified. Google ignores dates that say "now" every time.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const all: MetadataRoute.Sitemap = [
-    { url: SITE_URL, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/workshops`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
-    { url: `${SITE_URL}/courses`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/workshops`, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${SITE_URL}/courses`, changeFrequency: "weekly", priority: 0.9 },
+    ...WORKSHOPS.map((w) => ({ url: `${SITE_URL}/workshops/${w.id}`, changeFrequency: "monthly" as const, priority: 0.9 })),
+    { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
     ...python(),
-    ...(POSTS.length ? [{ url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
-    ...POSTS.map((p) => ({ url: `${SITE_URL}/blog/${p.id}`, lastModified: new Date(p.date), changeFrequency: "monthly" as const, priority: 0.7 })),
-    ...(COLLEGES.length ? [{ url: `${SITE_URL}/colleges`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 }] : []),
-    ...COLLEGES.map((c) => ({ url: `${SITE_URL}/colleges/${c.id}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.6 })),
-    ...COURSES.filter((c) => c.id !== "python").map((c) => ({
+    ...(POSTS.length ? [{ url: `${SITE_URL}/blog`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
+    ...POSTS.map((p) => ({ url: `${SITE_URL}/blog/${p.id}`, lastModified: new Date(p.date), ...(p.image ? { images: [`${SITE_URL}${p.image}`] } : {}), changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...(COLLEGES.length ? [{ url: `${SITE_URL}/colleges`, changeFrequency: "monthly" as const, priority: 0.7 }] : []),
+    ...COLLEGES.map((c) => ({ url: `${SITE_URL}/colleges/${c.id}`, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...COURSES.filter((c) => c.id !== "python" && inGoogle(c)).map((c) => ({
       url: `${SITE_URL}/courses/${c.id}`,
-      lastModified: now,
       changeFrequency: "monthly" as const,
-      priority: c.status === "open" ? 0.9 : 0.7,
+      priority: 0.9,
     })),
-    { url: `${SITE_URL}/play`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${SITE_URL}/play/hackers`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/play/sniper`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${SITE_URL}/verify`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${SITE_URL}/login`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/play`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/play/hackers`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/play/sniper`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/verify`, changeFrequency: "yearly", priority: 0.4 },
+    { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];
   return all.filter((p) => CONTROL.pages.games || !new URL(p.url).pathname.startsWith("/play"));
 }
