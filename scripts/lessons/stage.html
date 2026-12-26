@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@import url(/node_modules/@fontsource/mukta/600.css); @import url(/node_modules/@fontsource/mukta/700.css); @import url(/node_modules/@fontsource/mukta/800.css);
+@font-face{font-family:Geist;src:url(/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2);font-weight:100 900}
+@font-face{font-family:GeistMono;src:url(/node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;font-family:Geist,Mukta,sans-serif;color:#0b1437;background:#f4f8ff;position:relative}
+#sky,#sky i{position:absolute;inset:0}#sky i{border-radius:50%;inset:auto}
+#grid{position:absolute;inset:0;background-image:radial-gradient(#0b2a7a1c 1.5px,transparent 1.6px);background-size:32px 32px;mask-image:radial-gradient(760px 420px at 50% 46%,#000 30%,transparent);-webkit-mask-image:radial-gradient(760px 420px at 50% 46%,#000 30%,transparent)}
+#top{position:absolute;left:40px;right:40px;top:20px;height:44px;display:flex;align-items:center;gap:13px;font-size:22px;font-weight:650;z-index:5}
+#top img{height:38px}#top b{color:#1a5cff;font-weight:750}#dots{margin-left:auto;display:flex;gap:8px}#dots i{width:52px;height:7px;border-radius:4px;background:#d3e0f8;overflow:hidden}#dots i b{display:block;height:100%;background:#1a5cff;border-radius:4px}
+#st,#st0{position:absolute;left:0;top:76px;width:1280px;height:510px}
+.e{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:620;line-height:1.28}
+svg.o{position:absolute;left:0;top:0;width:1280px;height:510px;overflow:visible}
+.card{background:#fff;border:2px solid #d9e5fb;border-radius:24px;box-shadow:0 18px 40px -20px #0a2f8a59,0 2px 6px #0a2f8a0f}
+.pr{flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;padding:18px 24px}
+.pr>b{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;color:#1a5cff;margin-bottom:9px;letter-spacing:0}.pr>b i{width:11px;height:11px;border-radius:50%;background:currentColor}
+.pr p{font-weight:620;line-height:1.42}
+.hl{border-radius:9px;padding:1px 8px;margin:0 -1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pl{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;border-radius:99px;font-weight:700;line-height:1.15}
+.mono{font-family:GeistMono,Mukta,monospace;font-weight:560}
+#cap{position:absolute;left:70px;right:70px;bottom:20px;height:104px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:33px;line-height:1.28;font-weight:680;text-wrap:balance;z-index:5}
+#intro{position:absolute;inset:0;z-index:9;background:linear-gradient(125deg,#0a3fff,#0a74ff 52%,#19b4ff);color:#fff;overflow:hidden}
+#intro .in{position:absolute;left:96px;top:0;bottom:0;width:730px;display:flex;flex-direction:column;justify-content:center;gap:20px}
+#intro span{font-size:29px;font-weight:700;color:#d3e8ff}#intro h1{font-size:80px;line-height:1.08;font-weight:800;letter-spacing:-.025em;text-wrap:balance}body.hi #intro h1{letter-spacing:0;line-height:1.24;font-size:68px}
+#intro svg{position:absolute;inset:0;width:1280px;height:720px}
+</style>
+<div id="sky"></div><div id="grid"></div>
+<div id="top"><img src="/public/logo-mark.png"><span id="ttl"></span><div id="dots"></div></div>
+<div id="st0"></div><div id="st"></div><div id="cap"></div>
+<div id="intro"><svg viewBox="0 0 1280 720" id="mark"></svg><div class="in"><span id="chn"></span><h1 id="h1"></h1></div></div>
+<script src="/scripts/lessons/kit.js"></script>
+<script>
+const q=new URLSearchParams(location.search),COURSE=q.get('course');
+const s=document.createElement('script');s.src=`/scripts/lessons/${COURSE}/scenes.js`;s.onerror=()=>console.error('no scenes');
+s.onload=()=>Promise.all(['600 20px Mukta','700 20px Mukta','800 20px Mukta','620 20px Geist','560 20px GeistMono'].map(f=>document.fonts.load(f,/Mukta/.test(f)?'हि':'a'))).then(()=>document.title='ready');document.head.append(s);
+</script>

@@ -71,4 +71,4 @@ export const TILES: { id: View; label: string; pic: string }[] = [
 ];
 
 /** The order we recommend, by course id. A course that is not in the list any more is left out. */
-export const PATH = ["python", "ai-fundamentals", "data-science", "machine-learning", "generative-ai", "ai-agents", "quantum-ai"];
+export const PATH = ["python", "ai-fundamentals", "prompt-engineering", "data-science", "machine-learning", "generative-ai", "ai-agents", "quantum-ai"];

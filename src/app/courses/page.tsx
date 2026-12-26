@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { COURSES } = await getContent();
   return {
   title: "AI Courses for 2027 – Python, Data Science, Power BI, Agentic AI & Quantum AI",
-  description: `${COURSES.length} focused courses on Lernvo AI: Python, data science, Power BI, machine learning, generative AI, agentic AI, MCP and quantum AI. Python and AI Fundamentals are free and open now.`,
+  description: `${COURSES.length} focused courses on Lernvo AI: Python, data science, Power BI, machine learning, generative AI, agentic AI, MCP and quantum AI. Python, AI Fundamentals and Prompt Engineering are free and open now.`,
   alternates: { canonical: "/courses" },
   openGraph: { url: "/courses", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
@@ -37,7 +37,7 @@ export default async function CoursesPage() {
           The skills that matter for 2027 and after
         </h1>
         <p className="hp-rise mt-4 max-w-2xl text-[17px] leading-relaxed text-[#4a5578] [animation-delay:0.12s] sm:text-lg">
-          {COURSES.length} courses, from your first line of Python to AI agents and quantum AI. Python and AI Fundamentals are
+          {COURSES.length} courses, from your first line of Python to AI agents and quantum AI. Python, AI Fundamentals and Prompt Engineering are
           free and open now, in English and Hindi. The other courses open one by one.
         </p>
         <div className="hp-rise mt-6 flex flex-wrap gap-2 [animation-delay:0.24s]">

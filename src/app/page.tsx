@@ -283,7 +283,7 @@ export default async function Home() {
             </h2>
             <p className="wk-about">
               Lernvo AI, also written LernvoAI, is an AI education company in Pune, India. We teach hands-on AI workshops inside colleges, train company teams, and run a free{" "}
-              <Link href="/courses/python">Python course</Link> and a free <Link href="/courses/ai-fundamentals">AI Fundamentals course</Link> in Hindi and English. <Link href="/about">More about Lernvo AI</Link>
+              <Link href="/courses/python">Python course</Link>, a free <Link href="/courses/ai-fundamentals">AI Fundamentals course</Link> and a free <Link href="/courses/prompt-engineering">Prompt Engineering course</Link> in Hindi and English. <Link href="/about">More about Lernvo AI</Link>
             </p>
           </div>
         </section>

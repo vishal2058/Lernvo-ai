@@ -117,3 +117,15 @@ Pushes to `main` deploy automatically once the repo is imported into Vercel.
 - Text and questions: `scripts/ai-course/ch*.py`. After a change run `python3 scripts/ai-course/build.py`.
 - Videos: `scripts/ai-course/voice.py` speaks the text, `stage.html` holds the animations, and `film.mjs` films them into `public/course/ai-fundamentals/video`.
 - `src/lib/lesson-courses.ts` lists every course that has lessons. Pages, progress, tests, certificates and the dashboard read from it.
+
+## Prompt Engineering course, and every course after it
+
+`/courses/prompt-engineering` (English) and `/hi/courses/prompt-engineering` (Hindi): 12 chapters, each with an animated 1080p video of 30 to 55 seconds, notes, a mind map and 10 questions, then a final test (9 of 12) and a certificate.
+
+New courses share one kit in `scripts/lessons`, with a folder for each course:
+
+- `<course>/ch*.py`: text, narration and questions in both languages. `<course>/scenes.js`: five drawn scenes for each chapter. `kit.js`: the shared drawing tools.
+- `python3 scripts/lessons/build.py <course>` checks the text and writes the website's files.
+- `python3 scripts/lessons/voice.py <course> MODEL_FOLDER AUDIO_FOLDER` speaks it, one sentence at a time. `say-hi.json` holds how English words sound in Hindi.
+- `node scripts/lessons/film.mjs <course> AUDIO_FOLDER --stills` saves test pictures and lists text that does not fit. Without `--stills` it films the videos.
+- Then add the course to `src/lib/lesson-courses.ts`. TypeScript shows every other place that needs it. Pages are in `src/app/courses/<course>` and `src/app/hi/courses/<course>`.

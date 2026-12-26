@@ -6,7 +6,7 @@ import { chapters, videoSeconds, type Lang } from "@/lib/python-course";
 import { courseHref, FREE_CHAPTERS, posterOf, videoOf } from "@/lib/python-course/info";
 import { SITE_URL } from "@/lib/site";
 
-const MADE: Record<CourseId, string> = { python: "2026-12-23", "ai-fundamentals": "2026-12-26" };
+const MADE: Record<CourseId, string> = { python: "2026-12-23", "ai-fundamentals": "2026-12-26", "prompt-engineering": "2026-12-26" };
 /** A course with lessons in both languages, with its open videos. */
 function lessons(course: CourseId): MetadataRoute.Sitemap {
   const lastModified = new Date(MADE[course]);

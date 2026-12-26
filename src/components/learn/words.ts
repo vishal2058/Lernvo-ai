@@ -65,6 +65,23 @@ const aiHi: Partial<typeof en> = {
   finalP: "12 सवाल, हर chapter से एक। Certificate के लिए 9 या ज़्यादा सही करें। जितनी बार चाहें कोशिश करें, सवाल बदलते रहेंगे।",
   finalLock: "पहले सभी 12 chapters पूरे करें", failedP: "9 सही जवाब चाहिए। नीचे वाले chapters फिर से देखें, फिर एक बार और कोशिश करें।",
 };
+// Prompt Engineering: like AI Fundamentals, with longer videos and prompts to try.
+const promptEn: Partial<typeof en> = {
+  ...aiEn,
+  python: "Prompt Engineering",
+  h1: "Write prompts that get useful answers",
+  intro: "12 short chapters. In each one you watch an animated video of about 40 seconds, read simple notes, and answer 10 questions. Finish them all, pass the final test, and get your certificate from Lernvo AI.",
+  hows: [["Watch", "A clear animation shows one idea with a real prompt and its answer."], ["Learn", "Simple notes with a mind map, and weak and strong prompts side by side."], ["Answer", "10 questions. A wrong one comes back until you get it right."]],
+};
+const promptHi: Partial<typeof en> = {
+  ...aiHi,
+  python: "Prompt Engineering",
+  h1: "ऐसे prompt लिखें जिनसे काम का जवाब मिले",
+  intro: "12 छोटे chapters। हर एक में लगभग 45 सेकंड का animated video देखें, आसान notes पढ़ें, और 10 सवालों के जवाब दें। सब पूरा करें, final test पास करें, और Lernvo AI का certificate पाएँ।",
+  hows: [["देखो", "साफ़ animation एक असली prompt और उसके जवाब से बात समझाता है।"], ["सीखो", "आसान notes, mind map, और कमज़ोर व मज़बूत prompt साथ-साथ।"], ["जवाब दो", "10 सवाल। गलत हुआ सवाल फिर आएगा, जब तक सही न हो।"]],
+};
 export const WORDS: Record<Lang, typeof en> = { en, hi };
 const AI: Record<Lang, typeof en> = { en: { ...en, ...aiEn }, hi: { ...hi, ...aiHi } };
-export const wordsOf = (lang: Lang, course: CourseId) => (course === "ai-fundamentals" ? AI : WORDS)[lang];
+const PROMPT: Record<Lang, typeof en> = { en: { ...en, ...promptEn }, hi: { ...hi, ...promptHi } };
+const BY_COURSE: Record<CourseId, Record<Lang, typeof en>> = { python: WORDS, "ai-fundamentals": AI, "prompt-engineering": PROMPT };
+export const wordsOf = (lang: Lang, course: CourseId) => BY_COURSE[course][lang];

@@ -11,7 +11,7 @@ export const viewport: Viewport = { themeColor: "#d3e5ff" };
 
 // Only the names go to the browser, not the whole course text.
 const names = (course: CourseId) => chapters("en", course).map(({ slug, title, goal }) => ({ slug, title, goal }));
-const CHAPTER_NAMES = { python: names("python"), "ai-fundamentals": names("ai-fundamentals") };
+const CHAPTER_NAMES = { python: names("python"), "ai-fundamentals": names("ai-fundamentals"), "prompt-engineering": names("prompt-engineering") };
 
 export default async function DashboardPage() {
   const { forBrowser, WORKSHOPS, SITE } = await getContent();

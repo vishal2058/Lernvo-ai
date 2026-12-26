@@ -1,6 +1,6 @@
 // The courses with their own lessons on this website: videos, notes, questions, a final test and a certificate.
 // Small facts only, so pages and the dashboard stay light. Add a course here once its lessons exist.
-export type CourseId = "python" | "ai-fundamentals";
+export type CourseId = "python" | "ai-fundamentals" | "prompt-engineering";
 type Info = {
   name: string;
   slugs: string[];
@@ -31,6 +31,15 @@ export const LESSONS: Record<CourseId, Info> = {
     code: false,
     mark: "AF",
     title: "AI Fundamentals Course",
+    logo: "/logo-mark.png",
+  },
+  "prompt-engineering": {
+    name: "Prompt Engineering",
+    slugs: ["what-is-a-prompt", "clear-instructions", "give-context", "output-format", "teach-with-examples", "role-and-tone", "organise-a-long-prompt", "work-in-steps", "improve-the-answer", "answers-you-can-trust", "test-your-prompts", "safe-reusable-prompts"],
+    pass: 9,
+    code: false,
+    mark: "PE",
+    title: "Prompt Engineering Course",
     logo: "/logo-mark.png",
   },
 };

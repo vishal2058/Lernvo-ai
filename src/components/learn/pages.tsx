@@ -79,6 +79,33 @@ const PAGES: Record<CourseId, Words> = {
       ],
     },
   },
+  "prompt-engineering": {
+    made: "2026-12-26",
+    load: "PT3H",
+    keywords: ["prompt engineering course", "prompt engineering for beginners", "prompt engineering in Hindi", "free prompt engineering course with certificate", "how to write a prompt", "few-shot prompting", "prompt chaining", "prompt injection", "prompt engineering MCQ", "Lernvo AI"],
+    meta: {
+      en: { title: "Free Prompt Engineering Course with Certificate, in Hindi and English", description: "Learn to write prompts that work: 12 short chapters with animated videos, simple notes, mind maps and 120 questions in Hindi and English. Get a certificate from Lernvo AI." },
+      hi: { title: "Free Prompt Engineering Course हिंदी में, Certificate के साथ", description: "काम के prompt लिखना सीखें। 12 छोटे chapters, animated video, आसान notes, mind map और 120 सवाल। अंत में Lernvo AI का certificate पाएँ।" },
+    },
+    faq: {
+      en: [
+        ["Is this prompt engineering course free?", "Yes. Chapters 1 to 3 open without an account. The other chapters open when you create a free account."],
+        ["Do I need coding?", "No. You write prompts in plain English or Hindi. Two chapters mention formats that programs use, and they are explained in simple words."],
+        ["Which AI tool do I need?", "Any AI chat tool will do. The course teaches habits that work in all of them, not the buttons of one tool."],
+        ["What will I be able to do at the end?", "Write clear prompts with context, format and examples, break big work into steps, reduce made-up answers, test a prompt, and keep private data out of it."],
+        ["Can I learn it in Hindi?", "Yes. Every video, note and question is available in both Hindi and English. You can switch the language at any time."],
+        ["How do I get the certificate?", "Finish all 12 chapters and get at least 9 of 12 questions right in the final test. Then type your name and download your Lernvo AI certificate."],
+      ],
+      hi: [
+        ["क्या यह prompt engineering course free है?", "हाँ। Chapter 1 से 3 बिना account के खुलते हैं। बाकी chapters free account बनाने पर खुल जाते हैं।"],
+        ["क्या coding आनी चाहिए?", "नहीं। Prompt सीधी हिंदी या English में लिखे जाते हैं। दो chapters में program वाले format की बात है, और वह भी आसान शब्दों में समझाई गई है।"],
+        ["कौन सा AI tool चाहिए?", "कोई भी AI chat tool चलेगा। Course ऐसी आदतें सिखाता है जो सब में काम आती हैं, किसी एक tool के buttons नहीं।"],
+        ["अंत में मैं क्या कर पाऊँगा?", "Context, format और examples के साथ साफ़ prompt लिखना, बड़े काम को steps में बाँटना, मनगढ़ंत जवाब कम करना, prompt को test करना, और private data को बचाना।"],
+        ["क्या इसे हिंदी में सीख सकते हैं?", "हाँ। हर video, notes और सवाल हिंदी और English दोनों में है। भाषा कभी भी बदल सकते हैं।"],
+        ["Certificate कैसे मिलेगा?", "सभी 12 chapters पूरे करें और final test में 12 में से कम से कम 9 सवाल सही करें। फिर अपना नाम लिखकर Lernvo AI certificate download करें।"],
+      ],
+    },
+  },
 };
 
 export function homeMeta(lang: Lang, course: CourseId): Metadata {
@@ -99,7 +126,7 @@ export function chapterMeta(lang: Lang, slug: string, course: CourseId): Metadat
   if (!c) return {};
   const name = c.title.replace(":", " –");
   const subject = course === "python" ? (/python/i.test(name) ? "" : "Python ") : "";
-  const tail = course === "python" ? "" : ": AI Fundamentals";
+  const tail = course === "python" ? "" : `: ${LESSONS[course].name}`;
   const title = lang === "hi" ? `${subject}${name}${tail} (हिंदी में)` : `${subject}${name}${tail}`;
   const secs = videoSeconds(slug, lang);
   const theory = LESSONS[course].code ? ["simple theory", "आसान theory"] : ["simple notes", "आसान notes"];
