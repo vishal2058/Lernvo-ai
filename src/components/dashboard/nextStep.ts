@@ -54,9 +54,9 @@ export function nextStep(study: Pick<Study, "lessons" | "cert" | "certs">, cours
     href: `${courseHref("en", c.slug, course)}${begun ? `#${part}` : ""}`,
     poster: posterOf(c.slug, "en", course),
     steps: [
-      { label: "Watch the video", done: !!l?.video },
-      { label: read ? `Read ${read} of ${SECTIONS} parts` : `Read ${SECTIONS} short parts`, done: read >= SECTIONS },
-      { label: `Answer ${QUIZ} questions`, done: false },
+      { label: "Video", done: !!l?.video },
+      { label: read ? `Read ${read} of ${SECTIONS}` : `Read ${SECTIONS} parts`, done: read >= SECTIONS },
+      { label: `${QUIZ} questions`, done: false },
     ],
     after: chapters.slice(at + 1, at + 4).map((x, i) => ({ ...x, title: short(x.title), n: n + 1 + i })),
     all,

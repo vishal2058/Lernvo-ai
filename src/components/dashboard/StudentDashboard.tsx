@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import CourseCatalog, { CourseMark, CourseSheet, SaveButton } from "@/components/courses/CourseCatalog";
-import { serif } from "@/components/front/font";
 import { setPref } from "@/components/home/prefs";
 import { useSite } from "@/components/site/SiteData";
 import Practice from "@/components/study/Practice";
@@ -11,10 +10,10 @@ import Sheet from "@/components/study/Sheet";
 import { statusText, type Course } from "@/lib/courses";
 import { AI_TOPICS, PYTHON_TOPICS, QUESTIONS, TOPICS, type Topic } from "@/lib/pythonQuiz";
 import { chapterCount, COURSE_IDS, isLessonCourse, LESSONS, type CourseId } from "@/lib/lesson-courses";
-import { courseHref, posterOf } from "@/lib/python-course/info";
-import { adoptGuest, certOf, chaptersDone, coursePercent, focusTotal, GOALS, levelOf, streakOf, todayOf, useStudy, weekOf, XP, type StudyApi } from "@/lib/study";
+import { courseHref } from "@/lib/python-course/info";
+import { adoptGuest, certOf, chaptersDone, coursePercent, dayKey, focusTotal, GOALS, levelOf, streakOf, todayOf, useStudy, weekOf, XP, type StudyApi } from "@/lib/study";
 import { LOBBY, OLD_VIEWS, PATH, TOOL_NAMES, TRENDING, VIEWS, type Tool, type View } from "./data";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { nextStep, type ChapterInfo, type NextStep } from "./nextStep";
 import { useFocusTimer, type FocusTimer } from "./useFocusTimer";
 import "./dashboard.css";
@@ -115,7 +114,7 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
 
   // Match the phone's status bar and the area behind the page.
   useEffect(() => {
-    const color = day ? "#dfe9ff" : "#0c1523";
+    const color = day ? "#eaf0ff" : "#0b1022";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
     document.body.style.background = color;
     return () => {
@@ -148,16 +147,31 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
   ));
 
   return (
-    <div className={`sd ${serif.variable}`}>
+    <div className="sd">
       <div className="sd-room" aria-hidden="true" />
 
-      <header className="sd-top" ref={top}>
+      <aside className="sd-side-bar">
         <a href={`${PREFIX}home`} className="sd-brand" aria-label="Lernvo AI dashboard">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={day ? "/front/logo-blue.webp" : "/front/logo-amber.webp"} alt="" width={44} height={28} />
+          <img src="/front/logo-blue.webp" alt="" width={44} height={28} />
           <b>Lernvo AI</b>
         </a>
-        <nav className="sd-nav" aria-label="Dashboard">{links}</nav>
+        <nav className="sd-menu" aria-label="Dashboard">{links}</nav>
+        <div className="sd-menu" role="group" aria-label="Study tools">
+          <h2>Study tools</h2>
+          <button onClick={() => openTool("focus")}><Icon name="clock" /> Focus timer</button>
+          <button onClick={() => openTool("notes")}><Icon name="book" /> Notes</button>
+          {games && <button onClick={() => openTool("lobby")}><Icon name="terminal" /> {LOBBY.name}</button>}
+          {games && <Link href="/play"><Icon name="gamepad" /> Games</Link>}
+        </div>
+        <Link href="/" className="sd-out"><Icon name="home" /> Home page</Link>
+      </aside>
+
+      <header className="sd-top" ref={top}>
+        <div className="sd-title">
+          <h1>{view === "home" ? `${greeting()}, ${name}` : VIEWS.find((v) => v.id === view)?.label}</h1>
+          <p>{view === "home" ? new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : `${next.kicker}, ${LESSONS[course].name}`}</p>
+        </div>
         <div className="sd-acts">
           <Link href="/" className="sd-homepage"><Icon name="home" /> <span>Home page</span></Link>
           <button className="sd-round sd-wide" aria-label={day ? "Dark colours" : "Light colours"} onClick={flipTheme}>
@@ -206,11 +220,10 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
       </header>
 
       <main className="sd-main" key={view}>
-        {view === "home" && <Home name={name} study={study} next={next} course={course} />}
+        {view === "home" && <Home study={study} next={next} course={course} />}
         {view === "catalog" && (
           <>
-            <h1 className="sd-h1">Courses</h1>
-            <Path />
+                        <Path />
             <Panel title="All courses" action={<span className="sd-side">Python and AI Fundamentals are open now.</span>}>
               <CourseCatalog study={study} onPractice={() => practise()} />
             </Panel>
@@ -218,8 +231,7 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
         )}
         {view === "practice" && (
           <>
-            <h1 className="sd-h1">Practice</h1>
-            <div className="sd-two">
+                        <div className="sd-two">
               <Panel title={topic ?? "Mixed questions"}>
                 <div className="sd-chips" role="group" aria-label="Topic">
                   <button aria-pressed={!topic} onClick={() => setTopic(undefined)}>Mixed</button>
@@ -257,7 +269,11 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
         {view === "progress" && <Progress study={study} next={next} course={course} onPractise={practise} />}
       </main>
 
-      <nav className="sd-tabs" aria-label="Dashboard">{links}</nav>
+      <nav className="sd-tabs" aria-label="Dashboard">
+        {links.slice(0, 2)}
+        <Link href={next.href} className="sd-go-tab" aria-label={next.button}><Icon name="play" /></Link>
+        {links.slice(2)}
+      </nav>
 
       {tool && (
         <Sheet key={tool} title={TOOL_NAMES[tool]} onClose={() => setTool(null)}>
@@ -294,162 +310,202 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
   );
 }
 
-function Home({ name, study, next, course }: { name: string; study: StudyApi; next: NextStep; course: CourseId }) {
+function Ring({ value, label, children }: { value: number; label: string; children: ReactNode }) {
   return (
-    <>
-      <section className="sd-glass sd-next" aria-labelledby="next-title">
-        <div className="sd-next-copy">
+    <div className="sd-ring" role="img" aria-label={`${label} ${value}%`}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="43" />
+        {value > 0 && <circle cx="50" cy="50" r="43" pathLength={100} strokeDasharray={`${value} 100`} />}
+      </svg>
+      {children}
+    </div>
+  );
+}
+
+/** The first screen: numbers on top, then what to do next, today, the week, courses, a question and tasks. */
+function Home({ study, next, course }: { study: StudyApi; next: NextStep; course: CourseId }) {
+  const { level, into } = levelOf(study.xp);
+  const done = COURSE_IDS.reduce((n, id) => n + chaptersDone(study.lessons, id), 0);
+  const all = COURSE_IDS.reduce((n, id) => n + chapterCount(id), 0);
+  const solved = QUESTIONS.filter((q) => study.solved.includes(q.id)).length;
+  const streak = streakOf(study.log);
+  const active = weekOf(study.log).filter((d) => d.done).length;
+  const tiles: { icon: IconName; tone: string; value: ReactNode; label: string; note: string; bar: number }[] = [
+    { icon: "cap", tone: "blue", value: done, label: "Chapters done", note: `of ${all}`, bar: percent(done, all) },
+    { icon: "quiz", tone: "orange", value: solved, label: "Questions solved", note: `of ${QUESTIONS.length}`, bar: percent(solved, QUESTIONS.length) },
+    { icon: "star", tone: "violet", value: level, label: "Level", note: `${XP.perLevel - into} XP to go`, bar: into },
+    { icon: "flame", tone: "green", value: streak, label: "Day streak", note: `${active} of 7 this week`, bar: percent(active, 7) },
+  ];
+  return (
+    <div className="sd-grid">
+      <section className="sd-next" aria-labelledby="next-title">
+        <div className="sd-next-top">
           <div className="sd-pick" role="group" aria-label="Course">
             {COURSE_IDS.map((id) => (
               <button key={id} aria-pressed={id === course} onClick={() => study.openCourse(id)}>{LESSONS[id].name}</button>
             ))}
           </div>
-          <p className="sd-hello">{greeting()}, {name}. Your next step:</p>
-          <h1 id="next-title">{next.title}</h1>
-          <p className="sd-goal">{next.goal}</p>
-          {next.steps.length > 0 && (
-            <ol className="sd-do">
-              {next.steps.map((s, i) => (
-                <li key={i} className={s.done ? "is-done" : i === next.steps.findIndex((x) => !x.done) ? "is-now" : ""}>
-                  <i>{s.done ? <Icon name="check" /> : i + 1}</i> {s.label}
-                </li>
-              ))}
-            </ol>
-          )}
-          <div className="sd-go">
-            <Link href={next.href} className="sd-primary"><Icon name="play" /> {next.button}</Link>
+          <span>{next.kicker}</span>
+        </div>
+        <div className="sd-next-body">
+          <div>
+            <h2 id="next-title">{next.title}</h2>
             <p>{next.nudge}</p>
           </div>
+          <Ring value={next.percent} label={LESSONS[course].name}><b>{next.percent}%</b></Ring>
         </div>
-        <Link href={next.href} className="sd-poster" tabIndex={-1} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={next.poster} alt="" width={1280} height={720} />
-          <span><Icon name="play" /></span>
-        </Link>
-        <div className="sd-track">
-          <p><b>{LESSONS[course].name}</b> <span>{next.kicker}</span> <strong>{next.percent}%</strong></p>
-          <div role="progressbar" aria-label={LESSONS[course].name} aria-valuenow={next.percent} aria-valuemin={0} aria-valuemax={100} style={{ gridTemplateColumns: `repeat(${next.all.length}, 1fr)` }}>
-            {next.all.map((p, i) => <i key={i}><b style={{ width: `${p}%` }} /></i>)}
-          </div>
-        </div>
+        {next.steps.length > 0 && (
+          <ol className="sd-do">
+            {next.steps.map((s, i) => (
+              <li key={i} className={s.done ? "is-done" : i === next.steps.findIndex((x) => !x.done) ? "is-now" : ""}>
+                <i>{s.done ? <Icon name="check" /> : i + 1}</i> {s.label}
+              </li>
+            ))}
+          </ol>
+        )}
+        <Link href={next.href} className="sd-primary"><Icon name="play" /> {next.button}</Link>
       </section>
 
-      <div className="sd-two">
-        <Panel title="Question for you" className="sd-ask" action={<a href={`${PREFIX}practice`} className="sd-link">Choose a topic</a>}>
-          <Practice study={study} />
-        </Panel>
-        <Today study={study} />
-      </div>
-
-      {next.after.length > 0 && (
-        <section>
-          <div className="sd-head">
-            <h2>Up next for you</h2>
-            <Link href={courseHref("en", "", course)} className="sd-link">See all {chapterCount(course)} chapters</Link>
+      <dl className="sd-tiles">
+        {tiles.map((t) => (
+          <div key={t.label} className={`sd-glass sd-tile is-${t.tone}`}>
+            <dt><i><Icon name={t.icon} /></i>{t.label}</dt>
+            <dd><b>{t.value}</b> <small>{t.note}</small></dd>
+            <Bar value={t.bar} label={t.label} />
           </div>
-          <ul className="sd-after">
+        ))}
+      </dl>
+
+      <Today study={study} />
+      <Activity study={study} />
+      <MyCourses study={study} />
+      <Panel title="My tasks" className="sd-todo"><Tasks study={study} /></Panel>
+      <Panel title="Question for you" className="sd-ask" action={<a href={`${PREFIX}practice`} className="sd-link">Choose a topic</a>}>
+        <Practice study={study} />
+      </Panel>
+      {next.after.length > 0 && (
+        <Panel title="Up next" className="sd-later" action={<Link href={courseHref("en", "", course)} className="sd-link">All {chapterCount(course)} chapters</Link>}>
+          <ol className="sd-rows">
             {next.after.map((c) => (
               <li key={c.slug}>
-                <Link href={courseHref("en", c.slug, course)} className="sd-glass">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={posterOf(c.slug, "en", course)} alt="" width={1280} height={720} loading="lazy" />
-                  <span><b>{c.title}</b><small>Chapter {c.n}. {c.goal}</small></span>
+                <Link href={courseHref("en", c.slug, course)}>
+                  <i className="sd-num">{c.n}</i>
+                  <span><b>{c.title}</b><small>{c.goal}</small></span>
+                  <Icon name="right" />
                 </Link>
               </li>
             ))}
-          </ul>
-        </section>
+          </ol>
+        </Panel>
       )}
-
-      <MyCourses study={study} />
-    </>
+    </div>
   );
 }
 
-/** The open courses with their progress, then the courses the learner saved, then the trending ones. */
-function MyCourses({ study }: { study: StudyApi }) {
-  const { courseById } = useSite();
-  const [open, setOpen] = useState<string | null>(null);
-  const ids = [...new Set([...study.saved, ...TRENDING])].filter((id) => !isLessonCourse(id));
-  const list = ids.map(courseById).filter((c): c is Course => !!c).slice(0, 4);
-  const picked = open ? courseById(open) : undefined;
+/** The last seven days as bars, one measure at a time, with the daily goal as a line. */
+function Activity({ study }: { study: StudyApi }) {
+  const [show, setShow] = useState<"q" | "focus">("q");
+  const goal = GOALS[show];
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - 6 + i);
+    return { label: d.toLocaleDateString("en-IN", { weekday: "short" }), value: study.log[dayKey(d)]?.[show] ?? 0, today: i === 6 };
+  });
+  const most = Math.max(goal * 1.25, ...days.map((d) => d.value));
+  const total = days.reduce((n, d) => n + d.value, 0);
+  const unit = show === "q" ? "question" : "minute";
   return (
-    <section>
-      <div className="sd-head">
-        <h2>Your courses</h2>
-        <a href={`${PREFIX}catalog`} className="sd-link">See all courses</a>
-      </div>
-      <div className="sd-courses cc">
-        {COURSE_IDS.map((id) => {
-          const c = courseById(id);
-          return (
-            c && (
-              <Link key={id} href={courseHref("en", "", id)} className="sd-glass sd-course is-running">
-                <CourseMark course={c} />
-                <b>{c.name}</b>
-                <small>{chaptersDone(study.lessons, id)} of {chapterCount(id)} chapters done</small>
-                <Bar value={coursePercent(study.lessons, id)} label={`${c.name} progress`} />
-              </Link>
-            )
-          );
-        })}
-        {list.map((c) => (
-          <article key={c.id} className="sd-glass">
-            <button className="sd-course" onClick={() => setOpen(c.id)}>
-              <CourseMark course={c} />
-              <b>{c.name}</b>
-              <small>{study.saved.includes(c.id) ? "Saved by you" : "Trending"}</small>
-              <span className="cc-status">{statusText(c)}</span>
-            </button>
-            <SaveButton course={c} study={study} />
-          </article>
-        ))}
-      </div>
-      {picked && <CourseSheet course={picked} study={study} onClose={() => setOpen(null)} />}
-    </section>
-  );
-}
-
-/** Today's three goals and this week. */
-function Today({ study }: { study: StudyApi }) {
-  const now = todayOf(study.log);
-  const goals = [
-    { label: "Questions", now: now.q, goal: GOALS.q, left: (n: number) => `${n} more ${n === 1 ? "question" : "questions"} and today's question goal is done.` },
-    { label: "Focus minutes", now: now.focus, goal: GOALS.focus, left: (n: number) => `${plural(n, "focus minute")} to go for today.` },
-    { label: "Tasks", now: now.tasks, goal: GOALS.tasks, left: () => "Finish one task to close the day." },
-  ];
-  const day = Math.round(goals.reduce((n, g) => n + percent(g.now, g.goal), 0) / goals.length);
-  const open = goals.find((g) => g.now < g.goal);
-  const streak = streakOf(study.log);
-  return (
-    <Panel title="Today" className="sd-today" action={<span className="sd-streak"><Icon name="flame" /> {streak ? `${streak}-day streak` : "Start a streak"}</span>}>
-      <div className="sd-day">
-        <div className="sd-ring" role="img" aria-label={`Today's goals ${day}% complete`}>
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="52" />
-            {day > 0 && <circle cx="60" cy="60" r="52" pathLength={100} strokeDasharray={`${day} 100`} />}
-          </svg>
-          <b>{day}%</b>
+    <Panel
+      title="Last 7 days"
+      className={`sd-activity ${show === "q" ? "is-orange" : "is-violet"}`}
+      action={
+        <div className="sd-switch" role="group" aria-label="Show">
+          <button aria-pressed={show === "q"} onClick={() => setShow("q")}>Questions</button>
+          <button aria-pressed={show === "focus"} onClick={() => setShow("focus")}>Focus</button>
         </div>
-        <ul className="sd-meters">
-          {goals.map((g) => (
-            <li key={g.label}>
-              <span>{g.label}</span>
-              <b>{g.now} of {g.goal}</b>
-              <Bar value={percent(g.now, g.goal)} label={g.label} />
+      }
+    >
+      <p className="sd-total"><b>{total}</b> {show === "q" ? "questions answered right" : "minutes of focus"}</p>
+      <div className="sd-chart">
+        <span className="sd-goal-line" style={{ bottom: `${(goal / most) * 100}%` }}><small>Goal {goal}</small></span>
+        <ul>
+          {days.map((d, i) => (
+            <li key={i} className={d.today ? "is-today" : ""} title={`${d.label}: ${plural(d.value, unit)}`}>
+              <span style={{ height: `${(d.value / most) * 100}%` }}><b>{d.value || ""}</b></span>
             </li>
           ))}
         </ul>
       </div>
-      <p className="sd-push">{open ? open.left(open.goal - open.now) : "All goals done. Great work today."}</p>
-      <ol className="sd-week" aria-label="This week">
-        {weekOf(study.log).map((d) => (
-          <li key={d.label} className={`${d.done ? "is-done" : ""} ${d.today ? "is-today" : ""}`}>
-            <i>{d.done && <Icon name="check" />}</i>
-            {d.label}
+      <ul className="sd-days">{days.map((d, i) => <li key={i} className={d.today ? "is-today" : ""}>{d.today ? "Today" : d.label}</li>)}</ul>
+    </Panel>
+  );
+}
+
+/** The open courses with their progress, then two the learner saved or that are trending. */
+function MyCourses({ study }: { study: StudyApi }) {
+  const { courseById } = useSite();
+  const [open, setOpen] = useState<string | null>(null);
+  const ids = [...new Set([...study.saved, ...TRENDING])].filter((id) => !isLessonCourse(id));
+  const list = ids.map(courseById).filter((c): c is Course => !!c).slice(0, 2);
+  const picked = open ? courseById(open) : undefined;
+  return (
+    <Panel title="My courses" className="sd-mine cc" action={<a href={`${PREFIX}catalog`} className="sd-link">See all</a>}>
+      <ul className="sd-rows">
+        {COURSE_IDS.map((id) => {
+          const c = courseById(id);
+          const value = coursePercent(study.lessons, id);
+          return (
+            c && (
+              <li key={id}>
+                <Link href={courseHref("en", "", id)}>
+                  <CourseMark course={c} />
+                  <span>
+                    <b>{c.name}</b>
+                    <small>{chaptersDone(study.lessons, id)} of {chapterCount(id)} chapters</small>
+                    <Bar value={value} label={`${c.name} progress`} />
+                  </span>
+                  <strong>{value}%</strong>
+                </Link>
+              </li>
+            )
+          );
+        })}
+        {list.map((c) => (
+          <li key={c.id}>
+            <button onClick={() => setOpen(c.id)}>
+              <CourseMark course={c} />
+              <span><b>{c.name}</b><small>{study.saved.includes(c.id) ? "Saved by you" : "Trending"}, {statusText(c).toLowerCase()}</small></span>
+            </button>
+            <SaveButton course={c} study={study} />
           </li>
         ))}
-      </ol>
+      </ul>
+      {picked && <CourseSheet course={picked} study={study} onClose={() => setOpen(null)} />}
+    </Panel>
+  );
+}
+
+/** Today's three goals, each with its own ring. */
+function Today({ study }: { study: StudyApi }) {
+  const now = todayOf(study.log);
+  const goals: { icon: IconName; tone: string; label: string; now: number; goal: number; left: (n: number) => string }[] = [
+    { icon: "quiz", tone: "orange", label: "Questions", now: now.q, goal: GOALS.q, left: (n) => `${n} more ${n === 1 ? "question" : "questions"} to reach today's goal.` },
+    { icon: "clock", tone: "violet", label: "Focus min", now: now.focus, goal: GOALS.focus, left: (n) => `${plural(n, "focus minute")} to go for today.` },
+    { icon: "clipcheck", tone: "blue", label: "Tasks", now: now.tasks, goal: GOALS.tasks, left: () => "Finish one task to close the day." },
+  ];
+  const open = goals.find((g) => g.now < g.goal);
+  return (
+    <Panel title="Today's goals" className="sd-today" action={<span className="sd-side">{goals.filter((g) => g.now >= g.goal).length} of 3 done</span>}>
+      <ul className="sd-goals">
+        {goals.map((g) => (
+          <li key={g.label} className={`is-${g.tone}`}>
+            <Ring value={percent(g.now, g.goal)} label={g.label}><Icon name={g.now >= g.goal ? "check" : g.icon} /></Ring>
+            <b>{g.now}<small>/{g.goal}</small></b>
+            <span>{g.label}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="sd-push">{open ? open.left(open.goal - open.now) : "All goals done. Great work today."}</p>
     </Panel>
   );
 }
@@ -486,8 +542,7 @@ function Progress({ study, next, course, onPractise }: { study: StudyApi; next: 
   ] as const;
   return (
     <>
-      <h1 className="sd-h1">Progress</h1>
-      <section className="sd-glass sd-level">
+            <section className="sd-glass sd-level">
         <div>
           <h2>Level {level}</h2>
           <p>{XP.perLevel - into} XP to level {level + 1}. A right answer gives {XP.question} XP, a chapter gives {XP.chapter}.</p>
@@ -501,7 +556,7 @@ function Progress({ study, next, course, onPractise }: { study: StudyApi; next: 
       </section>
       <div className="sd-two">
         <Today study={study} />
-        <Panel title="My tasks"><Tasks study={study} /></Panel>
+        <Activity study={study} />
         <Panel title="Skills">
           <ul className="sd-meters sd-skills">
             {TOPICS.map((t) => {
