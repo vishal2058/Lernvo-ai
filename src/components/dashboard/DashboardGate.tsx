@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import type { CourseId } from "@/lib/lesson-courses";
 import type { ChapterInfo } from "./nextStep";
+import type { Contact, Event } from "./Screens";
 import StudentDashboard from "./StudentDashboard";
 
 /** Shows the dashboard to signed-in students and sends everyone else to the login page. */
-export default function DashboardGate({ chapters }: { chapters: Record<CourseId, ChapterInfo[]> }) {
+export default function DashboardGate({ chapters, workshops, contact }: { chapters: Record<CourseId, ChapterInfo[]>; workshops: Event[]; contact: Contact }) {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const [admin, setAdmin] = useState(false);
@@ -33,7 +34,7 @@ export default function DashboardGate({ chapters }: { chapters: Record<CourseId,
 
   if (loading || !user) {
     return (
-      <main className="flex min-h-dvh flex-1 items-center justify-center bg-[#0c1523] [html[data-front=day]_&]:bg-[#dfe9ff]">
+      <main className="flex min-h-dvh flex-1 items-center justify-center bg-[#d3e5ff] [.dark_&]:bg-black">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-200 border-t-[#1264f0]" />
       </main>
     );
@@ -49,6 +50,8 @@ export default function DashboardGate({ chapters }: { chapters: Record<CourseId,
       photo={user.photoURL}
       admin={admin}
       chapters={chapters}
+      workshops={workshops}
+      contact={contact}
       onLogout={async () => {
         await logout();
         router.replace("/");

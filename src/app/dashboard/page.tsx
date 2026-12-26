@@ -7,16 +7,18 @@ import DashboardGate from "@/components/dashboard/DashboardGate";
 
 export const metadata: Metadata = { title: "Dashboard | Lernvo AI" };
 
-export const viewport: Viewport = { themeColor: "#0c1523" };
+export const viewport: Viewport = { themeColor: "#d3e5ff" };
 
 // Only the names go to the browser, not the whole course text.
 const names = (course: CourseId) => chapters("en", course).map(({ slug, title, goal }) => ({ slug, title, goal }));
 const CHAPTER_NAMES = { python: names("python"), "ai-fundamentals": names("ai-fundamentals") };
 
 export default async function DashboardPage() {
+  const { forBrowser, WORKSHOPS, SITE } = await getContent();
+  const events = WORKSHOPS.map(({ id, name, summary, topics, build, fit, date, venue }) => ({ id, name, summary, topics, build, fit, date, venue }));
   return (
-    <SiteData {...(await getContent()).forBrowser}>
-      <DashboardGate chapters={CHAPTER_NAMES} />
+    <SiteData {...forBrowser}>
+      <DashboardGate chapters={CHAPTER_NAMES} workshops={events} contact={SITE.contact} />
     </SiteData>
   );
 }

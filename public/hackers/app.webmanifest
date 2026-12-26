@@ -1,0 +1,17 @@
+{
+  "id": "/play/hackers",
+  "name": "Lernvo AI Hackers Lobby",
+  "short_name": "Hackers Lobby",
+  "description": "Escape 100 levels by writing real Python.",
+  "start_url": "/play/hackers",
+  "scope": "/play/hackers",
+  "display": "standalone",
+  "background_color": "#070c18",
+  "theme_color": "#070c18",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "/hackers/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/hackers/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/hackers/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

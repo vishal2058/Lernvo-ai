@@ -6,8 +6,8 @@ import { XP, type StudyApi } from "@/lib/study";
 import "./study.css";
 
 /** One Python question at a time: tap an answer, see why, tap Next. */
-export default function Practice({ study, topic }: { study: StudyApi; topic?: Topic }) {
-  const pool = topic ? QUESTIONS.filter((q) => q.topic === topic) : QUESTIONS;
+export default function Practice({ study, topics }: { study: StudyApi; topics?: Topic[] }) {
+  const pool = topics ? QUESTIONS.filter((q) => topics.includes(q.topic)) : QUESTIONS;
   // Start at the first unsolved question and keep it until Next is tapped.
   const [index, setIndex] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);

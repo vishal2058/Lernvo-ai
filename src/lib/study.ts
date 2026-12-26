@@ -6,9 +6,9 @@ import { courseOfChapter, LESSONS, type CourseId } from "@/lib/lesson-courses";
 // A learner's own activity: saved courses, solved questions, focus time, tasks, notes and XP.
 // It is kept in this browser, separately for each account.
 export type Task = { id: string; text: string; done: boolean };
-type Day = { q: number; focus: number; tasks: number };
+type Day = { q: number; focus: number; tasks: number; /** minutes spent on course pages */ learn?: number };
 /** One chapter of a course: video seen, sections understood, and the quiz. */
-export type Lesson = { video?: boolean; clear?: number[]; best?: number; done?: boolean };
+export type Lesson = { video?: boolean; clear?: number[]; best?: number; done?: boolean; /** the day it was finished */ at?: string };
 export type Certificate = { name: string; date: string; score: number; id: string };
 export type Study = {
   saved: string[];
@@ -28,13 +28,15 @@ export type Study = {
   xp: number;
   log: Record<string, Day>;
   tasks: Task[];
+  /** finished assignments, coding questions and project steps, by id */
+  work: string[];
   notes: string;
 };
 
-const EMPTY: Study = { saved: [], solved: [], cells: [], lessons: {}, exam: 0, cert: null, exams: {}, certs: {}, course: "python", xp: 0, log: {}, tasks: [], notes: "" };
+const EMPTY: Study = { saved: [], solved: [], cells: [], lessons: {}, exam: 0, cert: null, exams: {}, certs: {}, course: "python", xp: 0, log: {}, tasks: [], work: [], notes: "" };
 const NO_DAY: Day = { q: 0, focus: 0, tasks: 0 };
 export const GOALS = { q: 5, focus: 25, tasks: 1 };
-export const XP = { question: 10, cell: 25, chapter: 50, minute: 1, perLevel: 100 };
+export const XP = { question: 10, cell: 25, work: 20, chapter: 50, minute: 1, perLevel: 100 };
 
 const key = (uid?: string) => `lernvo-study-${uid ?? "guest"}`;
 const cache = new Map<string, Study>();
@@ -94,6 +96,7 @@ const bump = (s: Study, change: Partial<Day>): Study["log"] => {
       q: d.q + (change.q ?? 0),
       focus: d.focus + (change.focus ?? 0),
       tasks: Math.max(0, d.tasks + (change.tasks ?? 0)),
+      learn: (d.learn ?? 0) + (change.learn ?? 0),
     },
   };
 };
@@ -123,7 +126,7 @@ export function useStudy(uid?: string) {
     finishChapter: (slug: string, first: number) =>
       set((v) => {
         const l = v.lessons[slug] ?? {};
-        return { ...v, course: courseOfChapter(slug), lessons: { ...v.lessons, [slug]: { ...l, done: true, best: Math.max(l.best ?? 0, first) } }, xp: v.xp + (l.done ? 0 : XP.chapter), log: bump(v, { q: 10 }) };
+        return { ...v, course: courseOfChapter(slug), lessons: { ...v.lessons, [slug]: { ...l, done: true, at: l.at ?? dayKey(), best: Math.max(l.best ?? 0, first) } }, xp: v.xp + (l.done ? 0 : XP.chapter), log: bump(v, { q: 10 }) };
       }),
     finishExam: (score: number, course: CourseId) =>
       set((v) => (course === "python" ? { ...v, exam: Math.max(v.exam, score) } : { ...v, exams: { ...v.exams, [course]: Math.max(v.exams[course] ?? 0, score) } })),
@@ -131,6 +134,12 @@ export function useStudy(uid?: string) {
     openCourse: (course: CourseId) => set((v) => ({ ...v, course })),
     addFocus: (minutes: number) =>
       set((v) => ({ ...v, xp: v.xp + minutes * XP.minute, log: bump(v, { focus: minutes }) })),
+    /** One more minute on a course page. */
+    addLearn: () => set((v) => ({ ...v, log: bump(v, { learn: 1 }) })),
+    /** An assignment or coding question that passed its checks. Counts once. */
+    finishWork: (id: string) => set((v) => (v.work.includes(id) ? v : { ...v, work: [...v.work, id], xp: v.xp + XP.work, log: bump(v, { q: 1 }) })),
+    /** A project step: tap to tick, tap again to undo. */
+    toggleWork: (id: string) => set((v) => ({ ...v, work: v.work.includes(id) ? v.work.filter((x) => x !== id) : [...v.work, id] })),
     addTask: (text: string) =>
       set((v) => ({ ...v, tasks: [{ id: `${Date.now()}-${v.tasks.length}`, text, done: false }, ...v.tasks] })),
     toggleTask: (id: string) =>
@@ -157,12 +166,12 @@ export function adoptGuest(uid: string) {
   for (const [slug, l] of Object.entries(g.lessons)) {
     const o = lessons[slug] ?? {};
     if (l.done && !o.done) chapters++;
-    lessons[slug] = { video: o.video || l.video, clear: [...new Set([...(o.clear ?? []), ...(l.clear ?? [])])], done: o.done || l.done, best: Math.max(o.best ?? 0, l.best ?? 0) };
+    lessons[slug] = { video: o.video || l.video, clear: [...new Set([...(o.clear ?? []), ...(l.clear ?? [])])], done: o.done || l.done, best: Math.max(o.best ?? 0, l.best ?? 0), at: o.at ?? l.at };
   }
   const log = { ...u.log };
   for (const [d, v] of Object.entries(g.log)) {
     const o = log[d] ?? NO_DAY;
-    log[d] = { q: o.q + Math.min(v.q, fresh.length + cells.length * 4 + chapters * 10), focus: o.focus + v.focus, tasks: o.tasks + v.tasks };
+    log[d] = { q: o.q + Math.min(v.q, fresh.length + cells.length * 4 + chapters * 10), focus: o.focus + v.focus, tasks: o.tasks + v.tasks, learn: (o.learn ?? 0) + (v.learn ?? 0) };
   }
   write(uid, {
     ...u,
@@ -201,6 +210,17 @@ export function weekOf(log: Study["log"]) {
 }
 
 export const todayOf = (log: Study["log"]) => log[dayKey()] ?? NO_DAY;
+/** What was done on the days that pass the test: right answers and minutes of study. */
+export function sumOf(log: Study["log"], keep: (day: string) => boolean = () => true) {
+  let q = 0;
+  let minutes = 0;
+  for (const [day, d] of Object.entries(log)) {
+    if (!keep(day)) continue;
+    q += d.q;
+    minutes += d.focus + (d.learn ?? 0);
+  }
+  return { q, minutes };
+}
 export const focusTotal = (log: Study["log"]) => Object.values(log).reduce((n, d) => n + d.focus, 0);
 export const levelOf = (xp: number) => ({ level: Math.floor(xp / XP.perLevel) + 1, into: xp % XP.perLevel });
 

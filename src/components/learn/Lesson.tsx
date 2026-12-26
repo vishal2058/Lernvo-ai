@@ -9,7 +9,7 @@ import { lessonPercent } from "@/lib/study";
 import { CodeBox } from "./Code";
 import Quiz from "./Quiz";
 import TryIt from "./TryIt";
-import { useLearner } from "./useLearner";
+import { useLearner, useStudyClock } from "./useLearner";
 import { wordsOf } from "./words";
 
 const Tick = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -19,6 +19,7 @@ type Near = { slug: string; title: string } | null;
 export default function Lesson({ c, lang, course, seconds, prev, next }: { c: Chapter; lang: Lang; course: CourseId; /** length of the video */ seconds: number; prev: Near; next: Near }) {
   const w = wordsOf(lang, course);
   const { user, loading, study } = useLearner();
+  useStudyClock(study.addLearn);
   const free = c.n <= FREE_CHAPTERS;
   const [rest, setRest] = useState<Rest | null>(free ? c : null);
   const [failed, setFailed] = useState(false);
