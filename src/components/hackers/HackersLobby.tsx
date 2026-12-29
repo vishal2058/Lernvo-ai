@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import Link from "next/link";
 import CodeEditor, { Highlight } from "./CodeEditor";
 import { WEAPONS } from "./effects";
+import { paintGlass } from "./gore";
 import { GUEST_LEVELS, HackersGame, HEARTS, PRICE, type Power, type State } from "./game";
 import { BLOCKS, LEVELS } from "./levels";
 import { BADGES, rank, XP_EACH } from "./progress";
@@ -140,8 +141,9 @@ export default function HackersLobby({ uid, onCleared }: { uid?: string; onClear
 
   return (
     <div ref={root} className={`hk ${playing ? "is-play" : "is-lobby"} ${s.touch ? "is-touch" : ""} ${flat ? "is-flat" : ""}`} data-stamp={s.stamp} data-phase={s.phase}>
-      <canvas ref={canvas} aria-hidden="true" />
-      <div className="hk-vignette" style={{ opacity: s.phase === "falling" || s.phase === "caught" ? 1 : danger }} aria-hidden="true" />
+      <canvas ref={canvas} className="hk-3d" aria-hidden="true" />
+      <div className="hk-vignette" style={{ opacity: s.phase === "falling" || s.phase === "caught" ? 0.5 : danger * 0.8 }} aria-hidden="true" />
+      {playing && s.hurt > 0 && <Splatter key={`${s.level}-${s.hurt}`} n={s.hurt} heavy={s.phase === "falling" || s.phase === "caught"} />}
       <div ref={view} className="hk-view" aria-hidden="true" />
       {playing ? <Play game={game} s={s} /> : <Lobby game={game} s={s} uid={uid} />}
       {s.phase === "paused" && (
@@ -158,9 +160,28 @@ export default function HackersLobby({ uid, onCleared }: { uid?: string; onClear
   );
 }
 
+/** Blood on the glass after a hit. It runs down and fades. */
+function Splatter({ n, heavy }: { n: number; heavy: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    let raf = 0;
+    const from = performance.now();
+    const draw = (now: number) => {
+      const u = Math.min(1, (now - from) / 1800);
+      paintGlass(c, n, heavy, u);
+      if (u < 1) raf = requestAnimationFrame(draw);
+    };
+    draw(from);
+    return () => cancelAnimationFrame(raf);
+  }, [n, heavy]);
+  return <canvas ref={ref} className={`hk-blood ${heavy ? "is-heavy" : ""}`} aria-hidden="true" />;
+}
+
 function Panel({ title, children, tone = "" }: { title: string; children: React.ReactNode; tone?: string }) {
   return (
-    <div className="hk-over">
+    <div className={`hk-over ${tone}`}>
       <div className={`hk-panel ${tone}`} role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         {children}
@@ -325,7 +346,7 @@ function Play({ game, s }: { game: HackersGame; s: State }) {
             <span>Timer is off. The zombies wait.</span>
           ) : (
             <>
-              <span><Icon i={s.ice > 0 ? "freeze" : "clock"} />{s.ice > 0 ? `Frozen for ${Math.ceil(s.ice)} s` : "Time left"}</span>
+              <span><Icon i={s.ice > 0 ? "freeze" : "clock"} />{s.ice > 0 ? `Frozen for ${Math.ceil(s.ice)} s` : low ? "They are here!" : "Time left"}</span>
               <time>{clock(Math.ceil(s.left)).padStart(5, "0")}</time>
               <i style={{ transform: `scaleX(${s.left / s.total})` }} />
             </>
@@ -356,7 +377,7 @@ function Play({ game, s }: { game: HackersGame; s: State }) {
               {t.code && <pre className="hk-show" tabIndex={0}><Highlight code={t.code} /></pre>}
               <div className="hk-opts">
                 {t.options.map((o, i) => (
-                  <button key={o} disabled={!live || s.tried.includes(i)} className={s.picked && i === t.a ? "is-right" : s.tried.includes(i) ? "is-wrong" : ""} onClick={() => void game.pick(i)}>
+                  <button key={o} data-key={"abcd"[i]} disabled={!live || s.tried.includes(i)} className={s.picked && i === t.a ? "is-right" : s.tried.includes(i) ? "is-wrong" : ""} onClick={() => void game.pick(i)}>
                     <kbd>{"ABCD"[i]}</kbd>
                     <span>{o}</span>
                   </button>

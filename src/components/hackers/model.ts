@@ -58,13 +58,15 @@ async function read(name: string): Promise<Model> {
 }
 
 /** A coloured edge of light, like the glow of the laptop and the torches in a film still. */
+/** How far the blood has spread from the bite, in metres of the resting body. */
+export const STAIN = { value: 0 };
 export const RIM = { cool: { value: new THREE.Color(0x2fc8ff) }, warm: { value: new THREE.Color(0xff8a3c) }, power: { value: 1 } };
 export function rimLight(m: THREE.MeshStandardMaterial, amount: number, extra = "") {
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { rimCool: RIM.cool, rimWarm: RIM.warm, rimPower: RIM.power });
+    Object.assign(s.uniforms, { rimCool: RIM.cool, rimWarm: RIM.warm, rimPower: RIM.power, stain: STAIN });
     if (extra) s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRest;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = position;");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform vec3 rimCool, rimWarm; uniform float rimPower;${extra ? "\nvarying vec3 vRest;" : ""}`)
+      .replace("#include <common>", `#include <common>\nuniform vec3 rimCool, rimWarm; uniform float rimPower, stain;${extra ? "\nvarying vec3 vRest;" : ""}`)
       .replace(
         "#include <opaque_fragment>",
         `float rimF = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.6);

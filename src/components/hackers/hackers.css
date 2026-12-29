@@ -1,9 +1,9 @@
 /* Python Apocalypse: dark navy glass, cyan light, violet buttons and a yellow clock. */
 .hk {
-  --cyan: #35d6ff; --mint: #3df08a; --violet: #7c4dff; --amber: #ffc531; --red: #ff4b45; --ink: #e6f1ff; --dim: #93abc9; --glass: rgb(8 16 32 / .93); --line: #24456e; --game: 'Chakra Petch', var(--font-geist-sans), sans-serif; --mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
+  --cyan: #35d6ff; --mint: #3df08a; --violet: #7c4dff; --amber: #ffc531; --red: #ff4b45; --ink: #e6f1ff; --dim: #93abc9; --glass: rgb(9 14 30 / .94); --line: #2a4470; --game: 'Chakra Petch', var(--font-geist-sans), sans-serif; --mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
   position: fixed; inset: 0; height: var(--vh, 100dvh); overflow: hidden; background: #070c18; color: var(--ink); font-size: 16px; line-height: 1.5; color-scheme: dark; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
-.hk > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hk-3d { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hk.is-flat { background: radial-gradient(circle at 30% 40%, #16406b, #070c18 60%); }
 .hk button, .hk a { cursor: pointer; }
 .hk button:disabled { cursor: default; }
@@ -11,6 +11,10 @@
 .hk p, .hk h1, .hk h2 { margin: 0; }
 .hk-view { position: absolute; pointer-events: none; }
 .hk-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 40% 50%, transparent 35%, rgb(120 0 10 / .75)); transition: opacity .3s; }
+.hk-blood { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: hk-splat 2.8s ease-in forwards; }
+.hk-blood.is-heavy { animation: hk-splat-in .12s ease-out; opacity: .92; }
+@keyframes hk-splat { 0% { opacity: 0; } 5% { opacity: .95; } 45% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes hk-splat-in { from { opacity: 0; } }
 
 .hk-go { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border: 0; border-radius: 10px; background: linear-gradient(#9468ff, #6a38f0); color: #fff; font: 700 18px/1 var(--game); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 4px 0 #3f1ca6, 0 8px 26px rgb(124 77 255 / .4); transition: transform .1s, box-shadow .1s, filter .15s; }
 .hk-go:hover:not(:disabled) { filter: brightness(1.14); }
@@ -33,6 +37,7 @@
 .hk-stars .on { fill: #ffc629; }
 
 /* ---------- Lobby ---------- */
+.is-lobby .hk-lobby { background: linear-gradient(90deg, rgb(5 8 20 / .86), rgb(5 8 20 / .5) 34%, transparent 62%), linear-gradient(0deg, rgb(5 8 20 / .8), transparent 46%); }
 .hk-lobby { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) clamp(16px, 4vw, 56px) max(16px, env(safe-area-inset-bottom)); }
 .hk-lobby > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .hk-back { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 10px; background: rgb(8 6 16 / .7); font-weight: 600; }
@@ -69,7 +74,7 @@
 .hk-options { display: grid; gap: 14px; max-width: 60ch; color: #b9cde8; }
 .hk-where2 { margin-top: 6px !important; font-size: 15px; }
 .hk-where2 b { color: var(--cyan); margin-right: 6px; }
-.hk-blocks { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 4px; }
+.hk-blocks { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 4px 28px 4px 4px; mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
 .hk-blocks::-webkit-scrollbar { display: none; }
 .hk-blocks button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 9px; font-size: 15px; font-weight: 600; color: var(--dim); }
 .hk-blocks button:hover { color: var(--ink); }
@@ -97,6 +102,7 @@
 .is-lobby .hk-view { inset: 0 0 45% 32%; }
 
 /* ---------- Playing: laptop ---------- */
+.hk-blood:not(.is-heavy) { width: calc(100% - clamp(440px, 47vw, 760px)); }
 .is-play .hk-view { left: 0; top: 0; bottom: 0; width: calc(100% - clamp(440px, 47vw, 760px)); }
 .hk-term { position: absolute; right: 18px; top: 18px; bottom: 18px; width: calc(clamp(440px, 47vw, 760px) - 18px); display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 16px; background: repeating-linear-gradient(rgb(53 214 255 / .035) 0 1px, transparent 1px 4px), var(--glass); overflow: hidden; box-shadow: 0 0 0 6px rgb(10 8 18 / .75), 0 0 70px -12px rgb(53 214 255 / .4); transition: border-color .15s, box-shadow .15s; }
 [data-stamp="ok"] .hk-term { border-color: var(--mint); box-shadow: 0 0 0 6px rgb(10 8 18 / .75), 0 0 110px 0 rgb(53 214 255 / .6); }
@@ -114,11 +120,14 @@
 .hk-steps .on i { border-color: var(--mint); background: #0f5a38; color: #fff; }
 .hk-steps .on::before { background: var(--mint) !important; }
 @keyframes hk-pulse { to { opacity: .5; } }
+.hk-body > * { animation: hk-rise .32s cubic-bezier(.2, .8, .3, 1) backwards; }
+.hk-body > :nth-child(2) { animation-delay: .05s; } .hk-body > :nth-child(3) { animation-delay: .1s; } .hk-body > :nth-child(n + 4) { animation-delay: .15s; }
+@keyframes hk-rise { from { opacity: 0; transform: translateY(12px); } }
 .hk-body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; scrollbar-color: var(--line) transparent; }
-.hk-tip { padding: 11px 14px; border-radius: 10px; background: #2c220b; color: #ffe3b5; font-size: 16px; }
+.hk-tip { padding: 11px 14px; border-radius: 12px; background: linear-gradient(90deg, #3a2b0a, #21190b); color: #ffe3b5; font-size: 16px; }
 .hk-tip b { margin-right: 6px; color: var(--amber); }
 .hk-body > * { flex-shrink: 0; }
-.hk-ask { font-size: 19px; font-weight: 600; line-height: 1.4; color: #fff; white-space: pre-wrap; }
+.hk-ask { font-size: 21px; font-weight: 600; line-height: 1.4; color: #fff; white-space: pre-wrap; }
 .hk-eg { font-size: 15.5px; color: #b9cde8; overflow-wrap: anywhere; }
 .hk-eg code { font-family: var(--mono); color: var(--amber); }
 .hk-show, .hk-code > * { font: 500 17px/1.6 var(--mono); tab-size: 4; font-variant-ligatures: none; }
@@ -126,13 +135,17 @@
 .hk .kw { color: #ff8fb6; } .hk .str { color: #ffd479; } .hk .num { color: #8fc7ff; } .hk .com { color: #7f97b5; } .hk .fn { color: #7fd8ff; } .hk .op { color: #b8c9e0; }
 .hk .hk-show i, .hk-code i { font-style: normal; }
 .hk-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.hk-opts button { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; background: #0c1b33; text-align: left; font: 500 16px/1.35 var(--mono); color: var(--ink); transition: border-color .12s, background-color .12s, transform .1s; }
-.hk-opts button:hover:not(:disabled) { border-color: var(--cyan); background: #13305a; }
+.hk-opts [data-key="a"] { --c: 53 200 255; } .hk-opts [data-key="b"] { --c: 164 124 255; } .hk-opts [data-key="c"] { --c: 255 190 60; } .hk-opts [data-key="d"] { --c: 255 116 158; }
+.hk-opts button kbd { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 9px; background: rgb(var(--c)); color: #0a1020; font: 700 18px/1 var(--game); }
+.hk-opts button { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 14px; border: 2px solid rgb(var(--c) / .42); border-radius: 14px; background: linear-gradient(rgb(var(--c) / .13), rgb(var(--c) / .05)), #0b1428; text-align: left; font: 500 16px/1.35 var(--mono); color: var(--ink); transition: border-color .12s, background-color .12s, transform .1s; }
+.hk-opts button:hover:not(:disabled) { border-color: rgb(var(--c)); background: linear-gradient(rgb(var(--c) / .26), rgb(var(--c) / .14)), #0b1428; }
 .hk-opts button:active:not(:disabled) { transform: scale(.98); }
 .hk-opts span { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
 .hk kbd { flex: none; min-width: 26px; padding: 2px 7px; border-radius: 6px; background: #1a3c66; color: var(--cyan); text-align: center; font: 600 14px/1.5 var(--mono); }
 .hk-opts button.is-right:not(:disabled) { background: #0f5a38; border-color: var(--mint); color: #fff; }
-.hk-opts .is-wrong { background: #3a1412; border-color: #8d322b; color: #ffb9b1; }
+.hk-opts button.is-right kbd { background: var(--mint); }
+.hk-opts button.is-wrong kbd { background: #8d322b; color: #ffd9d4; }
+.hk-opts button.is-wrong { background: #3a1412; border-color: #8d322b; color: #ffb9b1; }
 .hk-editor { display: flex; flex: 1 0 auto; min-height: 150px; padding: 14px 0; border-radius: 12px; border: 2px solid #1f406a; background: #050b17; cursor: text; }
 .hk-editor:focus-within { border-color: var(--cyan); }
 .hk-editor ol { flex: none; width: 46px; margin: 0; padding: 0 12px 0 0; list-style: none; text-align: right; font: 500 14px/27.2px var(--mono); color: #5f81ab; }
@@ -170,10 +183,12 @@
 .hk-foot { position: absolute; left: 20px; bottom: 18px; width: calc(100% - clamp(440px, 47vw, 760px) - 40px); display: flex; align-items: stretch; gap: 10px; }
 .hk-meter { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; align-content: center; flex-wrap: wrap; gap: 2px 14px; padding: 10px 16px 12px; border-radius: 12px; border: 1px solid #2f6397; background: rgb(8 16 32 / .85); font: 600 17px/1.2 var(--game); }
 .hk-meter span { display: inline-flex; align-items: center; gap: 8px; }
-.hk-meter time { font: 700 32px/1 var(--game); font-variant-numeric: tabular-nums; color: var(--amber); }
+.hk-meter time { font: 700 38px/1 var(--game); text-shadow: 0 0 18px rgb(255 197 49 / .45); font-variant-numeric: tabular-nums; color: var(--amber); }
 .hk-meter > i { flex: 0 0 100%; height: 9px; margin-top: 6px; border-radius: 5px; background: linear-gradient(90deg, #ff9d2e, var(--amber)); transform-origin: left; transition: transform .12s linear; }
 .hk-meter.is-low { border-color: var(--red); }
-.hk-meter.is-low time { color: var(--red); }
+.hk-meter.is-low { background: rgb(44 8 14 / .9); }
+.hk-meter.is-low time { color: #ff6a62; text-shadow: 0 0 18px rgb(255 75 69 / .7); animation: hk-beat .7s infinite; }
+@keyframes hk-beat { 0%, 60%, 100% { transform: none; } 18% { transform: scale(1.09); } 34% { transform: scale(1); } 46% { transform: scale(1.05); } }
 .hk-meter.is-low > i { background: var(--red); }
 .hk-meter.is-ice { border-color: #8fe6ff; }
 .hk-meter.is-ice :is(span, time) { color: #b8f0ff; }
@@ -198,6 +213,10 @@
 /* ---------- Windows ---------- */
 .hk-over { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 18px; overflow-y: auto; background: rgb(6 4 12 / .5); animation: hk-fade .18s; }
 @keyframes hk-fade { from { opacity: 0; } }
+.hk-over > .hk-panel { animation: hk-pop .34s cubic-bezier(.2, .9, .3, 1.25); }
+@keyframes hk-pop { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+/* the scene stays in view beside the result */
+@media (min-width: 900px) { .hk-over.is-bad { justify-items: end; padding-right: 5vw; background: linear-gradient(270deg, rgb(12 2 6 / .8), transparent 70%); } }
 .hk-panel { width: min(480px, 100%); display: grid; gap: 14px; padding: 28px; border-radius: 18px; border: 2px solid var(--line); background: #0a1428; background: rgb(9 19 38 / .97); text-align: center; }
 .hk-panel h2 { font: 700 clamp(30px, 5vw, 42px)/1.05 var(--game); color: #fff; }
 .hk-panel p { font-size: 17px; color: #cfe0f5; }
@@ -216,6 +235,7 @@
 /* ---------- Phones and tablets: scene on top, terminal below ---------- */
 @media (max-width: 899px) {
   .is-play .hk-view { width: 100%; bottom: auto; height: calc(var(--vh, 100dvh) * .36); }
+  .hk-blood:not(.is-heavy) { width: 100%; height: calc(var(--vh, 100dvh) * .36); }
   .hk-term { left: 0; right: 0; top: calc(var(--vh, 100dvh) * .36); bottom: 0; width: auto; border-width: 2px 0 0; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 50px -10px rgb(53 214 255 / .35); }
   .hk-bar { min-height: 50px; padding: 5px 14px; }
   .hk-mission b { font-size: 16px; }
@@ -224,13 +244,14 @@
   .hk-steps i { width: 26px; height: 26px; font-size: 13px; }
   .hk-steps li + li::before { right: calc(50% + 14px); top: 12px; width: 12px; }
   .hk-body { padding: 14px 16px; gap: 12px; }
-  .hk-ask { font-size: 17px; }
+  .hk-ask { font-size: 18px; }
   .hk-tip { font-size: 14.5px; padding: 8px 12px; }
   .hk-eg { font-size: 14.5px; }
   .hk-show, .hk-code > * { font-size: 16px; }
   .hk-editor { min-height: 92px; padding: 10px 0; }
   .hk-editor ol { width: 34px; padding-right: 9px; line-height: 25.6px; font-size: 13px; }
-  .hk-opts button { min-height: 56px; font-size: 15px; padding: 8px 12px; }
+  .hk-opts button { min-height: 56px; font-size: 15px; padding: 8px 10px; gap: 10px; }
+  .hk-opts button kbd { width: 30px; height: 30px; font-size: 16px; }
   .hk-run { padding: 8px 16px max(12px, env(safe-area-inset-bottom)); }
   .hk-run .hk-go { flex: 2; padding: 0 12px; }
   .hk-run .hk-try { flex: 1; padding: 0 12px; }
@@ -246,7 +267,7 @@
   .hk-boss i { height: 9px; }
   .hk-foot { left: 10px; right: 10px; width: auto; bottom: calc(var(--vh, 100dvh) * .64 + 8px); gap: 6px; }
   .hk-meter { padding: 5px 11px 7px; font-size: 14px; }
-  .hk-meter time { font-size: 22px; }
+  .hk-meter time { font-size: 25px; }
   .hk-meter > i { height: 6px; margin-top: 3px; }
   .hk-powers { gap: 6px; }
   .hk-powers button { width: 48px; min-height: 48px; gap: 2px; font-size: 13px; }

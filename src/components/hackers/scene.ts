@@ -2,11 +2,13 @@ import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { Person, Zombie, type Kind } from "./characters";
+import { Person, SOAK, Zombie, type Kind } from "./characters";
 import { Weapons, type Target } from "./effects";
+import { Blood, GRADE } from "./gore";
 import { glowMat, halo, lerp, mat, smoothstep, text } from "./kit";
-import { loadModel, RIM, type Model, type ModelName } from "./model";
+import { loadModel, RIM, STAIN, type Model, type ModelName } from "./model";
 import { buildWorld, DOOR_Z, isBoss, NEEDS, placeOf, type World } from "./worlds";
 
 export type Region = { x: number; y: number; w: number; h: number };
@@ -49,12 +51,28 @@ function panelTexture(lines: string[]) {
   });
 }
 
+/** Moments of an attack, so the sound can follow the picture. */
+export type Cue = "slash" | "bite" | "spurt" | "drop";
+// the attack, in seconds: claws, teeth, falling, end
+const CLAW = 0.5, TEETH = 1.2, FALL = 2.3, OVER = 3.3;
 type Beat = "idle" | "win" | "caught" | "enter";
 export class JailScene {
   private r: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private cam = new THREE.PerspectiveCamera(40, 1, 0.1, 90);
   private composer: EffectComposer | null = null;
+  private grade = new ShaderPass(GRADE);
+  private blood = new Blood();
+  private mist: THREE.Sprite[] = [];
+  private hurt = 0;
+  private biter = -1;
+  private lunge = -1;
+  private marks = 0;
+  private pulse = 0;
+  private neck = new THREE.Vector3();
+  private look = new THREE.Vector3();
+  private glow!: THREE.Sprite;
+  onCue: ((c: Cue) => void) | null = null;
   private boy: Person;
   private victim: Person;
   private ropes: THREE.Mesh[] = [];
@@ -133,19 +151,28 @@ export class JailScene {
     S.add(this.dome, this.hemi, this.key, this.key.target, this.lampA, this.lampB, this.laptopLight, this.doorLight);
 
     this.fx = new Weapons(lite);
-    S.add(this.fx.root);
-    this.boy = new Person(models.hero!, 0xc88860, 1.2);
+    S.add(this.fx.root, this.blood.root);
+    this.boy = new Person(models.hero!, 0xc88860, 1.2, { extra: SOAK });
     this.victim = new Person(models.victim!, 0xb0744e, 1.24);
     if (lite) this.victim.rig.mesh.castShadow = false;
     S.add(this.boy.root, this.victim.root);
     this.desk();
     this.stake();
     this.hackEffects();
+    // low mist that drifts over the floor
+    for (let i = 0; i < (lite ? 5 : 11); i++) {
+      const m = halo(0xffffff, 1, 0.07);
+      m.scale.set(6.5, 1.5, 1);
+      S.add(m);
+      this.mist.push(m);
+    }
     if (!lite) {
-      this.composer = new EffectComposer(this.r);
+      // 4 samples: smooth edges, because the canvas itself cannot do that behind effects
+      this.composer = new EffectComposer(this.r, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
       this.composer.addPass(new RenderPass(S, this.cam));
-      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.5, 0.98));
+      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.6, 0.94));
       this.composer.addPass(new OutputPass());
+      this.composer.addPass(this.grade);
     }
   }
 
@@ -191,7 +218,7 @@ export class JailScene {
     }) }));
     mark.position.z = 0.0085;
     lid.add(mark);
-    const glow = halo(0x4fdcff, 1.25, 0.4);
+    const glow = (this.glow = halo(0x4fdcff, 1.25, 0.4));
     glow.position.set(0, 0.86, 0.45);
     d.add(glow);
     this.scene.add(d);
@@ -300,6 +327,7 @@ export class JailScene {
     this.doorLight.color.copy(w.exit.color);
     RIM.cool.value.set(w.rim[0]);
     RIM.warm.value.set(w.rim[1]);
+    for (const m of this.mist) m.material.color.set(w.hemi[0]).lerp(new THREE.Color(w.a.c), 0.35);
     // who is hunting him here
     const big = w.boss;
     const list: Kind[] = [];
@@ -392,7 +420,13 @@ export class JailScene {
     const rope = this.ropes[this.solved - 1];
     if (rope) this.fx.sparks.burst(rope.getWorldPosition(new THREE.Vector3()), 24, new THREE.Color(0xffd27a), 2.4, 0.06);
   }
-  bad() {
+  /** A wrong answer. If it costs a heart, the nearest zombie runs in and claws him. */
+  bad(attack: boolean) {
+    if (attack && this.frozen <= 0 && this.beat !== "win" && this.beat !== "caught") {
+      this.biter = this.closest();
+      this.lunge = this.marks = 0;
+      this.zombies[this.biter]?.stand();
+    }
     this.flash = 1;
     this.flashColor = RED;
     this.kick(0.3);
@@ -400,6 +434,94 @@ export class JailScene {
     for (let i = 0; i < 3; i++) this.fx.arc(LAPTOP, new THREE.Vector3(0.25 + (i - 1) * 0.9, 1.5, 0.3 - i * 0.3), RED, 0.4, 0.014, 0.16);
     this.fx.sparks.burst(LAPTOP, this.calm ? 14 : 50, RED, 3.4, 0.07);
     setTimeout(() => this.beat === "idle" && this.boy.mood === "scared" && (this.boy.mood = "type"), 900);
+  }
+  /** Ordinary zombies are the right height for his neck, so a giant boss leaves the biting to them. */
+  private closest() {
+    let best = 0, score = -99;
+    this.zombies.forEach((z, i) => {
+      const s = z.root.position.z - (z.kind === "walker" ? 0 : 50);
+      if (s > score) (score = s), (best = i);
+    });
+    return best;
+  }
+  private bleed(count: number, speed: number, up = 0.55) {
+    this.blood.spray(this.neck, new THREE.Vector3(0.62, up, 0.6), this.calm ? count * 0.4 : count, speed, 0.55);
+  }
+  private wound(c: Cue) {
+    this.blood.slash(this.neck);
+    this.bleed(90, 2.7);
+    this.hurt = 1;
+    this.kick(0.22);
+    this.onCue?.(c);
+  }
+  /** Moves the attacker so that its teeth meet his neck. */
+  private hold(z: Zombie, k: number) {
+    z.root.updateWorldMatrix(true, true);
+    const m = z.mouth(new THREE.Vector3());
+    const p = z.root.position;
+    p.x += (this.neck.x + 0.03 - m.x) * k;
+    p.z += (this.neck.z + 0.01 - m.z) * k;
+    p.y = THREE.MathUtils.clamp(p.y + (this.neck.y + 0.01 - m.y) * k, -0.22, 0.2);
+  }
+  /** One frame of an attack: a quick strike after a mistake, or the end when time runs out. */
+  private attack(dt: number) {
+    const z = this.zombies[this.biter];
+    if (!z) return;
+    const p = z.root.position, b = this.boy.root.position;
+    const go = (x: number, zz: number, speed: number) => {
+      const k = 1 - Math.exp(-dt * speed);
+      p.x += (x - p.x) * k;
+      p.z += (zz - p.z) * k;
+    };
+    if (this.lunge >= 0) {
+      const T = (this.lunge += dt);
+      if (T < 0.85) go(b.x + 0.42, b.z - 0.62, 13);
+      z.root.rotation.y = -0.45;
+      if (this.marks === 0 && T > 0.16) (this.marks = 1), z.swipe();
+      if (this.marks === 1 && T > 0.48) {
+        this.marks = 2;
+        this.wound("slash");
+      }
+      if (T > 0.95) this.lunge = this.biter = -1;
+      return;
+    }
+    if (this.beat !== "caught") return;
+    const T = this.beatT;
+    if (T < TEETH - 0.25) go(b.x + 0.36, b.z - 0.6, 12);
+    z.root.rotation.y = lerp(z.root.rotation.y, T > TEETH - 0.3 ? -0.12 : -0.5, 1 - Math.exp(-dt * 9));
+    if (this.marks === 0 && T > CLAW - 0.32) (this.marks = 1), z.swipe();
+    if (this.marks === 1 && T > CLAW) {
+      this.marks = 2;
+      this.wound("slash");
+    }
+    if (this.marks === 2 && T > TEETH - 0.3) (this.marks = 3), (z.grab = 1);
+    if (T > TEETH - 0.3) this.hold(z, smoothstep(T, TEETH - 0.3, TEETH) * (1 - Math.exp(-dt * 24)));
+    if (this.marks === 3 && T > TEETH) {
+      this.marks = 4;
+      this.pulse = 0;
+      this.hurt = 1;
+      this.kick(0.26);
+      this.bleed(170, 3.3, 0.8);
+      this.onCue?.("bite");
+    }
+    if (this.marks >= 4 && T < 4.6) {
+      // the blood comes with the heartbeat, weaker every time
+      const left = 1 - smoothstep(T, TEETH, 4.6);
+      this.pulse += dt;
+      if (this.pulse > 0.36) {
+        this.pulse = 0;
+        this.bleed(20 + 80 * left, 1.1 + 2 * left, 0.75);
+        if (T < OVER) this.onCue?.("spurt");
+      } else if (Math.random() < dt * 34) this.bleed(3, 0.5, 0.1);
+    }
+    if (this.marks === 4 && T > FALL) {
+      this.marks = 5;
+      z.crouch = 1;
+      this.blood.spill(b.x + 0.2, b.z + 0.1, 1.9);
+      this.onCue?.("drop");
+    }
+    const soak = T < CLAW ? 0 : T < TEETH ? 0.07 : 0.07 + 0.3 * smoothstep(T, TEETH, 4.4);
+    STAIN.value += (soak - STAIN.value) * (1 - Math.exp(-dt * 7));
   }
   private kick(n: number) {
     if (!this.calm) this.shake = Math.max(this.shake, n);
@@ -418,9 +540,12 @@ export class JailScene {
     this.done = done;
     this.threat = 1.02;
     this.frozen = 0;
-    for (const z of this.zombies) z.push = 0;
-    this.boy.mood = "scared";
-    this.kick(0.3);
+    this.lunge = -1;
+    this.marks = 0;
+    if (this.biter < 0) this.biter = this.closest();
+    for (const z of this.zombies) z.stand();
+    this.boy.mood = "caught";
+    this.kick(0.12);
   }
   /** Back at the laptop of a fresh place. */
   reset() {
@@ -439,7 +564,10 @@ export class JailScene {
     this.victim.root.position.copy(POST);
     this.victim.root.rotation.set(0, 0.55, 0);
     this.victim.root.visible = true;
-    for (const z of this.zombies) z.push = 0;
+    this.biter = this.lunge = -1;
+    this.hurt = this.marks = STAIN.value = 0;
+    this.blood.clear();
+    for (const z of this.zombies) z.stand(), z.release();
     this.placeZombies(true);
   }
 
@@ -447,6 +575,7 @@ export class JailScene {
     const lead = lerp(-13.5, -1.15, Math.min(1.12, this.threatNow));
     const boss = this.world?.boss;
     this.zombies.forEach((z, i) => {
+      if (i === this.biter && !snap) return;
       const lane = boss ? [0.7, -0.75, 1.5, -1.35, 0.05, 1.1][i] : [-0.45, 0.62, 1.35, -1.15, 0.1, 1.0, -0.6][i];
       const back = (boss ? [0.35, 0.8, 1.7, 2.4, 3.1, 3.8][i] : [0, 0.75, 1.6, 2.1, 2.9, 3.5, 4.1][i]) * (1 - Math.max(0, this.threatNow - 0.85) * 1.5);
       const tz = lead - back - z.push;
@@ -500,7 +629,7 @@ export class JailScene {
     const jump = !!w?.jump;
     // slow motion at the moment he leaps
     const leapAt = 2.05;
-    const slowmo = this.beat === "win" && jump && this.beatT > leapAt && this.beatT < leapAt + 0.7 && !this.calm ? 0.34 : 1;
+    const slowmo = this.beat === "win" && jump && this.beatT > leapAt && this.beatT < leapAt + 0.7 && !this.calm ? 0.34 : this.beat === "caught" && this.beatT > TEETH - 0.06 && this.beatT < TEETH + 0.2 && !this.calm ? 0.32 : 1;
     const dt = real * slowmo;
     const t = (this.t += dt);
     this.beatT += dt;
@@ -551,8 +680,9 @@ export class JailScene {
     } else {
       this.victim.mood = "tied";
       if (this.beat === "caught") {
-        if (this.beatT > 0.5) this.boy.mood = "caught";
-        if (this.beatT > 1.5) this.finish();
+        const T = this.beatT;
+        this.boy.mood = T < TEETH - 0.15 ? "caught" : T < FALL ? "bitten" : "limp";
+        if (T > OVER) this.finish();
       } else if (this.beat === "enter" && this.beatT > 0.9) this.beat = "idle";
     }
     this.ropes.forEach((r, i) => {
@@ -566,6 +696,18 @@ export class JailScene {
     if (v.visible) this.victim.update(t, dt);
     const zdt = this.frozen > 0 ? 0 : dt;
     for (const z of this.zombies) z.update(this.frozen > 0 ? t - (t % 4) : t, zdt, this.beat === "caught" ? 1.7 : 1);
+    this.boy.root.updateWorldMatrix(true, true);
+    this.boy.rig.bone.body.localToWorld(this.neck.set(0.062, 0.425, 0.035));
+    this.attack(dt);
+    this.blood.update(dt);
+    this.hurt = Math.max(0, this.hurt - real * 1.7);
+    this.grade.uniforms.hit.value = this.calm ? 0 : this.hurt;
+    this.grade.uniforms.danger.value = this.beat === "caught" ? 1 : this.boy.fear * 0.7;
+    this.mist.forEach((m, i) => {
+      const a = i * 2.4 + t * 0.035 * (i % 2 ? 1 : -1);
+      m.position.set(Math.sin(a) * (1.4 + (i % 3)), 0.28 + Math.sin(t * 0.3 + i) * 0.07, -1.6 - i * 1.05 + Math.cos(a) * 0.7);
+      m.material.opacity = 0.075 + Math.sin(t * 0.4 + i * 1.7) * 0.025;
+    });
     w?.update(t, dt, this.beat === "caught" ? 1.05 : this.threatNow);
     w?.exit.update(t, this.solved, this.opened);
     this.doorLight.intensity = this.opened * (jump ? 7 : 17);
@@ -607,6 +749,10 @@ export class JailScene {
     }
     this.laptopLight.color.copy(col);
     this.laptopLight.intensity = 0.42 + this.scan * 0.9 + this.flash * 2 + this.boy.energy * 0.4;
+    // the glow must not hide the end of the attack
+    const dim = this.beat === "caught" ? 1 - smoothstep(this.beatT, TEETH, FALL) * 0.8 : 1;
+    this.laptopLight.intensity *= dim;
+    this.glow.material.opacity = 0.4 * dim;
     this.screenGlow.color.copy(col).multiplyScalar(1.5);
     this.fx.update(dt, this.cam.position);
 
@@ -625,7 +771,16 @@ export class JailScene {
       1.72 + Math.sin(t * 0.33) * 0.05 * calm + Math.sin(t * 0.7) * roll * 0.06 + enter * 0.5 + wn * 0.25 - wj * 0.2 + sy,
       3.8 - tense * 0.25 + wn * 0.7 - wj * 2.9 + enter * 1.6
     );
-    this.cam.lookAt(-0.4 - wn * 1.1 - wj * 2.3, 1.3 - wj * 0.1, -0.7);
+    this.look.set(-0.4 - wn * 1.1 - wj * 2.3, 1.3 - wj * 0.1, -0.7);
+    if (this.beat === "caught") {
+      // in close for the attack, then slowly back as he falls
+      const T = this.beatT;
+      const c = smoothstep(T, 0.1, 1.05), out = smoothstep(T, FALL, FALL + 1.4);
+      const near = new THREE.Vector3(0.78 + Math.sin(T * 0.5) * 0.12 + sx, 1.56 + out * 0.34 + sy, 1.62 + out * 0.85);
+      this.cam.position.lerp(near, c);
+      this.look.lerp(new THREE.Vector3(this.neck.x + 0.02, this.neck.y - 0.02 + out * 0.1, this.neck.z - 0.05), c);
+    }
+    this.cam.lookAt(this.look);
     this.cam.rotateZ(Math.sin(t * 0.4) * 0.006 * calm + sx * 0.08 + Math.sin(t * 0.62) * 0.035 * roll);
   }
   /** Past the door sill they are in the air. */

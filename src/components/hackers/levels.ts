@@ -36,7 +36,7 @@ export function timeFor(level: number, tasks: Task[], touch: boolean) {
     (s, x) => s + (x.k === "mcq" ? 20 + (x.code?.length ?? 0) / 14 : 24 + 36 * t + Math.max(0, x.sol.length - x.start.length) * 0.8),
     0
   );
-  return Math.round(work * (1.2 - 0.3 * t) * (touch ? 1.35 : 1));
+  return Math.round(work * (0.6 - 0.05 * t) * (touch ? 1.25 : 1));
 }
 
 const parts = (n: string) => (n.length > 3 && n.includes("|") ? n.split("|") : [n]);
