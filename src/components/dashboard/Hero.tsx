@@ -1,69 +1,106 @@
+"use client";
+
+import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { Icon } from "./icons";
+import type { NextStep } from "./nextStep";
+import { CODE_LENGTH, EPOCHS, HH, Screen, Trainer, W } from "./training";
 
-type P = [x: number, y: number];
-const LAYERS: P[][] = [
-  [[42, 44], [42, 97], [42, 150]],
-  [[120, 24], [120, 73], [120, 121], [120, 170]],
-  [[200, 44], [200, 97], [200, 150]],
-  [[278, 70], [278, 124]],
-];
-const WIRES = LAYERS.slice(1).flatMap((to, l) => LAYERS[l].flatMap((a, i) => to.map((b, j) => ({ a, b, k: l * 16 + i * 4 + j }))));
-const DOTS: P[] = [[58, 142], [84, 118], [104, 131], [128, 104], [150, 112], [170, 82], [194, 90], [216, 62], [242, 66], [262, 40]];
-const delay = (s: number) => ({ animationDelay: `${s}s` }) as CSSProperties;
+/** The picture, and where the corners of the display are in it. Both come from scripts/dashboard/laptop.py. */
+const PIC = { w: 2100, h: 700 };
+const CORNERS = [[0.65485, 0.07459], [0.94151, 0.08471], [0.92522, 0.67389], [0.63469, 0.60363]].map(([x, y]) => [x * PIC.w, y * PIC.h]);
 
-/** The computer. Its screen shows a neural network, then machine learning, then an AI chip, again and again. */
-function Computer() {
+/** The CSS transform that lays a flat W by HH screen exactly on the display in the picture. */
+function onDisplay() {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = CORNERS;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2;
+  const sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const det = dx1 * dy2 - dx2 * dy1;
+  const g = (sx * dy2 - dx2 * sy) / det, h = (dx1 * sy - sx * dy1) / det;
+  const m = [(x1 - x0 + g * x1) / W, (y1 - y0 + g * y1) / W, 0, g / W, (x3 - x0 + h * x3) / HH, (y3 - y0 + h * y3) / HH, 0, h / HH, 0, 0, 1, 0, x0, y0, 0, 1];
+  return `matrix3d(${m.map((v) => +v.toFixed(9)).join(",")})`;
+}
+const PLACE: CSSProperties = { width: W, height: HH, transform: onDisplay() };
+
+/** A photo-real laptop. On its screen a real neural network learns, one data set after the other. */
+function Laptop() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+    let raf = 0, last = 0, seen = true, wait = 0, typed = 0, run = 0, frame = 0, width = 0;
+    let net = new Trainer(run);
+    let screen: Screen | null = null;
+    const paint = () => screen?.draw(net, typed, Math.floor(performance.now() / 500) % 2 === 1);
+    const fit = () => {
+      const shown = canvas.getBoundingClientRect().width;
+      if (!shown || Math.abs(shown - width) < 2) return;
+      width = shown;
+      screen = new Screen(canvas, shown < 260, Math.min(1.4, Math.max(0.3, (shown / W) * Math.min(Math.max(devicePixelRatio, 1.3), 2.5) * 1.15)));
+      paint();
+    };
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 32 || document.hidden || !seen) return;
+      last = now;
+      frame++;
+      if (typed < CODE_LENGTH) typed += 6;
+      else if (net.epoch < EPOCHS) {
+        net.step();
+        if (frame % 2 || net.epoch === EPOCHS) net.look();
+      } else if (++wait > 130) {
+        wait = 0;
+        typed = Math.round(CODE_LENGTH * 0.62);
+        net = new Trainer(++run);
+      } else if (wait % 15) return;
+      paint();
+    };
+    const start = () => {
+      if (calm) {
+        typed = CODE_LENGTH;
+        while (net.epoch < EPOCHS) net.step();
+        net.look();
+      } else raf = requestAnimationFrame(tick);
+      fit();
+      canvas.classList.add("is-on");
+    };
+    const size = new ResizeObserver(() => screen && fit());
+    size.observe(canvas.closest(".sd-hero")!);
+    const view = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
+    view.observe(canvas.closest(".sd-hero")!);
+    // the first drawing needs the page's own font
+    let gone = false;
+    void document.fonts.ready.then(() => !gone && start());
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      size.disconnect();
+      view.disconnect();
+    };
+  }, []);
   return (
-    <div className="sd-pc" aria-hidden="true">
+    <div className="sd-studio" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/dashboard/laptop.webp" alt="" width={560} height={461} draggable={false} />
-      <svg viewBox="0 0 320 194">
-        <defs>
-          <linearGradient id="pc-bg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#0b1a6e" /><stop offset="1" stopColor="#050a2e" /></linearGradient>
-          {[["b", "#d7f0ff", "#28a6ff", "#0a3fe0"], ["v", "#f1e2ff", "#a45bff", "#5a12d6"], ["o", "#fff3d0", "#ffb020", "#e86a00"], ["g", "#e0ffee", "#2df0a0", "#00985c"]].map(([id, x, y, z]) => (
-            <radialGradient key={id} id={`pc-${id}`} cx=".35" cy=".28" r=".8"><stop stopColor={x} /><stop offset=".42" stopColor={y} /><stop offset="1" stopColor={z} /></radialGradient>
-          ))}
-        </defs>
-        <rect width="320" height="194" rx="5" fill="url(#pc-bg)" />
-        <g className="pc-scene">
-          {WIRES.map(({ a, b, k }) => <path key={`w${k}`} d={`M${a}L${b}`} stroke="#4d7dff" strokeOpacity=".5" strokeWidth="1.8" />)}
-          {WIRES.filter((w) => w.k % 5 < 2).map(({ a, b, k }) => <path key={`p${k}`} className="pc-pulse" pathLength={100} d={`M${a}L${b}`} style={delay(-(k % 7) * 0.31)} />)}
-          {LAYERS.flatMap((layer, l) => layer.map(([x, y], i) => <circle key={`${l}-${i}`} className="pc-node" cx={x} cy={y} r={l === 3 ? 19 : 16} fill={`url(#pc-${"bvbo"[l]})`} style={delay(l * 0.4 + i * 0.12)} />))}
-        </g>
-        <g className="pc-scene">
-          <path d="M34 20V164H292" stroke="#5f86ff" strokeWidth="4" fill="none" strokeLinecap="round" />
-          {DOTS.map(([x, y], i) => <circle key={x} className="pc-node" cx={x} cy={y} r="9.500" fill={`url(#pc-${i % 2 ? "v" : "b"})`} style={delay(i * 0.13)} />)}
-          <path className="pc-line" pathLength={100} d="M46 150 276 34" />
-        </g>
-        <g className="pc-scene">
-          {[[160, 52, 160, 8, 232, 8], [160, 142, 160, 184, 88, 184], [205, 80, 262, 80, 262, 40], [205, 114, 288, 114, 288, 160], [115, 80, 58, 80, 58, 40], [115, 114, 32, 114, 32, 160]].map((p, i) => (
-            <g key={i}>
-              <path d={`M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}`} stroke="#4d7dff" strokeOpacity=".6" strokeWidth="4" fill="none" strokeLinejoin="round" />
-              <path className="pc-pulse is-thick" pathLength={100} d={`M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}`} style={delay(-i * 0.35)} />
-              <circle cx={p[4]} cy={p[5]} r="9" fill={`url(#pc-${"ogvbvo"[i]})`} />
-            </g>
-          ))}
-          <rect className="pc-chip" x="112" y="49" width="96" height="96" rx="20" fill="url(#pc-b)" />
-          <rect x="125" y="62" width="70" height="70" rx="12" fill="#07104a" />
-          <text x="160" y="111" textAnchor="middle" fontSize="40" fontWeight="800" fill="#fff">AI</text>
-        </g>
-      </svg>
+      <img src="/dashboard/studio.webp" alt="" width={PIC.w} height={PIC.h} draggable={false} fetchPriority="high" />
+      <canvas ref={ref} width={W} height={HH} style={PLACE} />
     </div>
   );
 }
 
-/** The banner with the student's name. Its arrow opens the next chapter. */
-export default function Hero({ name, href, button }: { name: string; href: string; button: string }) {
+/** The banner: where the student is, and one button to go on. */
+export default function Hero({ name, course, next }: { name: string; course: string; next: NextStep }) {
   return (
     <section className="sd-hero" aria-labelledby="hero-title">
-      <div>
-        <p>Learn · Practice · Build</p>
-        <h2 id="hero-title">Together we grow, <b style={name.length > 8 ? { fontSize: `${Math.max(0.5, 8.5 / name.length)}em`, zoom: 1.9 } : undefined}>{name}!</b></h2>
-        <Link href={href}><span><Icon name="arrow" /></span>{button}</Link>
+      <Laptop />
+      <div className="sd-hero-text">
+        <p className="sd-hero-at">{course}{next.steps.length > 0 && <span>{next.kicker}</span>}</p>
+        <h2 id="hero-title">Build real AI, <span>{name}.</span></h2>
+        <p className="sd-hero-next">Next: {next.title}</p>
+        <Link href={next.href}>{next.button}<Icon name="arrow" /></Link>
+        {next.percent > 0 && <div className="sd-hero-bar" role="img" aria-label={`${next.percent}% of the ${course} course done`}><i><b style={{ width: `${next.percent}%` }} /></i>{next.percent}% done</div>}
       </div>
-      <Computer />
+      <p className="sd-hero-live"><i />On the screen: a real neural network, learning live in your browser</p>
     </section>
   );
 }

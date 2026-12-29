@@ -95,8 +95,15 @@ Mini-games for signed-in users, linked from the dashboard:
   `creatures.ts`, weapons in `effects.ts`.
 - Learners' code runs as real Python (Pyodide) in a web worker, `public/hackers/worker.js`. `npm run build` copies the
   runtime from `node_modules` into `public/python`.
-- `game.ts` holds the rules, `scene.ts` and `characters.ts` the 3D world, `sound.ts` the sound effects.
+- `game.ts` holds the rules, `scene.ts` and `characters.ts` the 3D world, `gore.ts` the blood, claw marks and
+  final colours, `sound.ts` the music and sound effects. The time for a round is set in `timeFor` in `levels.ts`.
 - Levels 1 to 3 are open to everyone. The rest need an account. Progress is kept in the browser, per account.
+
+## Dashboard banner
+
+The laptop in `public/dashboard/studio.webp` is rendered by `scripts/dashboard/laptop.py` (Blender, `pip install bpy`). Its screen is
+live: `training.ts` trains a small neural network in the browser and draws it, and `Hero.tsx` lays it on the display. If you
+render the laptop again, copy the `CORNERS` it prints into `Hero.tsx`.
 
 ## Deploying
 

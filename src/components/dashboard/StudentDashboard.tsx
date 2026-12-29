@@ -223,7 +223,7 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
         <div className="sd-hello">
           {view === "home" ? (
             <>
-              <div><h1 className={name.length > 10 ? "is-long" : ""}>Welcome back, <span>{name}! <em aria-hidden="true">👋</em></span></h1><p>Keep learning, keep growing!</p></div>
+              <div><h1 className={name.length > 10 ? "is-long" : ""}>Welcome back, <span>{name}</span></h1><p>Pick up where you left off.</p></div>
               <button className="sd-mode" onClick={flipTheme} aria-label={day ? "Day mode is on. Change to night mode" : "Night mode is on. Change to day mode"}><i><Icon name={day ? "sun" : "moon"} /></i>{day ? "Day mode" : "Night mode"}</button>
             </>
           ) : (
@@ -232,7 +232,7 @@ export default function StudentDashboard({ uid, name, email, photo, admin, chapt
         </div>
         {view === "home" && (
           <div className="sd-home">
-            <Hero name={name} href={next.href} button={next.button} />
+            <Hero name={name} course={LESSONS[course].name} next={next} />
             <nav className="sd-tiles" aria-label="Sections">
               {TILES.map((t) => <a key={t.id} href={`${PREFIX}${t.id}`} className="sd-glass"><Pic name={t.pic} size={72} />{t.label}</a>)}
             </nav>
