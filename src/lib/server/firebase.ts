@@ -201,7 +201,3 @@ export const indiaDay = (t = Date.now()) => new Date(t + 5.5 * 3600000).toISOStr
 export const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "");
 /** How long the list of single visits is kept. */
 export const KEEP_DAYS = 90;
-export async function forgetOldVisits() {
-  const old = await find("visits", { where: ["last", "LESS_THAN", Date.now() - KEEP_DAYS * 86400000], limit: 300 });
-  if (old.length) await remove(old.map((v) => `visits/${v.id}`));
-}

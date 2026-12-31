@@ -1,7 +1,5 @@
 import { bad, bodyOf, forAdmin, ID } from "@/lib/server/admin";
-import { find, remove, save, text } from "@/lib/server/firebase";
-
-export const GET = forAdmin(async () => ({ requests: await find("requests", { order: "-at", limit: 500 }) }));
+import { remove, save, text } from "@/lib/server/firebase";
 
 export const POST = forAdmin(async (request) => {
   const b = await bodyOf(request);

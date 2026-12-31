@@ -8,8 +8,8 @@ export async function GET(request: Request) {
   const no = await notAdmin(request);
   if (no) return no;
   try {
-    const locked = await isLocked();
-    const parts = locked ? await readParts() : {};
+    const [locked, saved] = await Promise.all([isLocked(), readParts()]);
+    const parts = locked ? saved : {};
     const all = fillIn(Object.fromEntries(Object.entries(parts).map(([id, p]) => [id, p.json])));
     return answer({
       locked,

@@ -1,20 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import type { ApiError } from "./api";
-import { AIcon, Bars, Head, howLong, Loaded, n, pageName, s, Tabs, when, type Row } from "./parts";
+import { useMemo, useState } from "react";
+import type { All, Store } from "./store";
+import { AIcon, Bars, Head, howLong, indiaDay, Loaded, n, pageName, s, Tabs, when, type AdminIcon, type Row } from "./parts";
 
-export type Overview = { today: string; days: Row[]; visits: Row[]; waiting: number; requests: number; students: number; signups: string[]; newest: { id: string; name: string; email: string; created: number }[] };
 type Go = (hash: string) => void;
-type From = { data: Overview | null; error: ApiError | null; load: () => void; at: number };
 
 /** The last days in order, with empty days filled in. */
-function lastDays(o: Overview, count: number) {
+function lastDays(o: All, count: number) {
+  const signups = new Map<string, number>();
+  for (const p of o.students) signups.set(indiaDay(p.created), (signups.get(indiaDay(p.created)) ?? 0) + 1);
   const by = new Map(o.days.map((d) => [d.id, d]));
   const end = Date.parse(`${o.today}T00:00:00Z`);
   return Array.from({ length: count }, (_, i) => {
     const id = new Date(end - (count - 1 - i) * 86400000).toISOString().slice(0, 10);
-    return { id, d: by.get(id), signups: o.signups.filter((x) => x === id).length };
+    return { id, d: by.get(id), signups: signups.get(id) ?? 0 };
   });
 }
 const total = (rows: Row[], key: string, name: (k: string) => string = (k) => k): [string, number][] => {
@@ -23,8 +23,8 @@ const total = (rows: Row[], key: string, name: (k: string) => string = (k) => k)
   return [...sum].sort((a, b) => b[1] - a[1]);
 };
 
-function Chart({ o, count }: { o: Overview; count: number }) {
-  const days = lastDays(o, count);
+function Chart({ o, count }: { o: All; count: number }) {
+  const days = useMemo(() => lastDays(o, count), [o, count]);
   const [at, setAt] = useState<number | null>(null);
   const top = Math.max(4, ...days.map((x) => n(x.d?.visits)));
   const shown = days[at ?? days.length - 1];
@@ -57,11 +57,11 @@ export function VisitList({ visits, now, onStudent }: { visits: Row[]; now: numb
           <li key={v.id}>
             <p>
               {v.who && onStudent ? <button onClick={() => onStudent(`students/${s(v.uid)}`)}>{s(v.who)}</button> : <b>{s(v.who) || (v.first ? "New visitor" : "Visitor")}</b>}
-              {live && <em>On the website now</em>}
+              {live && <em>On your website now</em>}
               <time>{live ? "" : when(n(v.last), now)}</time>
             </p>
             <p>{howLong(n(v.seconds))}, {v.phone ? "phone" : "computer"}, {s(v.from) === "Direct" || !v.from ? "opened the address directly" : `from ${s(v.from)}`}</p>
-            <p className="trail">{trail.slice(0, 7).map(pageName).join(" → ")}{trail.length > 7 && ` and ${trail.length - 7} more`}</p>
+            <p className="trail">{trail.slice(0, 7).map(pageName).join(", then ")}{trail.length > 7 && ` and ${trail.length - 7} more`}</p>
           </li>
         );
       })}
@@ -69,7 +69,16 @@ export function VisitList({ visits, now, onStudent }: { visits: Row[]; now: numb
   );
 }
 
-export function Home({ from, name, go }: { from: From; name: string; go: Go }) {
+const QUICK: { icon: AdminIcon; text: string; to: string }[] = [
+  { icon: "certificates", text: "Make workshop certificates", to: "certificates/make" },
+  { icon: "workshops", text: "Add or change a workshop", to: "website/workshops" },
+  { icon: "posts", text: "Write an article", to: "website/posts" },
+  { icon: "photos", text: "Add workshop photos", to: "website/photos" },
+  { icon: "phone", text: "Change email or phone", to: "website/site/contact" },
+  { icon: "control", text: "Show or hide parts of the website", to: "website/control" },
+];
+
+export function Home({ from, name, go }: { from: Store; name: string; go: Go }) {
   const hour = new Date().getHours();
   return (
     <>
@@ -77,21 +86,27 @@ export function Home({ from, name, go }: { from: From; name: string; go: Go }) {
       <Loaded from={from}>
         {(o) => {
           const today = o.days.find((d) => d.id === o.today);
-          const fresh = o.signups.filter((x) => x === o.today).length;
+          const fresh = o.students.filter((p) => indiaDay(p.created) === o.today).length;
+          const requests = o.requests.filter((r) => r.status === "new").length;
+          const waiting = o.certificates.filter((c) => c.status === "waiting").length;
+          const newest = [...o.students].sort((a, b) => b.created - a.created).slice(0, 5);
           return (
             <div className="ad-stack">
-              {o.requests + o.waiting > 0 ? (
-                <section className="ad-todo">
-                  <h2>Waiting for you</h2>
-                  {o.requests > 0 && <button onClick={() => go("requests")}><AIcon name="requests" /><b>{o.requests}</b> new {o.requests === 1 ? "request" : "requests"} from colleges and companies</button>}
-                  {o.waiting > 0 && <button onClick={() => go("certificates")}><AIcon name="certificates" /><b>{o.waiting}</b> {o.waiting === 1 ? "certificate" : "certificates"} to check</button>}
-                </section>
-              ) : <p className="ad-calm">Nothing is waiting for you. All requests and certificates are done.</p>}
+              <section className={`ad-todo ${requests + waiting ? "" : "calm"}`}>
+                <h2>{requests + waiting ? "Waiting for you" : "Nothing is waiting for you"}</h2>
+                {!(requests + waiting) && <p>All requests and certificates are done.</p>}
+                {requests > 0 && <a href="#requests"><AIcon name="requests" /><b>{requests}</b><span>new {requests === 1 ? "request" : "requests"} from colleges and companies</span><i>Open</i></a>}
+                {waiting > 0 && <a href="#certificates"><AIcon name="certificates" /><b>{waiting}</b><span>{waiting === 1 ? "certificate" : "certificates"} to check</span><i>Open</i></a>}
+              </section>
               <dl className="ad-tiles">
                 <button onClick={() => go("visitors")}><dt>Visits today</dt><dd>{n(today?.visits)}</dd><small>{n(today?.newPeople)} new visitors</small></button>
                 <button onClick={() => go("visitors")}><dt>Time on website today</dt><dd>{howLong(n(today?.seconds))}</dd><small>{today && n(today.visits) ? `${howLong(n(today.seconds) / n(today.visits))} for each visit` : "No visits yet"}</small></button>
-                <button onClick={() => go("students")}><dt>Students</dt><dd>{o.students}</dd><small>{fresh ? `${fresh} new today` : "No new ones today"}</small></button>
+                <button onClick={() => go("students")}><dt>Students</dt><dd>{o.students.length}</dd><small>{fresh ? `${fresh} new today` : "No new ones today"}</small></button>
               </dl>
+              <section>
+                <h2 className="ad-h2">What do you want to do?</h2>
+                <ul className="ad-quick">{QUICK.map((x) => <li key={x.to}><a href={`#${x.to}`}><AIcon name={x.icon} />{x.text}</a></li>)}</ul>
+              </section>
               <section className="ad-card">
                 <h2>Visits in the last 14 days</h2>
                 <Chart o={o} count={14} />
@@ -99,14 +114,14 @@ export function Home({ from, name, go }: { from: From; name: string; go: Go }) {
               <div className="ad-two">
                 <section className="ad-card">
                   <h2>Who is visiting</h2>
-                  <VisitList visits={o.visits.slice(0, 6)} now={from.at} onStudent={go} />
+                  <VisitList visits={o.visits.slice(0, 5)} now={from.at} onStudent={go} />
                   <button className="ad-more" onClick={() => go("visitors")}>See all visits</button>
                 </section>
                 <section className="ad-card">
                   <h2>Newest students</h2>
-                  {o.newest.length ? (
+                  {newest.length ? (
                     <ul className="ad-people">
-                      {o.newest.map((p) => (
+                      {newest.map((p) => (
                         <li key={p.id}><button onClick={() => go(`students/${p.id}`)}><b>{p.name || p.email}</b><small>{when(p.created, from.at)}</small></button></li>
                       ))}
                     </ul>
@@ -121,7 +136,7 @@ export function Home({ from, name, go }: { from: From; name: string; go: Go }) {
   );
 }
 
-export function Visitors({ from, go }: { from: From; go: Go }) {
+export function Visitors({ from, go }: { from: Store; go: Go }) {
   const [span, setSpan] = useState<"7" | "30">("7");
   return (
     <>

@@ -296,6 +296,7 @@ function check(fields: Field[], input: unknown, at: string, bad: Problem[]): Dat
       } else {
         const max = f.max ?? LIMIT[f.t];
         if (v.length > max) say(`Too long: ${v.length} letters, the most is ${max}.`);
+        if (f.k === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) say("This is not a full email address.");
         if (f.t === "link" && !/^(https?:\/\/[^\s"<>]+|[/#][^\s"<>\\]*)$/.test(v)) say("Start a link with https:// or with / for a page on this website.");
       }
     }

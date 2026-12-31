@@ -1,19 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
 import { CHAPTERS } from "@/lib/python-course/info";
-import { call } from "./api";
-import { Bars, Head, howLong, Initial, Loaded, n, pageName, s, saveList, Tabs, useLoad, when, type Row } from "./parts";
+import { AIcon, Bars, Head, howLong, Initial, Loaded, n, pageName, s, saveList, Tabs, useLoad, when, whenIn, type Row } from "./parts";
 import { VisitList } from "./Visits";
 import { STATUS, type Cert } from "./Certificates";
+import { post, type Store } from "./store";
+import { useUi } from "./ui";
 
-type Student = { id: string; name: string; email: string; photo: string; created: number; last: number; blocked: boolean; google: boolean; admin: boolean; saved: boolean; seen: number; seconds: number; visits: number; chapters: number };
+export type Student = { id: string; name: string; email: string; photo: string; created: number; last: number; blocked: boolean; google: boolean; admin: boolean; saved: boolean; seen: number; seconds: number; visits: number; chapters: number };
 type Go = (hash: string) => void;
 const WEEK = 7 * 86400000;
 
-export function Students({ user, go }: { user: User; go: Go }) {
-  const from = useLoad<{ students: Student[] }>(user, "students");
+export function Students({ from, go }: { from: Store; go: Go }) {
+  const [most, setMost] = useState(60);
   const [find, setFind] = useState("");
   const [show, setShow] = useState<"all" | "active" | "new" | "blocked">("all");
   return (
@@ -34,13 +35,13 @@ export function Students({ user, go }: { user: User; go: Go }) {
             <Tabs label="Which students" now={show} onPick={setShow} list={[["all", "All", students.length], ["active", "Active this week", students.filter(kinds.active).length], ["new", "New this week", students.filter(kinds.new).length], ["blocked", "Blocked", students.filter(kinds.blocked).length]]} />
             {!rows.length && <div className="ad-none">No students here.</div>}
             <ul className="ad-list">
-              {rows.slice(0, 300).map((p) => (
+              {rows.slice(0, most).map((p) => (
                 <li key={p.id}>
                   <button className="ad-row" onClick={() => go(`students/${p.id}`)}>
                     <Initial name={p.name || p.email} photo={p.photo} />
                     <span className="ad-row-name">
                       <b>{p.name || p.email}</b>
-                      <small>{p.name ? p.email : `Joined ${when(p.created, now)}`}</small>
+                      <small>{p.name ? p.email : `Joined ${whenIn(p.created, now)}`}</small>
                     </span>
                     {p.admin ? <em className="ok">You</em> : p.blocked ? <em>Blocked</em> : null}
                     <span className="ad-row-end">
@@ -51,7 +52,7 @@ export function Students({ user, go }: { user: User; go: Go }) {
                 </li>
               ))}
             </ul>
-            {rows.length > 300 && <p className="ad-help">Showing the latest 300. Use the search to find others.</p>}
+            {rows.length > most && <button className="ad-btn line wide" onClick={() => setMost(most + 200)}>Show more ({rows.length - most} left)</button>}
           </>
         );
       }}
@@ -61,38 +62,48 @@ export function Students({ user, go }: { user: User; go: Go }) {
 
 type Detail = { student: Student; activity: Row | null; visits: Row[]; certificates: Cert[] };
 
-export function OneStudent({ user, id, go }: { user: User; id: string; go: Go }) {
+export function OneStudent({ user, id, go, all }: { user: User; id: string; go: Go; all: Store }) {
   const from = useLoad<Detail>(user, `students?id=${encodeURIComponent(id)}`);
+  const { ask, tell } = useUi();
   const [busy, setBusy] = useState(false);
-  const [text, setText] = useState("");
+  // The list already knows most of it, so the page is there at once.
+  const p = all.data?.students.find((x) => x.id === id) ?? from.data?.student;
+  const a = from.data?.activity;
   const act = async (what: "block" | "unblock" | "delete") => {
+    if (!p) return;
+    const name = p.name || p.email;
+    if (what === "block" && (await ask({ title: `Block ${name}?`, danger: true, yes: "Block student", points: ["They cannot log in any more.", "Nothing is deleted. Their progress and certificates stay.", "You can unblock them here at any time."] })) === null) return;
+    if (what === "delete" && (await ask({ title: `Delete the account of ${name}?`, danger: true, yes: "Delete forever", points: ["The account and all saved activity are deleted.", "This cannot be undone. Nobody can bring it back.", "Certificates stay and can still be checked."] })) === null) return;
     setBusy(true);
-    setText("");
     try {
-      await call(user, "students", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, do: what }) });
+      await post(user, "students", { id, do: what });
+      tell(what === "delete" ? "Account deleted" : what === "block" ? "Student blocked" : "Student unblocked");
       if (what === "delete") go("students");
-      else await from.load();
+      await Promise.all([all.load(), what === "delete" ? null : from.load()]);
     } catch (e) {
-      setText((e as Error).message);
+      tell((e as Error).message, true);
     }
     setBusy(false);
   };
+  const pages = Object.entries((a?.pages ?? {}) as Record<string, number>).map(([k, v]) => [pageName(k), v] as [string, number]).sort((x, y) => y[1] - x[1]).slice(0, 8);
+  const now = from.at || all.at;
   return (
     <>
-      <button className="ad-back" onClick={() => go("students")}>← Students</button>
-      <Loaded from={from}>
-        {({ student: p, activity: a, visits, certificates }) => {
-          const pages = Object.entries((a?.pages ?? {}) as Record<string, number>).map(([k, v]) => [pageName(k), v] as [string, number]).sort((x, y) => y[1] - x[1]).slice(0, 8);
-          return (
-            <div className="ad-stack">
-              <div className="ad-who">
-                <Initial name={p.name || p.email} photo={p.photo} />
-                <div>
-                  <h1>{p.name || p.email}</h1>
-                  <p><a href={`mailto:${p.email}`}>{p.email}</a></p>
-                  <p>Joined {when(p.created, from.at)}. Last login {when(p.last, from.at)}.{p.blocked && " This student is blocked."}</p>
-                </div>
-              </div>
+      <button className="ad-back" onClick={() => go("students")}><AIcon name="back" />Students</button>
+      <div className="ad-stack">
+        {p && (
+          <div className="ad-who">
+            <Initial name={p.name || p.email} photo={p.photo} />
+            <div>
+              <h1>{p.name || p.email}</h1>
+              <p><a href={`mailto:${p.email}`}>{p.email}</a></p>
+              <p>Joined {whenIn(p.created, now)}. Last login {whenIn(p.last, now)}.{p.blocked && " This student is blocked."}</p>
+            </div>
+          </div>
+        )}
+        <Loaded from={from}>
+          {({ visits, certificates }) => (
+            <>
               {a ? (
                 <>
                   <dl className="ad-tiles">
@@ -102,7 +113,7 @@ export function OneStudent({ user, id, go }: { user: User; id: string; go: Go })
                   </dl>
                   <div className="ad-two">
                     <section className="ad-card"><h2>Where the time goes</h2><Bars rows={pages} unit={howLong} empty="Nothing yet." /></section>
-                    <section className="ad-card"><h2>Latest visits</h2><VisitList visits={visits.slice(0, 8)} now={from.at} /></section>
+                    <section className="ad-card"><h2>Latest visits</h2><VisitList visits={visits.slice(0, 8)} now={now} /></section>
                   </div>
                 </>
               ) : <div className="ad-none">This student has not agreed to save learning activity, so time and pages are not shown. You can still see the account and certificates.</div>}
@@ -112,14 +123,61 @@ export function OneStudent({ user, id, go }: { user: User; id: string; go: Go })
                   <ul className="ad-people">{certificates.map((c) => <li key={c.id}><button onClick={() => go("certificates")}><b>{c.title}</b><small>{STATUS[c.status]}</small></button></li>)}</ul>
                 </section>
               )}
-              {!p.admin && (
-                <div className="ad-acts">
-                  <button className="ad-btn line" disabled={busy} onClick={() => { if (p.blocked || confirm("Block this student? They cannot log in until you unblock them.")) void act(p.blocked ? "unblock" : "block"); }}>{p.blocked ? "Unblock" : "Block"}</button>
-                  <button className="ad-btn danger" disabled={busy} onClick={() => { if (confirm(`Delete the account of ${p.name || p.email} and all saved activity? This cannot be undone. Certificates stay.`)) void act("delete"); }}>Delete account</button>
-                  <p role="alert" className="ad-error">{text}</p>
-                </div>
-              )}
-            </div>
+            </>
+          )}
+        </Loaded>
+        {p && !p.admin && (all.data?.logins ? (
+          <section className="ad-card ad-risk">
+            <h2>Careful with these</h2>
+            <div><p><b>{p.blocked ? "Unblock" : "Block"}</b>{p.blocked ? "The student can log in again." : "The student cannot log in until you unblock them."}</p><button className="ad-btn line" disabled={busy} onClick={() => void act(p.blocked ? "unblock" : "block")}>{p.blocked ? "Unblock" : "Block"}</button></div>
+            <div><p><b>Delete account</b>Removes the login and all saved activity forever.</p><button className="ad-btn danger" disabled={busy} onClick={() => void act("delete")}>Delete account</button></div>
+          </section>
+        ) : all.data && (
+          <p className="ad-help">To block or delete this account, open <a className="ad-link" href="https://console.firebase.google.com/project/lernvo-ai-9c429/authentication/users" target="_blank" rel="noopener">Authentication in Firebase</a> and search for the email. It works from this page only after a Firebase key is added in Vercel.</p>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export type Req = { id: string; company: boolean; name: string; post: string; place: string; phone: string; topic: string; count: string; at: number; status: ReqStatus; note: string };
+type ReqStatus = "new" | "talking" | "booked" | "closed";
+const REQ: [ReqStatus, string][] = [["new", "New"], ["talking", "Talking"], ["booked", "Booked"], ["closed", "Closed"]];
+
+export function Requests({ user, from }: { user: User; from: Store }) {
+  const [show, setShow] = useState<ReqStatus | "all">("all");
+  const { ask, tell } = useUi();
+  const save = async (r: Req, change: Partial<Req>, done: string) => {
+    const next = { ...r, ...change };
+    const put = (x: Req) => (d: NonNullable<Store["data"]>) => ({ ...d, requests: d.requests.map((y) => (y.id === x.id ? x : y)) });
+    try {
+      tell(done);
+      await from.change(put(next), put(r), () => post(user, "requests", { id: r.id, status: next.status, note: next.note }));
+    } catch (e) {
+      tell(`Not saved. ${(e as Error).message}`, true);
+    }
+  };
+  const drop = async (r: Req) => {
+    if ((await ask({ title: `Delete the request from ${r.place}?`, danger: true, yes: "Delete request", points: ["The name, phone number and your note are deleted.", "This cannot be undone.", "If you only want it out of the way, choose “Closed” instead."] })) === null) return;
+    try {
+      await from.change((d) => ({ ...d, requests: d.requests.filter((x) => x.id !== r.id) }), (d) => ({ ...d, requests: [...d.requests, r].sort((a, b) => b.at - a.at) }), () => post(user, "requests", { id: r.id, do: "delete" }));
+      tell("Request deleted");
+    } catch (e) {
+      tell(`Not deleted. ${(e as Error).message}`, true);
+    }
+  };
+  return (
+    <>
+      <Head title="Requests" text="Colleges and companies that filled in the form on your website. Call them, then mark how it is going." />
+      <Loaded from={from}>
+        {({ requests }) => {
+          const rows = requests.filter((r) => show === "all" || r.status === show);
+          return (
+            <>
+              <Tabs label="Which requests" now={show} onPick={setShow} list={[["all", "All", requests.length], ...REQ.map(([k, l]) => [k, l, requests.filter((r) => r.status === k).length] as const)]} />
+              {!rows.length && <div className="ad-none">{requests.length ? "No requests here." : "No requests yet. When a college fills in the form, it appears here."}</div>}
+              <div className="ad-stack">{rows.map((r) => <OneRequest key={r.id} r={r} now={from.at} onSave={save} onDrop={drop} />)}</div>
+            </>
           );
         }}
       </Loaded>
@@ -127,59 +185,44 @@ export function OneStudent({ user, id, go }: { user: User; id: string; go: Go })
   );
 }
 
-type Req = { id: string; company: boolean; name: string; post: string; place: string; phone: string; topic: string; count: string; at: number; status: ReqStatus; note: string };
-type ReqStatus = "new" | "talking" | "booked" | "closed";
-const REQ: [ReqStatus, string][] = [["new", "New"], ["talking", "Talking"], ["booked", "Booked"], ["closed", "Closed"]];
+/** WhatsApp needs the country code. Ten digits, or a 0 in front of them, is a number in India. */
+const whatsapp = (phone: string) => {
+  const d = phone.replace(/\D/g, "").replace(/^0+/, "");
+  return d.length === 10 ? `91${d}` : d;
+};
 
-export function Requests({ user, onChange }: { user: User; onChange: () => void }) {
-  const from = useLoad<{ requests: Req[] }>(user, "requests");
-  const [show, setShow] = useState<ReqStatus | "all">("all");
-  const [text, setText] = useState("");
-  const send = async (r: Req, change: Partial<Req> | null) => {
-    const before = from.data;
-    const next = change ? { ...r, ...change } : null;
-    from.setData((d) => d && { requests: next ? d.requests.map((x) => (x.id === r.id ? next : x)) : d.requests.filter((x) => x.id !== r.id) });
-    setText("");
-    try {
-      await call(user, "requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next ? { id: r.id, status: next.status, note: next.note } : { id: r.id, do: "delete" }) });
-      if (change?.status || !change) onChange();
-    } catch (e) {
-      from.setData(before);
-      setText((e as Error).message);
-    }
-  };
+function OneRequest({ r, now, onSave, onDrop }: { r: Req; now: number; onSave: (r: Req, change: Partial<Req>, done: string) => Promise<void>; onDrop: (r: Req) => Promise<void> }) {
+  const [note, setNote] = useState(r.note);
+  // A note from another phone is shown, unless something is being written here.
+  const [seen, setSeen] = useState(r.note);
+  if (seen !== r.note) {
+    setSeen(r.note);
+    if (note === seen) setNote(r.note);
+  }
+  const fresh = note.trim() !== r.note;
+  useEffect(() => {
+    if (!fresh) return;
+    const stay = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", stay);
+    return () => removeEventListener("beforeunload", stay);
+  }, [fresh]);
   return (
-    <>
-      <Head title="Requests" text="Colleges and companies that filled in the form on your website." />
-      <Loaded from={from}>
-        {({ requests }) => (
-          <>
-            <Tabs label="Which requests" now={show} onPick={setShow} list={[["all", "All", requests.length], ...REQ.map(([k, l]) => [k, l, requests.filter((r) => r.status === k).length] as const)]} />
-            <p role="alert" className="ad-error">{text}</p>
-            {!requests.length && <div className="ad-none">No requests yet. When a college fills in the form, it appears here.</div>}
-            <div className="ad-stack">
-              {requests.filter((r) => show === "all" || r.status === show).map((r) => {
-                const digits = r.phone.replace(/\D/g, "");
-                return (
-                  <article key={r.id} className="ad-card ad-req">
-                    <header>
-                      <div><h2>{r.place}</h2><p>{r.name}{r.post && `, ${r.post}`}</p></div>
-                      <select aria-label="Status" value={r.status} data-is={r.status} onChange={(e) => send(r, { status: e.target.value as ReqStatus })}>{REQ.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-                    </header>
-                    <p>{r.topic || "Topic not chosen"}{r.count && ` for ${r.count} ${r.company ? "people" : "students"}`}. {r.company ? "Company" : "College"}, {when(r.at, from.at)}.</p>
-                    <div className="ad-acts">
-                      <a className="ad-btn full" href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}>Call {r.phone}</a>
-                      <a className="ad-btn line" href={`https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`} target="_blank" rel="noopener">WhatsApp</a>
-                      <button className="ad-btn plain" onClick={() => { if (confirm("Delete this request?")) void send(r, null); }}>Delete</button>
-                    </div>
-                    <label>Your note<textarea rows={2} defaultValue={r.note} placeholder="For example: call again on Monday" onBlur={(e) => { if (e.target.value.trim() !== r.note) void send(r, { note: e.target.value.trim() }); }} /></label>
-                  </article>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </Loaded>
-    </>
+    <article className="ad-card ad-req" data-is={r.status}>
+      <header>
+        <div><h2>{r.place}</h2><p>{r.name}{r.post && `, ${r.post}`}</p></div>
+        <time>{when(r.at, now)}</time>
+      </header>
+      <p>{r.topic || "Topic not chosen"}{r.count && ` for ${r.count} ${r.company ? "people" : "students"}`}. {r.company ? "Company" : "College"}.</p>
+      <div className="ad-acts">
+        <a className="ad-btn full" href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}><AIcon name="phone" />Call {r.phone}</a>
+        <a className="ad-btn line" href={`https://wa.me/${whatsapp(r.phone)}`} target="_blank" rel="noopener">WhatsApp</a>
+        <button className="ad-btn plain" onClick={() => void onDrop(r)}>Delete</button>
+      </div>
+      <div className="ad-steps" role="group" aria-label="How is it going?">
+        {REQ.map(([k, l]) => <button key={k} aria-pressed={r.status === k} data-is={k} onClick={() => r.status !== k && void onSave(r, { status: k }, `Marked as ${l.toLowerCase()}`)}>{l}</button>)}
+      </div>
+      <label>Your note<textarea rows={2} maxLength={1000} value={note} placeholder="For example: call again on Monday" onChange={(e) => setNote(e.target.value)} /></label>
+      {fresh && <button className="ad-btn full start" onClick={() => void onSave(r, { note: note.trim() }, "Note saved")}>Save note</button>}
+    </article>
   );
 }

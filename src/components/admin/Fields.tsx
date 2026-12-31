@@ -1,8 +1,11 @@
 "use client";
 
-import { createContext, useContext, useId, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useId, useRef, useState } from "react";
 import Rich from "@/components/Rich";
 import { blank, type Field } from "@/lib/content/schema";
+import { AIcon } from "./parts";
+import { useStable } from "./store";
+import { useUi } from "./ui";
 
 type Data = Record<string, unknown>;
 export const Photos = createContext<{ send: (f: File) => Promise<string>; view: (path: string) => string }>({ send: async () => "", view: (p) => p });
@@ -10,7 +13,7 @@ export const Photos = createContext<{ send: (f: File) => Promise<string>; view: 
 export function Thumb({ src, className = "" }: { src: string; className?: string }) {
   const { view } = useContext(Photos);
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={view(src)} alt="" className={className} />;
+  return <img src={view(src)} alt="" loading="lazy" decoding="async" className={className} />;
 }
 
 function PhotoButton({ label, onDone, className }: { label: string; onDone: (path: string) => void; className: string }) {
@@ -87,6 +90,7 @@ function RichBox({ id, value, onChange }: { id: string; value: string; onChange:
 
 function Items({ f, value, onChange }: { f: Field; value: Data[]; onChange: (v: Data[]) => void }) {
   const [open, setOpen] = useState<number | null>(null);
+  const { ask } = useUi();
   const move = (i: number, to: number) => {
     const next = [...value];
     next.splice(to, 0, next.splice(i, 1)[0]);
@@ -101,9 +105,9 @@ function Items({ f, value, onChange }: { f: Field; value: Data[]; onChange: (v: 
             <button type="button" className="ad-item-name" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
               {String(item[f.name!] ?? "") || <i>Not filled in yet</i>}
             </button>
-            <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}>↑</button>
-            <button type="button" aria-label="Move down" disabled={i === value.length - 1} onClick={() => move(i, i + 1)}>↓</button>
-            <button type="button" className="ad-del" onClick={() => { onChange(value.filter((_, n) => n !== i)); setOpen(null); }}>Remove</button>
+            <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}><AIcon name="up" /></button>
+            <button type="button" aria-label="Move down" disabled={i === value.length - 1} onClick={() => move(i, i + 1)}><AIcon name="down" /></button>
+            <button type="button" className="ad-del" onClick={async () => { if (String(item[f.name!] ?? "") && (await ask({ title: `Remove “${String(item[f.name!])}”?`, danger: true, yes: "Remove", points: ["It leaves your website when you press Publish.", "Until then you can bring it back with Discard."] })) === null) return; onChange(value.filter((_, n) => n !== i)); setOpen(null); }}>Remove</button>
           </div>
           {open === i && <Form fields={f.fields!} value={item} onChange={(v) => onChange(value.map((x, n) => (n === i ? v : x)))} />}
         </div>
@@ -117,15 +121,38 @@ function Items({ f, value, onChange }: { f: Field; value: Data[]; onChange: (v: 
   );
 }
 
-function One({ f, value, onChange }: { f: Field; value: unknown; onChange: (v: unknown) => void }) {
+/** A block that opens. What is inside is made only when it is opened, so long pages open fast. */
+function Group({ label, open: first, wanted, children }: { label: string; open?: boolean; wanted?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(Boolean(first || wanted));
+  const ref = useRef<HTMLDetailsElement>(null);
+  const [asked, setAsked] = useState(wanted);
+  if (asked !== wanted) {
+    setAsked(wanted);
+    if (wanted) setOpen(true);
+  }
+  useEffect(() => {
+    if (!wanted) return;
+    // After the page itself has gone back to the top.
+    const t = requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(t);
+  }, [wanted]);
+  return (
+    <details ref={ref} className="ad-group" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{label}<AIcon name="down" /></summary>
+      {open && children}
+    </details>
+  );
+}
+
+const One = memo(function One({ f, value, onField, wanted }: { f: Field; value: unknown; onField: (k: string, v: unknown) => void; wanted?: boolean }) {
   const id = useId();
+  const onChange = (v: unknown) => onField(f.k, v);
   if (f.t === "keep") return null;
   if (f.t === "group")
     return (
-      <details className="ad-group" open={f.open}>
-        <summary>{f.label}</summary>
+      <Group label={f.label} open={f.open} wanted={wanted}>
         <Form fields={f.fields!} value={(value ?? {}) as Data} onChange={onChange} />
-      </details>
+      </Group>
     );
   if (f.t === "yes")
     return (
@@ -171,18 +198,16 @@ function One({ f, value, onChange }: { f: Field; value: unknown; onChange: (v: u
   );
   // On the front page every block opens on its own, so the long form stays easy to scan.
   return f.t === "items" && f.name && !f.need && f.k !== "photos" && f.k !== "modules" && f.k !== "steps" ? (
-    <details className="ad-group">
-      <summary>{f.label}</summary>
-      {body}
-    </details>
+    <Group label={f.label} wanted={wanted}>{body}</Group>
   ) : body;
-}
+});
 
-export function Form({ fields, value, onChange }: { fields: Field[]; value: Data; onChange: (v: Data) => void }) {
+export function Form({ fields, value, onChange, wanted }: { fields: Field[]; value: Data; onChange: (v: Data) => void; wanted?: string | null }) {
+  const onField = useStable((k: string, v: unknown) => onChange({ ...value, [k]: v }));
   return (
     <div className="ad-form">
       {fields.map((f) => (
-        <One key={f.k} f={f} value={value[f.k]} onChange={(v) => onChange({ ...value, [f.k]: v })} />
+        <One key={f.k} f={f} value={value[f.k]} onField={onField} wanted={wanted === f.k} />
       ))}
     </div>
   );

@@ -1,13 +1,6 @@
 import { bad, bodyOf, forAdmin } from "@/lib/server/admin";
 import { isNumber, newNumber, toCert } from "@/lib/server/certificates";
-import { find, read, save, text } from "@/lib/server/firebase";
-
-export const GET = forAdmin(async () => {
-  const [list, active] = await Promise.all([find("certificates", { order: "-asked", limit: 1000 }), find("students", { limit: 1000 })]);
-  const by = new Map(active.map((a) => [a.id, a]));
-  // What is known about the student helps to decide.
-  return { certificates: list.map(toCert).map((c) => ({ ...c, chapters: by.has(c.uid) ? Number(by.get(c.uid)!.chapters ?? 0) : null, seconds: by.has(c.uid) ? Number(by.get(c.uid)!.seconds ?? 0) : null })) };
-});
+import { read, save, text } from "@/lib/server/firebase";
 
 export const POST = forAdmin(async (request) => {
   const b = await bodyOf(request);
