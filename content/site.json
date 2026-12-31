@@ -108,8 +108,7 @@
     "company": "Tell us about your team and the skills you need. We will plan a workshop around your work."
   },
   "contact": {
-    "email": "hello@lernvoai.com",
-    "emailPune": "pune@lernvoai.com",
+    "email": "pune@lernvoai.com",
     "phone": "",
     "whatsapp": "",
     "address": "Pune, India",
@@ -140,7 +139,7 @@
     },
     {
       "question": "How can a college book a workshop?",
-      "answer": "Fill in the short form on this page or write to hello@lernvoai.com. We will reply to plan the topic, the dates and the number of students."
+      "answer": "Fill in the short form on this page or write to pune@lernvoai.com. We will reply to plan the topic, the dates and the number of students."
     }
   ],
   "seo": {

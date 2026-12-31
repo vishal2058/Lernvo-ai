@@ -258,7 +258,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             {[
               ["📲", "Install app", doInstall],
               ["🔗", "Share", share],
-              ["✉️", "Contact", () => (location.href = "mailto:hello@lernvoai.com")],
+              ["✉️", "Contact", () => (location.href = "mailto:pune@lernvoai.com")],
             ].map(([e, t, fn]) => (
               <button
                 key={t as string}

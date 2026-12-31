@@ -9,7 +9,7 @@ const watchHash = (cb: () => void) => {
 };
 
 /** One form for colleges and companies. The menu links #colleges and #companies choose which. */
-export default function ConnectForm({ topics, email, emailPune, phone, whatsapp, words }: { topics: string[]; email: string; emailPune: string; phone: string; whatsapp: string; words: { college: string; company: string } }) {
+export default function ConnectForm({ topics, email, phone, whatsapp, words }: { topics: string[]; email: string; phone: string; whatsapp: string; words: { college: string; company: string } }) {
   const hash = useSyncExternalStore(watchHash, () => window.location.hash, () => "");
   const company = hash === "#companies";
   const [sent, setSent] = useState<"" | "busy" | "saved" | "mail" | "error">("");
@@ -57,11 +57,6 @@ export default function ConnectForm({ topics, email, emailPune, phone, whatsapp,
           <a className="wk-mail" href={`mailto:${email}`}>
             <Ico name="mail" /> {email}
           </a>
-          {emailPune && (
-            <a className="wk-mail" href={`mailto:${emailPune}`}>
-              <Ico name="mail" /> {emailPune}
-            </a>
-          )}
           {phone && (
             <a className="wk-mail" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>
               <Ico name="phone" /> {phone}

@@ -296,7 +296,7 @@ export function BusinessSection() {
                   </li>
                 ))}
               </ul>
-              <Link href={`mailto:hello@lernvoai.com?subject=${encodeURIComponent(b.eb + " partnership with Lernvo AI")}`} className="mt-7 inline-flex items-center gap-2 rounded-xl border-2 border-[#1a7cf5] px-5 py-2.5 font-semibold text-[#1a7cf5] transition hover:bg-[#e8f1ff]">
+              <Link href={`mailto:pune@lernvoai.com?subject=${encodeURIComponent(b.eb + " partnership with Lernvo AI")}`} className="mt-7 inline-flex items-center gap-2 rounded-xl border-2 border-[#1a7cf5] px-5 py-2.5 font-semibold text-[#1a7cf5] transition hover:bg-[#e8f1ff]">
                 Partner with us <Icon.arrow className="h-4 w-4" />
               </Link>
             </div>
