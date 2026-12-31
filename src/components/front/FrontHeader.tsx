@@ -52,6 +52,12 @@ function ThemeButton({ inMenu = false }: { inMenu?: boolean }) {
   );
 }
 
+/** Another page opens without loading the whole website again. Links to the form stay plain, because the form listens to the address. */
+function Go({ href, at, children }: { href: string; at: string; children: React.ReactNode }) {
+  const more = { href, className: href === at ? "on" : "", "aria-current": href === at ? ("page" as const) : undefined, children };
+  return href.includes("#") ? <a {...more} /> : <Link {...more} />;
+}
+
 /** `at` is the page the header sits on. `form` means the enquiry form is on this page, so its links stay here. */
 export default function FrontHeader({ at, form, blog }: { at: string; form: boolean; blog: boolean }) {
   const links: typeof NAV = [...NAV, ...(blog ? [["Blog", "/blog", "prompt"] as (typeof NAV)[number]] : [])].map(([label, href, icon]) => [label, href.startsWith("#") && !form ? `/${href}` : href, icon]);
@@ -93,9 +99,9 @@ export default function FrontHeader({ at, form, blog }: { at: string; form: bool
           </div>
           <nav className="wk-nav" aria-label="Main">
             {links.map(([label, href]) => (
-              <a key={href} href={href} className={href === at ? "on" : ""} aria-current={href === at ? "page" : undefined}>
+              <Go key={href} href={href} at={at}>
                 {label}
-              </a>
+              </Go>
             ))}
           </nav>
           <div className="wk-acts">
@@ -118,9 +124,9 @@ export default function FrontHeader({ at, form, blog }: { at: string; form: bool
           </button>
           <nav aria-label="Menu" onClick={() => setOpen(false)}>
             {links.map(([label, href, icon]) => (
-              <a key={href} href={href} className={href === at ? "on" : ""} aria-current={href === at ? "page" : undefined}>
+              <Go key={href} href={href} at={at}>
                 <Ico name={icon} /> {label}
-              </a>
+              </Go>
             ))}
             <Link href={account.href} className="wk-btn line sm">
               {account.label}

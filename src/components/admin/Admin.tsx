@@ -7,7 +7,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { blank, checkPart, PARTS, partById, slugOf, type Part, type Problem } from "@/lib/content/schema";
 import { RULES } from "@/lib/admin/rules";
 import { ApiError, call, upload, type Content, type Item } from "./api";
-import { Form, Photos, Thumb } from "./Fields";
+import { Form, Pages, Photos, Thumb } from "./Fields";
 import { AIcon, type AdminIcon } from "./parts";
 import { Home, Visitors } from "./Visits";
 import { OneStudent, Requests, Students } from "./People";
@@ -105,6 +105,14 @@ export default function Admin() {
   const [content, setContent] = useState<Content | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.admin = look;
+    return () => {
+      delete root.dataset.admin;
+    };
+  }, [look]);
 
   useEffect(() => {
     if (loading) return;
@@ -354,10 +362,22 @@ function Website({ user, content, open, part, at: entryId, onState }: { user: Us
     setLive(false);
   };
 
+  /** Opens the box a problem is in. */
+  const jump = (b: Problem & { part: string }) => {
+    const p = partById(b.part)!;
+    const list = data[b.part];
+    if (!p.one) return go(`website/${b.part}/${b.k ?? ""}`);
+    const at = Array.isArray(list) ? list.findIndex((x: Item) => b.at.startsWith(String(x[p.name!] || "\0"))) : -1;
+    show(b.part, at < 0 ? null : at);
+  };
+
   const publish = async () => {
     const problems = changed.flatMap((id) => checkPart(partById(id)!, data[id]).bad.map((b) => ({ ...b, part: id })));
     setBad(problems);
-    if (problems.length) return setMessage("");
+    if (problems.length) {
+      setMessage("");
+      return jump(problems[0]);
+    }
     setBusy(true);
     setMessage("");
     try {
@@ -367,6 +387,8 @@ function Website({ user, content, open, part, at: entryId, onState }: { user: Us
       setBase((b) => ({ ...b, ...done.base }));
       setLive(true);
       tell("Published. Your website is updated.");
+      // The new pages are made now, so the first visitor does not wait for them.
+      for (const page of new Set(["/", ...changed.map((id) => partById(id)!.page ?? "/")])) void fetch(page.split("#")[0] || "/", { cache: "no-store" }).catch(() => {});
     } catch (e) {
       setMessage((e as Error).message);
     }
@@ -382,9 +404,20 @@ function Website({ user, content, open, part, at: entryId, onState }: { user: Us
     tell("Changes thrown away");
   };
 
+  const pages = useMemo(() => {
+    const list = (v: unknown) => (v as Item[]) ?? [];
+    return [
+      ["/workshops", "All workshops"],
+      ...list(workshops).filter((w) => !w._new).map((w) => [`/workshops/${w.id}`, `Workshop: ${w.name}`]),
+      ["/courses", "All courses"],
+      ...list(data.courses).filter((c) => !c._new).map((c) => [`/courses/${c.id}`, `Course: ${c.name}`]),
+      ["/#colleges", "Form for colleges"], ["/#companies", "Form for companies"], ["/blog", "Blog"], ["/colleges", "Our colleges"], ["/about", "About us"], ["/verify", "Check a certificate"], ["/play", "Games"], ["/login", "Login"], ["/", "Front page"],
+    ] as [string, string][];
+  }, [workshops, data.courses]);
+
   const p = open ? partById(part) : undefined;
   return (
-    <Photos.Provider value={photos}>
+    <Photos.Provider value={photos}><Pages.Provider value={pages}>
       {open && !p && (
         <>
           <div className="ad-title"><h1>Your website</h1><p>Choose what you want to change. Visitors see nothing new until you press Publish.</p></div>
@@ -420,7 +453,7 @@ function Website({ user, content, open, part, at: entryId, onState }: { user: Us
             <ul className="ad-bad" role="alert">
               {bad.slice(0, 6).map((b, i) => (
                 <li key={i}>
-                  <button onClick={() => { const list = data[b.part]; const at = Array.isArray(list) ? list.findIndex((x: Item) => b.at.startsWith(String(x[partById(b.part)!.name!] || "\0"))) : -1; show(b.part, at < 0 ? null : at); }}>
+                  <button onClick={() => jump(b)}>
                     <b>{b.at}</b> {b.text}
                   </button>
                 </li>
@@ -430,7 +463,7 @@ function Website({ user, content, open, part, at: entryId, onState }: { user: Us
           )}
           <div className="ad-bar-in">
             <p role="status">
-              {busy ? "Saving…"
+              {busy ? "Publishing…"
                 : message ? message
                 : changed.length ? `Not published yet: ${changed.map((id) => partById(id)!.label).join(", ")}`
                 : live ? "Your changes are live on your website." : ""}
@@ -454,7 +487,7 @@ function Website({ user, content, open, part, at: entryId, onState }: { user: Us
             )}
           </div>
         </div>
-    </Photos.Provider>
+    </Pages.Provider></Photos.Provider>
   );
 }
 

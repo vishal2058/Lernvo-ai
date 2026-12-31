@@ -13,6 +13,8 @@ export type Field = {
   open?: boolean;
   options?: readonly (readonly [value: string, label: string])[];
   fields?: Field[];
+  /** A link that is picked from the pages of this website. */
+  page?: boolean;
   /** The field that names one entry in a list. */
   name?: string;
 };
@@ -48,7 +50,7 @@ export const PARTS: Part[] = [
         k: "notice", label: "Message at the top of the website", t: "group", open: true, fields: [
           { k: "on", label: "Show this message", t: "yes" },
           { k: "text", label: "Message", t: "text", max: 120, help: "For example: Agentic AI workshop on 15 January. Seats are open." },
-          { k: "link", label: "Opens", t: "link", help: "Optional. For example /workshops" },
+          { k: "link", label: "When someone taps it, open", t: "link", page: true },
         ],
       },
       {
@@ -99,7 +101,7 @@ export const PARTS: Part[] = [
         k: "skills", label: "AI Skills cards", t: "items", name: "name", max: 12, fields: [
           { k: "icon", label: "Icon", t: "pick", options: ICONS },
           { k: "name", label: "Name", t: "text", need: true, max: 40 },
-          { k: "link", label: "Opens", t: "link", need: true, help: "A page like /courses/python, or a workshop on this page like #agentic-ai." },
+          { k: "link", label: "When someone taps it, open", t: "link", need: true, page: true },
         ],
       },
       { k: "why", label: "Why the first workshop matters", t: "group", fields: [{ k: "text", label: "Fact", t: "long", max: 300, help: "Leave empty to hide it." }, { k: "source", label: "Source name", t: "text", max: 60 }, { k: "link", label: "Source link", t: "link" }] },
@@ -254,37 +256,50 @@ export function blank(fields: Field[]): Data {
   );
 }
 
-export type Problem = { at: string; text: string };
-const LIMIT = { text: 200, long: 1000, rich: 60000, link: 400, keep: 200 } as const;
+/** `k` is the block on the page the problem is in. */
+export type Problem = { at: string; text: string; k?: string };
 
-function check(fields: Field[], input: unknown, at: string, bad: Problem[]): Data {
+const LINK = /^(https?:\/\/[^\s"<>]+|[/#][^\s"<>\\]*)$/;
+/** A link the website can use. “www.example.com” gets its https://, and words that are no link give an empty text. */
+export function tidyLink(v: string): string {
+  const t = v.trim();
+  if (LINK.test(t)) return t;
+  return /^[\w-]+(\.[\w-]+)+([/?#][^\s"<>]*)?$/.test(t) ? `https://${t}` : "";
+}
+
+export const LIMIT = { text: 200, long: 1000, rich: 60000, link: 400, keep: 200 } as const;
+
+function check(fields: Field[], input: unknown, at: string, bad: Problem[], top?: string): Data {
   const from = (input && typeof input === "object" ? input : {}) as Data;
   const out: Data = {};
   for (const f of fields) {
     const raw = from[f.k];
     const here = `${at}${at ? " › " : ""}${f.label || f.k}`;
-    const say = (text: string) => bad.push({ at: here, text });
+    const k = top ?? f.k;
+    const say = (text: string) => bad.push({ at: here, text, k });
     if (f.t === "group") {
-      out[f.k] = check(f.fields!, raw, here, bad);
+      out[f.k] = check(f.fields!, raw, here, bad, k);
     } else if (f.t === "yes") {
       out[f.k] = raw === true;
     } else if (f.t === "list") {
-      const list = (Array.isArray(raw) ? raw : []).map((x) => String(x).trim()).filter(Boolean);
+      // Empty lines and lines that are there twice are left out.
+      const list = [...new Set((Array.isArray(raw) ? raw : []).map((x) => String(x).trim()).filter(Boolean))];
       if (f.need && !list.length) say("Add at least one line.");
       if (list.length > (f.max ?? 40)) say(`Use ${f.max ?? 40} lines or fewer.`);
       if (list.some((x) => x.length > 200)) say("One line is too long.");
-      if (new Set(list).size < list.length) say("The same line is there twice.");
       out[f.k] = list;
     } else if (f.t === "items") {
       const list = Array.isArray(raw) ? raw : [];
       if (list.length > (f.max ?? 100)) say(`Use ${f.max ?? 100} or fewer.`);
-      out[f.k] = list.map((x, i) => check(f.fields!, x, `${here} ${i + 1}`, bad));
+      out[f.k] = list.map((x, i) => check(f.fields!, x, `${here} ${i + 1}`, bad, k));
     } else {
-      const v = typeof raw === "string" ? raw.replace(/\r\n/g, "\n").trim() : "";
+      const typed = typeof raw === "string" ? raw.replace(/\r\n/g, "\n").trim() : "";
+      // Words in a link box are no reason to stop: the entry is saved without the link.
+      const v = f.t === "link" ? tidyLink(typed) : typed;
       out[f.k] = v;
       if (!v) {
         if (f.t === "pick") out[f.k] = f.options![0][0];
-        else if (f.need) say(f.t === "image" ? "Add a photo." : "Please fill this in.");
+        else if (f.need) say(f.t === "image" ? "Add a photo." : f.t === "link" ? "Choose what it opens." : "Please fill this in.");
         continue;
       }
       if (f.t === "image") {
@@ -297,7 +312,6 @@ function check(fields: Field[], input: unknown, at: string, bad: Problem[]): Dat
         const max = f.max ?? LIMIT[f.t];
         if (v.length > max) say(`Too long: ${v.length} letters, the most is ${max}.`);
         if (f.k === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) say("This is not a full email address.");
-        if (f.t === "link" && !/^(https?:\/\/[^\s"<>]+|[/#][^\s"<>\\]*)$/.test(v)) say("Start a link with https:// or with / for a page on this website.");
       }
     }
   }

@@ -93,13 +93,14 @@ html[data-front="day"] .wk-glass { background: linear-gradient(115deg, rgba(255,
 .wk-pic { position: absolute; left: calc(50% - 125px); right: 0; bottom: 0; aspect-ratio: 1.8; --cut: linear-gradient(90deg, transparent, #000 14%), linear-gradient(0deg, transparent, #000 20%), linear-gradient(180deg, transparent, #000 18%); -webkit-mask: var(--cut); -webkit-mask-composite: source-in; mask: var(--cut); mask-composite: intersect; }
 .wk-pic img { object-fit: cover; object-position: 50% 60%; }
 
-.wk-lead > * { animation: wk-rise 0.8s cubic-bezier(0.2, 0.75, 0.25, 1) backwards; }
-.wk-lead > :nth-child(2) { animation-delay: 0.08s; }
-.wk-lead > :nth-child(3) { animation-delay: 0.18s; }
-.wk-lead > :nth-child(4) { animation-delay: 0.28s; }
-.wk-pic img { animation: wk-near 1.6s cubic-bezier(0.2, 0.75, 0.25, 1) backwards; }
-@keyframes wk-rise { from { opacity: 0; transform: translateY(26px); } }
-@keyframes wk-near { from { opacity: 0; transform: scale(1.07); } }
+.wk-lead > * { animation: wk-rise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) backwards; }
+.wk-lead > :nth-child(2) { animation-delay: 0.03s; }
+.wk-lead > :nth-child(3) { animation-delay: 0.06s; }
+.wk-lead > :nth-child(4) { animation-delay: 0.09s; }
+.wk-pic img { animation: wk-near 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) backwards; }
+/* They move but are never hidden, so the first screen can be read at once. */
+@keyframes wk-rise { from { transform: translateY(18px); } }
+@keyframes wk-near { from { transform: scale(1.05); } }
 
 /* four facts */
 .wk-strip { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; }

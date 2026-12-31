@@ -17,6 +17,15 @@ export async function isLocked() {
   throw new Error(`Firestore answered ${res.status}`);
 }
 
+/** Before each publish. The answer is remembered for ten minutes, because asking takes longer than saving. */
+let lockedUntil = 0;
+async function stillLocked() {
+  if (lockedUntil > Date.now()) return true;
+  const ok = await isLocked();
+  if (ok) lockedUntil = Date.now() + 600000;
+  return ok;
+}
+
 export async function readParts(): Promise<Saved> {
   const res = await fetch(`${API}:batchGet`, {
     method: "POST",
@@ -50,7 +59,7 @@ export async function publish(changes: Record<string, unknown>, base: Record<str
   // One document in Firestore holds about one million letters.
   const big = ids.find((id) => Buffer.byteLength(JSON.stringify(data[id])) > 950000);
   if (big) return no(413, `“${partById(big)!.label}” is too long to save. Delete some old entries.`);
-  if (!(await isLocked())) return no(409, "Your Firebase database is open to everyone. Add the rules first.", "rules");
+  if (!(await stillLocked())) return no(409, "Your Firebase database is open to everyone. Add the rules first.", "rules");
 
   const res = await fetch(`${API}:commit`, {
     method: "POST",

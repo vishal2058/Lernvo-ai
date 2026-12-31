@@ -40,10 +40,10 @@ export default function ScrollMotion() {
         const image = el.matches(".wk-shot, .wk-hall");
         el.animate(
           [
-            { opacity: 0, transform: `translateY(${up ? -34 : 44}px) scale(${image ? 0.93 : 0.98})` },
+            { opacity: 0, transform: `translateY(${up ? -18 : 24}px) scale(${image ? 0.96 : 0.99})` },
             { opacity: 1, transform: "none" },
           ],
-          { duration: image ? 850 : 650, delay: order * 70, easing: EASE, fill: "backwards" }
+          { duration: image ? 460 : 380, delay: order * 35, easing: EASE, fill: "backwards" }
         );
       }
       first = false;

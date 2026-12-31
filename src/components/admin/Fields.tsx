@@ -2,7 +2,7 @@
 
 import { createContext, memo, useContext, useEffect, useId, useRef, useState } from "react";
 import Rich from "@/components/Rich";
-import { blank, type Field } from "@/lib/content/schema";
+import { blank, LIMIT, tidyLink, type Field } from "@/lib/content/schema";
 import { AIcon } from "./parts";
 import { useStable } from "./store";
 import { useUi } from "./ui";
@@ -46,6 +46,27 @@ function PhotoButton({ label, onDone, className }: { label: string; onDone: (pat
         }}
       />
       {error && <span className="ad-error" role="alert">{error}</span>}
+    </>
+  );
+}
+
+/** Pages of this website that a link can open, as [address, name]. */
+export const Pages = createContext<[string, string][]>([]);
+
+function PagePick({ id, value, need, onChange }: { id: string; value: string; need?: boolean; onChange: (v: string) => void }) {
+  const pages = useContext(Pages);
+  const link = tidyLink(value);
+  const known = !link || pages.some(([p]) => p === link);
+  const [other, setOther] = useState(!known);
+  return (
+    <>
+      <select id={id} value={other ? "other" : link} onChange={(e) => { setOther(e.target.value === "other"); onChange(e.target.value === "other" ? "" : e.target.value); }}>
+        <option value="">{need ? "Choose a page" : "Nothing, it is only text"}</option>
+        {pages.map(([p, name]) => <option key={p} value={p}>{name}</option>)}
+        <option value="other">Another website or link</option>
+      </select>
+      {other && <input type="text" inputMode="url" autoCapitalize="none" aria-label="The link" placeholder="https://" value={value} onChange={(e) => onChange(e.target.value)} />}
+      {value.trim() && !link && <small className="ad-hint">“{value.trim()}” is not a link, so it will not be used. Put words in the message box instead.</small>}
     </>
   );
 }
@@ -165,13 +186,16 @@ const One = memo(function One({ f, value, onField, wanted }: { f: Field; value: 
       </div>
     );
   const text = typeof value === "string" ? value : "";
+  const most = f.t === "text" || f.t === "long" || f.t === "link" ? (f.max ?? LIMIT[f.t]) : undefined;
   const body = (
     <div className="ad-field">
       {f.t === "image" || f.t === "items" ? <span className="ad-label">{f.label}{f.need && " *"}</span> : <label htmlFor={id}>{f.label}{f.need && " *"}</label>}
-      {f.t === "text" || f.t === "link" || f.t === "date" ? (
-        <input id={id} type={f.t === "date" ? "date" : "text"} inputMode={f.t === "link" ? "url" : undefined} value={text} onChange={(e) => onChange(e.target.value)} />
+      {f.page ? (
+        <PagePick id={id} value={text} need={f.need} onChange={onChange} />
+      ) : f.t === "text" || f.t === "link" || f.t === "date" ? (
+        <input id={id} type={f.t === "date" ? "date" : "text"} inputMode={f.t === "link" ? "url" : undefined} autoCapitalize={f.t === "link" ? "none" : undefined} placeholder={f.t === "link" ? "https://" : undefined} maxLength={most && Math.max(most, text.length)} value={text} onChange={(e) => onChange(e.target.value)} />
       ) : f.t === "long" ? (
-        <textarea id={id} rows={3} value={text} onChange={(e) => onChange(e.target.value)} />
+        <textarea id={id} rows={3} maxLength={most && Math.max(most, text.length)} value={text} onChange={(e) => onChange(e.target.value)} />
       ) : f.t === "rich" ? (
         <RichBox id={id} value={text} onChange={onChange} />
       ) : f.t === "list" ? (
@@ -193,7 +217,8 @@ const One = memo(function One({ f, value, onField, wanted }: { f: Field; value: 
       )}
       {f.t === "list" && <small className="ad-help">Write one on each line.</small>}
       {f.help && <small className="ad-help">{f.help}</small>}
-      {f.max && text.length > f.max && f.t !== "items" && <small className="ad-error">{text.length} of {f.max} letters. Please make it shorter.</small>}
+      {f.t === "link" && !f.page && text.trim() && !tidyLink(text) && <small className="ad-hint">This is not a link yet, so it will not be used.</small>}
+      {most && text.length > most ? <small className="ad-error">{text.length} of {most} letters. Please make it shorter.</small> : most && text.length > most * 0.85 ? <small className="ad-help">{text.length} of {most} letters</small> : null}
     </div>
   );
   // On the front page every block opens on its own, so the long form stays easy to scan.

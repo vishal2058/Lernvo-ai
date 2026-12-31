@@ -1,8 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { onAuthStateChanged, signOut, type User } from "firebase/auth";
-import { firebaseAuth } from "@/lib/firebase";
+import type { User } from "firebase/auth";
+
+// The login code is large, so it comes after the page is ready to use.
+const login = () => Promise.all([import("firebase/auth"), import("@/lib/firebase")]).then(([auth, { firebaseAuth }]) => ({ ...auth, here: firebaseAuth() }));
 
 type AuthState = {
   user: User | null;
@@ -21,14 +23,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(firebaseAuth(), (u) => {
-      setUser(u);
-      setLoading(false);
-    });
-    return unsubscribe;
+    let stop = () => {};
+    let on = true;
+    login().then(
+      ({ onAuthStateChanged, here }) => {
+        if (!on) return;
+        stop = onAuthStateChanged(here, (u) => {
+          setUser(u);
+          setLoading(false);
+        });
+      },
+      () => on && setLoading(false)
+    );
+    return () => {
+      on = false;
+      stop();
+    };
   }, []);
 
-  const logout = () => signOut(firebaseAuth());
+  const logout = async () => {
+    const { signOut, here } = await login();
+    await signOut(here);
+  };
 
   return <AuthContext.Provider value={{ user, loading, logout }}>{children}</AuthContext.Provider>;
 }
