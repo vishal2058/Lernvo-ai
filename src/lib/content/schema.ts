@@ -116,6 +116,7 @@ export const PARTS: Part[] = [
       {
         k: "contact", label: "Contact details", t: "group", fields: [
           { k: "email", label: "Email", t: "text", need: true, max: 90, help: "Requests from the form are written to this address." },
+          { k: "emailPune", label: "Pune email", t: "text", max: 90, help: "Optional. Shown next to the main email." },
           { k: "phone", label: "Phone", t: "text", max: 20, help: "With country code, like +91 98765 43210" },
           { k: "whatsapp", label: "WhatsApp number", t: "text", max: 20, help: "With country code" },
           { k: "address", label: "Address", t: "text", max: 160 },

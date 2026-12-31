@@ -173,7 +173,8 @@ html[data-front="day"] .wk-glass { background: linear-gradient(115deg, rgba(255,
 .wk-connect { display: grid; grid-template-columns: 0.8fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
 .wk-say .wk-h2 { font-size: clamp(32px, 3.9vw, 54px); }
 .wk-say p { margin-top: 18px; max-width: 420px; font-size: 18.5px; color: var(--soft); }
-.wk-mail { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 22px; font-size: 19px; font-weight: 600; }
+.wk-mail { display: flex; width: fit-content; align-items: center; gap: 12px; min-height: 44px; margin-top: 22px; font-size: 19px; font-weight: 600; }
+.wk-mail + .wk-mail { margin-top: 4px; }
 .wk-mail .wk-ico { color: var(--acc); }
 .wk-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: clamp(20px, 2.6vw, 34px); }
 .wk-tabs { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 99px; background: var(--field); border: 1px solid var(--edge); }

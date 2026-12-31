@@ -4,7 +4,7 @@ import { Brand } from "./FrontHeader";
 
 export default async function FrontFooter({ form }: { form: boolean }) {
   const { COLLEGES, POSTS, SITE } = await getContent();
-  const { email, phone, address, linkedin, instagram, youtube } = SITE.contact;
+  const { email, emailPune, phone, address, linkedin, instagram, youtube } = SITE.contact;
   const here = form ? "" : "/";
   return (
     <footer className="wk-end">
@@ -33,6 +33,7 @@ export default async function FrontFooter({ form }: { form: boolean }) {
           )}
           {phone && <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
           <a href={`mailto:${email}`}>{email}</a>
+          {emailPune && <a href={`mailto:${emailPune}`}>{emailPune}</a>}
         </nav>
         <small>© 2026 Lernvo AI</small>
       </div>

@@ -57,7 +57,10 @@ async function saved(): Promise<Record<string, string>> {
 
 /** The website's content with the starting text filled in. `parts` maps the name of a part to its JSON. */
 export function fillIn(parts: Record<string, string>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(START).map(([id, start]) => [id, parts[id] ? JSON.parse(parts[id]) : start]));
+  const all = Object.fromEntries(Object.entries(START).map(([id, start]) => [id, parts[id] ? JSON.parse(parts[id]) : start]));
+  // Contact details saved before a new box was added use its starting text. A box that was emptied stays empty.
+  const site = all.site as Site;
+  return { ...all, site: { ...site, contact: { ...siteJson.contact, ...site.contact } } };
 }
 
 export async function getContent() {

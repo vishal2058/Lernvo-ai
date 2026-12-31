@@ -22,7 +22,7 @@ export const viewport: Viewport = { themeColor: "#0c1523" };
 
 export default async function AboutPage() {
   const { SITE, WORKSHOPS, organization } = await getContent();
-  const { email, phone, address } = SITE.contact;
+  const { email, emailPune, phone, address } = SITE.contact;
   const schema = [
     organization,
     breadcrumbs([["Home", "/"], ["About", "/about"]]),
@@ -57,6 +57,7 @@ export default async function AboutPage() {
           <h2>Contact</h2>
           <p>
             Email <a href={`mailto:${email}`}>{email}</a>
+            {emailPune && <> or <a href={`mailto:${emailPune}`}>{emailPune}</a></>}
             {phone && <>, phone <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></>}
             {address && <>. We are based in {address}</>}.
           </p>
